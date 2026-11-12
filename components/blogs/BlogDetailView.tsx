@@ -40,15 +40,17 @@ export default function BlogDetailView({ post }: Props) {
     e.preventDefault();
     if (!newsletterEmail || !newsletterEmail.includes('@')) return;
     try {
-      await fetch('/api/forms/submit', {
+      await fetch('/api/forms/submit/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           formCode: 'newsletter',
+          sourcePage: `/blogs/${post.slug}`,
           data: {
             email: newsletterEmail,
             articleSlug: post.slug,
             articleTitle: post.title,
+            subject: `Blog Newsletter Subscription: ${post.title}`,
           },
         }),
       });

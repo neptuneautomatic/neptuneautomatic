@@ -37,11 +37,12 @@ export default function QuoteModal() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await fetch('/api/forms/submit', {
+      await fetch('/api/forms/submit/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          formCode: 'rfq',
+          formCode: 'rfq-quote-modal',
+          sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
           data: {
             name,
             company,
@@ -50,6 +51,7 @@ export default function QuoteModal() {
             product,
             facility,
             message,
+            subject: `Request for Quotation: ${product || 'Perimeter Automation'}`,
           },
         }),
       });

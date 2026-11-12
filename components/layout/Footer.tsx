@@ -14,6 +14,19 @@ export default function Footer() {
     e.preventDefault();
     if (email.trim()) {
       setSubscribed(true);
+      fetch('/api/forms/submit/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formCode: 'newsletter',
+          sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
+          data: {
+            email: email.trim(),
+            subject: 'Newsletter & Technical Brief Subscription',
+            message: 'User opted in to quarterly technical briefs and product bulletins.',
+          },
+        }),
+      }).catch((err) => console.error('Failed to subscribe', err));
       alert('Thank you for subscribing to Neptune Automatic Technical Briefs.');
       setEmail('');
     }

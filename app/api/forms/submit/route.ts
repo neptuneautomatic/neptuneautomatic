@@ -32,8 +32,13 @@ export async function POST(request: NextRequest) {
     }
 
     // Lookup form definition if exists
-    const form = await prisma.form.findUnique({
-      where: { slug: formSlug },
+    const form = await prisma.form.findFirst({
+      where: {
+        OR: [
+          { slug: formSlug },
+          { slug: 'contact-general' },
+        ],
+      },
     });
 
     const fullData = {
@@ -50,7 +55,7 @@ export async function POST(request: NextRequest) {
     const submission = await prisma.formSubmission.create({
       data: {
         formId: form?.id || null,
-        formSlug,
+        formSlug: form?.slug || formSlug,
         dataJson: JSON.stringify(fullData),
         name,
         email,
@@ -63,6 +68,7 @@ export async function POST(request: NextRequest) {
         userAgent: request.headers.get('user-agent') || 'Browser',
         status: 'pending',
       },
+      include: { form: true },
     });
 
     // Create an in-app administrative notification

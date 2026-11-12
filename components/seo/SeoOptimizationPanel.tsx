@@ -9,6 +9,8 @@ import {
 } from '@/lib/seo/engine';
 import {
   generateSchemaJsonLd,
+  generateMultiSchemaGraph,
+  parseSchemaTypes,
   formatJsonLdScript,
   SupportedSchemaType,
   SchemaGeneratorContext,
@@ -62,15 +64,24 @@ export default function SeoOptimizationPanel({
   const [ogDescription, setOgDescription] = useState(initialSeo.ogDescription || '');
   const [ogImage, setOgImage] = useState(initialSeo.ogImage || featuredImage || '');
 
-  // Schema Markup State
-  const defaultSchemaType: SupportedSchemaType =
-    (initialSeo.schemaType as SupportedSchemaType) ||
-    (entityType === 'post' ? 'BlogPosting' : entityType === 'product' ? 'Product' : 'BreadcrumbList');
+  // Multiple Schema Markup State
+  const initialSelectedSchemas: SupportedSchemaType[] = useMemo(() => {
+    if (initialSeo.schemaType) {
+      const parsed = parseSchemaTypes(initialSeo.schemaType);
+      if (parsed.length > 0) return parsed;
+    }
+    return entityType === 'post'
+      ? ['BlogPosting', 'BreadcrumbList']
+      : entityType === 'product'
+      ? ['Product', 'Review', 'BreadcrumbList']
+      : ['Organization', 'BreadcrumbList'];
+  }, [initialSeo.schemaType, entityType]);
 
-  const [schemaType, setSchemaType] = useState<SupportedSchemaType>(defaultSchemaType);
+  const [selectedSchemas, setSelectedSchemas] = useState<SupportedSchemaType[]>(initialSelectedSchemas);
+  const [schemaType, setSchemaType] = useState<SupportedSchemaType>(selectedSchemas[0] || 'BreadcrumbList');
   const [schemaJson, setSchemaJson] = useState<string>(() => {
     if (initialSeo.schemaJson) return initialSeo.schemaJson;
-    const initialObj = generateSchemaJsonLd(defaultSchemaType, {
+    const initialObj = generateMultiSchemaGraph(initialSelectedSchemas, {
       title: entityTitle,
       description: initialSeo.description || '',
       url: `/${entityType === 'post' ? 'blogs' : entityType === 'product' ? 'products' : ''}/${entitySlug}`,
@@ -144,8 +155,37 @@ export default function SeoOptimizationPanel({
     schemaJson,
   ]);
 
-  // Handle auto-generation of Schema JSON-LD
-  const handleGenerateSchema = (typeToGen: SupportedSchemaType) => {
+  // Handle toggling multiple schemas for a single page
+  const handleToggleSchema = (typeToToggle: SupportedSchemaType) => {
+    let nextSchemas: SupportedSchemaType[];
+    if (selectedSchemas.includes(typeToToggle)) {
+      if (selectedSchemas.length === 1) return; // Keep at least one schema
+      nextSchemas = selectedSchemas.filter((t) => t !== typeToToggle);
+    } else {
+      nextSchemas = [...selectedSchemas, typeToToggle];
+    }
+    setSelectedSchemas(nextSchemas);
+
+    const ctx: SchemaGeneratorContext = {
+      title: entityTitle,
+      description: metaDescription,
+      url: `/${entityType === 'post' ? 'blogs' : entityType === 'product' ? 'products' : ''}/${entitySlug}`,
+      image: ogImage || featuredImage,
+      price: price,
+      sku: sku,
+      authorName: 'Neptune Automatic Technical Editorial',
+    };
+    const generated = generateMultiSchemaGraph(nextSchemas, ctx);
+    const formatted = formatJsonLdScript(generated);
+    setSchemaType(nextSchemas[0]);
+    setSchemaJson(formatted);
+    notifyChange({ schemaType: nextSchemas.join(','), schemaJson: formatted });
+  };
+
+  // Handle auto-generation of single or reset schemas
+  const handleSelectSingleSchema = (typeToGen: SupportedSchemaType) => {
+    const nextSchemas = [typeToGen];
+    setSelectedSchemas(nextSchemas);
     const ctx: SchemaGeneratorContext = {
       title: entityTitle,
       description: metaDescription,
@@ -891,54 +931,86 @@ export default function SeoOptimizationPanel({
               </div>
             </div>
 
-            {/* Supported Schema Type Quick Selector Buttons */}
+            {/* Universal Breadcrumb Notice */}
+            <div
+              style={{
+                backgroundColor: '#EFF6FF',
+                border: '1px solid #BFDBFE',
+                borderRadius: '8px',
+                padding: '0.75rem 1rem',
+                marginBottom: '1rem',
+                fontSize: '0.8rem',
+                color: '#1E40AF',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.65rem',
+              }}
+            >
+              <span style={{ fontSize: '1.1rem' }}>🍞</span>
+              <div>
+                <strong>Universal Breadcrumbs Enabled:</strong> BreadcrumbList structured data is common and automatically active site-wide on every page.
+                Select additional schemas below to compile a Google-compliant multi-schema (<code style={{ backgroundColor: '#DBEAFE', padding: '1px 4px', borderRadius: 3 }}>@graph</code>) block for this page.
+              </div>
+            </div>
+
+            {/* Multiple Schemas Selector */}
             <div style={{ marginBottom: '1.25rem' }}>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1E293B', display: 'block', marginBottom: '0.5rem' }}>
-                Select Google-Approved Schema Type:
-              </label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.75rem' }}>
-                {[
-                  { type: 'Article', label: '📰 Blog / Article', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/article#json-ld' },
-                  { type: 'BreadcrumbList', label: '🍞 BreadcrumbList', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/breadcrumb' },
-                  { type: 'Event', label: '📅 Event', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/event' },
-                  { type: 'Organization', label: '🏢 Organization', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/organization' },
-                  { type: 'Product', label: '🛍️ Product Snippet', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/product-snippet' },
-                  { type: 'QAPage', label: '❓ QAPage / FAQs', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/qapage' },
-                  { type: 'Review', label: '⭐ Review Snippet', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/review-snippet' },
-                  { type: 'SoftwareApplication', label: '💻 Software App', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/software-app' },
-                  { type: 'Custom', label: '⚙️ Custom JSON-LD', docUrl: 'https://schema.org' },
-                ].map((item) => (
-                  <button
-                    key={item.type}
-                    type="button"
-                    onClick={() => handleGenerateSchema(item.type as SupportedSchemaType)}
-                    style={{
-                      padding: '0.45rem 0.8rem',
-                      borderRadius: '6px',
-                      fontSize: '0.78rem',
-                      fontWeight: schemaType === item.type ? 700 : 500,
-                      backgroundColor: schemaType === item.type ? '#01358b' : '#F1F5F9',
-                      color: schemaType === item.type ? '#FFFFFF' : '#334155',
-                      border: 'none',
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                    }}
-                  >
-                    <span>{item.label}</span>
-                  </button>
-                ))}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1E293B', display: 'block' }}>
+                  Enable Multiple Schemas for this Page (Click to Toggle):
+                </label>
+                <span style={{ fontSize: '0.75rem', color: '#01358b', fontWeight: 700 }}>
+                  {selectedSchemas.length} Active {selectedSchemas.length === 1 ? 'Schema' : 'Schemas'} Selected
+                </span>
               </div>
 
-              {/* Google Specification Compliance Notice */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '0.85rem' }}>
+                {[
+                  { type: 'Article', label: '📰 Blog / Article', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/article#json-ld' },
+                  { type: 'Product', label: '🛍️ Product Snippet', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/product-snippet' },
+                  { type: 'Review', label: '⭐ Review Snippet', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/review-snippet' },
+                  { type: 'FAQPage', label: '❓ FAQPage / Q&A', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/qapage' },
+                  { type: 'Event', label: '📅 Event', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/event' },
+                  { type: 'Organization', label: '🏢 Organization', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/organization' },
+                  { type: 'SoftwareApplication', label: '💻 Software App', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/software-app' },
+                  { type: 'BreadcrumbList', label: '🍞 BreadcrumbList', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/breadcrumb' },
+                ].map((item) => {
+                  const isSelected = selectedSchemas.includes(item.type as SupportedSchemaType);
+                  return (
+                    <button
+                      key={item.type}
+                      type="button"
+                      onClick={() => handleToggleSchema(item.type as SupportedSchemaType)}
+                      style={{
+                        padding: '0.5rem 0.85rem',
+                        borderRadius: '7px',
+                        fontSize: '0.78rem',
+                        fontWeight: isSelected ? 700 : 500,
+                        backgroundColor: isSelected ? '#01358b' : '#F1F5F9',
+                        color: isSelected ? '#FFFFFF' : '#334155',
+                        border: isSelected ? '1px solid #01358b' : '1px solid #E2E8F0',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.4rem',
+                        boxShadow: isSelected ? '0 2px 5px rgba(1, 53, 139, 0.25)' : 'none',
+                      }}
+                    >
+                      <span>{isSelected ? '✓' : '+'}</span>
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Multi-Schema Status & Google Specs Badge */}
               <div
                 style={{
                   fontSize: '0.75rem',
                   color: '#0369A1',
                   backgroundColor: '#F0F9FF',
-                  padding: '0.45rem 0.75rem',
+                  padding: '0.5rem 0.85rem',
                   borderRadius: '6px',
                   border: '1px solid #BAE6FD',
                   display: 'flex',
@@ -949,10 +1021,10 @@ export default function SeoOptimizationPanel({
                 }}
               >
                 <span>
-                  ✓ Built strictly according to official Google Search Central JSON-LD syntax.
+                  ✓ Generated as Google-compliant {selectedSchemas.length > 1 ? '@graph multi-schema' : 'standalone schema'}.
                 </span>
-                <span style={{ fontWeight: 600, color: '#0284C7' }}>
-                  Target: {schemaType}
+                <span style={{ fontWeight: 700, color: '#0284C7' }}>
+                  Compiled: {selectedSchemas.join(' + ')}
                 </span>
               </div>
             </div>

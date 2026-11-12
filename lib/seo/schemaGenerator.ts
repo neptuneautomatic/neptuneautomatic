@@ -571,7 +571,43 @@ export function generateSchemaJsonLd(type: SupportedSchemaType, ctx: SchemaGener
   }
 }
 
-export function formatJsonLdScript(data: Record<string, any>): string {
+export function generateMultiSchemaGraph(
+  types: SupportedSchemaType[],
+  ctx: SchemaGeneratorContext
+): Record<string, any> {
+  if (!types || types.length === 0) {
+    return generateOrganizationSchema(ctx);
+  }
+
+  if (types.length === 1) {
+    return generateSchemaJsonLd(types[0], ctx);
+  }
+
+  const graphItems = types.map((type) => {
+    const item = generateSchemaJsonLd(type, ctx);
+    // Remove individual @context since root contains @context
+    const { '@context': _, ...rest } = item;
+    return rest;
+  });
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graphItems,
+  };
+}
+
+export function parseSchemaTypes(typeStr?: string): SupportedSchemaType[] {
+  if (!typeStr) return ['BreadcrumbList'];
+  try {
+    if (typeStr.startsWith('[') && typeStr.endsWith(']')) {
+      const parsed = JSON.parse(typeStr);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {}
+  return typeStr.split(',').map((t) => t.trim() as SupportedSchemaType).filter(Boolean);
+}
+
+export function formatJsonLdScript(data: Record<string, any> | Array<Record<string, any>>): string {
   try {
     return JSON.stringify(data, null, 2);
   } catch {

@@ -75,11 +75,26 @@ export default function CartDrawer() {
     e.preventDefault();
     const generatedRef = `RFQ-NAPL-${Math.floor(100000 + Math.random() * 900000)}`;
     setRfqRef(generatedRef);
-    setSubmittedData({
+    const orderData = {
       ...formData,
+      ref: generatedRef,
       items: [...cart],
-    });
+      subject: `Cart RFQ [${generatedRef}] - ${cart.length} Items`,
+    };
+    setSubmittedData(orderData);
     setStep('success');
+
+    // Persist RFQ to database
+    fetch('/api/forms/submit/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        formCode: 'rfq_drawer',
+        sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
+        data: orderData,
+      }),
+    }).catch((err) => console.error('Failed to save cart drawer RFQ', err));
+
     clearCart();
   };
 

@@ -57,12 +57,16 @@ export default function CartPageView() {
     setRfqSubmitted(true);
 
     // Save directly to database
-    fetch('/api/forms/submit', {
+    fetch('/api/forms/submit/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         formCode: 'rfq_cart',
-        data: orderData,
+        sourcePage: '/cart',
+        data: {
+          ...orderData,
+          subject: `RFQ Package Request [${ref}] - ${cart.length} Products`,
+        },
       }),
     }).catch((err) => console.error('Failed to save cart RFQ to database', err));
 

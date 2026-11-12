@@ -4,6 +4,7 @@ import './globals.css';
 import { ModalProvider } from '@/context/ModalContext';
 import { CartProvider } from '@/context/CartContext';
 import SiteShell from '@/components/layout/SiteShell';
+import UniversalBreadcrumbs from '@/components/seo/UniversalBreadcrumbs';
 
 const lexend = Lexend({
   subsets: ['latin'],
@@ -48,6 +49,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#D32628" />
       </head>
       <body>
+        <UniversalBreadcrumbs />
         <ModalProvider>
           <CartProvider>
             <SiteShell>{children}</SiteShell>

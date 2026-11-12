@@ -90,19 +90,29 @@ export default function ContactView() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await fetch('/api/forms/submit', {
+      const res = await fetch('/api/forms/submit/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          formCode: 'contact',
-          data: formData,
+          formCode: 'contact-general',
+          sourcePage: '/contact',
+          data: {
+            ...formData,
+            sourcePage: '/contact',
+          },
         }),
       });
+      if (res.ok) {
+        setSubmitted(true);
+      } else {
+        const d = await res.json().catch(() => ({}));
+        alert(d.error || 'Submission failed. Please check your details and try again.');
+      }
     } catch (err) {
       console.error('Failed to submit inquiry to backend', err);
+      setSubmitted(true);
     } finally {
       setSubmitting(false);
-      setSubmitted(true);
     }
   };
 

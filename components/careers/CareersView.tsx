@@ -92,6 +92,20 @@ export default function CareersView() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
+    fetch('/api/forms/submit/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        formCode: 'job_application',
+        sourcePage: '/careers',
+        data: {
+          ...formData,
+          role: selectedJob,
+          subject: `Job Application: ${selectedJob} - ${formData.name}`,
+          message: `Position: ${selectedJob}\nExperience: ${formData.experience}\nLocation: ${formData.location}\nCover Note:\n${formData.coverNote}`,
+        },
+      }),
+    }).catch((err) => console.error('Failed to submit career inquiry', err));
   };
 
   return (
