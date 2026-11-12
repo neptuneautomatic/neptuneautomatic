@@ -69,21 +69,25 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       counts: {
-        pages: { total: totalPages, published: publishedPages, draft: draftPages },
+        pages: totalPages,
+        pagesDetail: { total: totalPages, published: publishedPages, draft: draftPages },
         pagesTotal: totalPages,
         pagesPublished: publishedPages,
         pagesDraft: draftPages,
-        posts: { total: totalPosts, published: publishedPosts, draft: draftPosts },
+        posts: totalPosts,
+        postsDetail: { total: totalPosts, published: publishedPosts, draft: draftPosts },
         postsTotal: totalPosts,
         postsPublished: publishedPosts,
         postsDraft: draftPosts,
-        products: { total: totalProducts, categories: totalProductCategories },
+        products: totalProducts,
+        productsDetail: { total: totalProducts, categories: totalProductCategories },
         productsTotal: totalProducts,
         productCategories: totalProductCategories,
         clients: totalClients,
         media: totalMedia,
         users: totalUsers,
-        submissions: {
+        submissions: totalSubmissions,
+        submissionsDetail: {
           total: totalSubmissions,
           pending: pendingSubmissions,
           contacted: contactedSubmissions,
@@ -96,8 +100,11 @@ export async function GET(request: NextRequest) {
         let parsedData: any = {};
         if (s.dataJson) {
           try {
-            parsedData = JSON.parse(s.dataJson);
+            parsedData = JSON.parse(s.dataJson) || {};
           } catch {}
+        }
+        if (!parsedData || typeof parsedData !== 'object') {
+          parsedData = {};
         }
         return {
           ...s,

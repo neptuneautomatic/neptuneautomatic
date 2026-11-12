@@ -5,7 +5,7 @@ import { PRODUCT_CATEGORIES, getProductBySlugs, getCategoryBySlug, ProductItem, 
 import ProductDetailView from '@/components/products/ProductDetailView';
 import prisma from '@/lib/prisma';
 import JsonLdHead from '@/components/seo/JsonLdHead';
-import { generateSchemaJsonLd, formatJsonLdScript } from '@/lib/seo/schemaGenerator';
+import { generateSchemaJsonLd, formatJsonLdScript, generateBreadcrumbSchema } from '@/lib/seo/schemaGenerator';
 
 export const dynamic = 'force-dynamic';
 
@@ -184,9 +184,18 @@ export default async function ProductDetailPage({ params }: PageProps) {
         }
       } catch {}
 
+      const breadcrumbsSchema = generateBreadcrumbSchema({
+        breadcrumbs: [
+          { name: 'Home', url: '/' },
+          { name: cat.categoryName, url: `/products/${params.category}/` },
+          { name: activeProduct.name },
+        ],
+      });
+
       return (
         <>
           <JsonLdHead schema={schemaJson} />
+          <JsonLdHead schema={breadcrumbsSchema} />
           <ProductDetailView category={cat} product={activeProduct} />
         </>
       );
@@ -207,9 +216,18 @@ export default async function ProductDetailPage({ params }: PageProps) {
     sku: result.product.modelCode,
   });
 
+  const fallbackBreadcrumbs = generateBreadcrumbSchema({
+    breadcrumbs: [
+      { name: 'Home', url: '/' },
+      { name: result.category.categoryName, url: `/products/${params.category}/` },
+      { name: result.product.name },
+    ],
+  });
+
   return (
     <>
       <JsonLdHead schema={formatJsonLdScript(fallbackSchema)} />
+      <JsonLdHead schema={fallbackBreadcrumbs} />
       <ProductDetailView category={result.category} product={result.product} />
     </>
   );

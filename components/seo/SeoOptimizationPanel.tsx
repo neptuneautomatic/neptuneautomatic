@@ -894,28 +894,26 @@ export default function SeoOptimizationPanel({
             {/* Supported Schema Type Quick Selector Buttons */}
             <div style={{ marginBottom: '1.25rem' }}>
               <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1E293B', display: 'block', marginBottom: '0.5rem' }}>
-                Select Schema Type:
+                Select Google-Approved Schema Type:
               </label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.75rem' }}>
                 {[
-                  { type: 'Article', label: '📰 Article' },
-                  { type: 'BlogPosting', label: '✍️ BlogPosting' },
-                  { type: 'Product', label: '🛍️ Product & Offers' },
-                  { type: 'Organization', label: '🏢 Organization' },
-                  { type: 'LocalBusiness', label: '📍 LocalBusiness' },
-                  { type: 'Event', label: '📅 Event' },
-                  { type: 'FAQPage', label: '❓ FAQPage' },
-                  { type: 'JobPosting', label: '💼 JobPosting' },
-                  { type: 'SoftwareApplication', label: '💻 SoftwareApp' },
-                  { type: 'BreadcrumbList', label: '🍞 BreadcrumbList' },
-                  { type: 'Custom', label: '⚙️ Custom JSON-LD' },
+                  { type: 'Article', label: '📰 Blog / Article', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/article#json-ld' },
+                  { type: 'BreadcrumbList', label: '🍞 BreadcrumbList', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/breadcrumb' },
+                  { type: 'Event', label: '📅 Event', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/event' },
+                  { type: 'Organization', label: '🏢 Organization', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/organization' },
+                  { type: 'Product', label: '🛍️ Product Snippet', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/product-snippet' },
+                  { type: 'QAPage', label: '❓ QAPage / FAQs', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/qapage' },
+                  { type: 'Review', label: '⭐ Review Snippet', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/review-snippet' },
+                  { type: 'SoftwareApplication', label: '💻 Software App', docUrl: 'https://developers.google.com/search/docs/appearance/structured-data/software-app' },
+                  { type: 'Custom', label: '⚙️ Custom JSON-LD', docUrl: 'https://schema.org' },
                 ].map((item) => (
                   <button
                     key={item.type}
                     type="button"
                     onClick={() => handleGenerateSchema(item.type as SupportedSchemaType)}
                     style={{
-                      padding: '0.4rem 0.75rem',
+                      padding: '0.45rem 0.8rem',
                       borderRadius: '6px',
                       fontSize: '0.78rem',
                       fontWeight: schemaType === item.type ? 700 : 500,
@@ -924,11 +922,38 @@ export default function SeoOptimizationPanel({
                       border: 'none',
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
                     }}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
                   </button>
                 ))}
+              </div>
+
+              {/* Google Specification Compliance Notice */}
+              <div
+                style={{
+                  fontSize: '0.75rem',
+                  color: '#0369A1',
+                  backgroundColor: '#F0F9FF',
+                  padding: '0.45rem 0.75rem',
+                  borderRadius: '6px',
+                  border: '1px solid #BAE6FD',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '0.5rem',
+                }}
+              >
+                <span>
+                  ✓ Built strictly according to official Google Search Central JSON-LD syntax.
+                </span>
+                <span style={{ fontWeight: 600, color: '#0284C7' }}>
+                  Target: {schemaType}
+                </span>
               </div>
             </div>
 

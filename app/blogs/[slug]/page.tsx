@@ -5,7 +5,7 @@ import BlogDetailView from '@/components/blogs/BlogDetailView';
 import { getBlogPostBySlug, getAllBlogSlugs, BlogPost } from '@/data/blogsData';
 import prisma from '@/lib/prisma';
 import JsonLdHead from '@/components/seo/JsonLdHead';
-import { generateSchemaJsonLd, formatJsonLdScript } from '@/lib/seo/schemaGenerator';
+import { generateSchemaJsonLd, formatJsonLdScript, generateBreadcrumbSchema } from '@/lib/seo/schemaGenerator';
 
 export const dynamic = 'force-dynamic';
 
@@ -161,9 +161,18 @@ export default async function BlogPostPage({ params }: PageProps) {
     }
   } catch {}
 
+  const breadcrumbsSchema = generateBreadcrumbSchema({
+    breadcrumbs: [
+      { name: 'Home', url: '/' },
+      { name: 'Blogs & Insights', url: '/blogs/' },
+      { name: post.title },
+    ],
+  });
+
   return (
     <>
       <JsonLdHead schema={schemaJson} />
+      <JsonLdHead schema={breadcrumbsSchema} />
       <BlogDetailView post={post} />
     </>
   );

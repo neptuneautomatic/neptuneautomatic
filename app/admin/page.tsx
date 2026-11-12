@@ -235,18 +235,23 @@ export default function AdminDashboardPage() {
                 </thead>
                 <tbody>
                   {(stats.recentSubmissions || []).map((sub: any) => {
+                    if (!sub || typeof sub !== 'object') return null;
                     let dataObj: any = {};
-                    if (sub?.dataJson) {
+                    if (sub.data && typeof sub.data === 'object') {
+                      dataObj = sub.data;
+                    } else if (sub.dataJson) {
                       try {
-                        dataObj = typeof sub.dataJson === 'string' ? JSON.parse(sub.dataJson) : sub.dataJson;
+                        const parsed = typeof sub.dataJson === 'string' ? JSON.parse(sub.dataJson) : sub.dataJson;
+                        if (parsed && typeof parsed === 'object') dataObj = parsed;
                       } catch {}
-                    } else if (sub?.data) {
+                    } else if (sub.data) {
                       try {
-                        dataObj = typeof sub.data === 'string' ? JSON.parse(sub.data) : sub.data;
+                        const parsed = typeof sub.data === 'string' ? JSON.parse(sub.data) : sub.data;
+                        if (parsed && typeof parsed === 'object') dataObj = parsed;
                       } catch {}
                     }
-                    const name = sub?.name || dataObj?.name || dataObj?.fullName || 'Anonymous';
-                    const email = sub?.email || dataObj?.email || sub?.form?.title || 'No email';
+                    const name = String(sub.name || dataObj?.name || dataObj?.fullName || 'Anonymous');
+                    const email = String(sub.email || dataObj?.email || sub.form?.title || 'No email');
                     return (
                       <tr key={sub.id}>
                         <td>
