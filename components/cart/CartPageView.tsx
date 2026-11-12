@@ -53,7 +53,7 @@ export default function CartPageView() {
       ref,
       items: [...cart],
       subject: `Raise Price Quotation Request [${ref}] - ${cart.length} Systems`,
-      message: `Sector/Application: ${formData.sector}\nScope: ${formData.installation}\nCity & State: ${formData.city}, ${formData.state}\nNotes: ${formData.notes || 'None'}\n\nSelected Products (${cart.length}):\n${cart.map((it) => `• ${it.name} (Qty: ${it.quantity})`).join('\n')}`,
+      message: `Sector/Application: ${formData.application}\nScope: ${formData.installation}\nCity & State: ${formData.city}\nNotes: ${formData.notes || 'None'}\n\nSelected Products (${cart.length}):\n${cart.map((it) => `• ${it.name} (Qty: ${it.quantity})`).join('\n')}`,
     };
     setSubmittedData(orderData);
     setRfqSubmitted(true);
