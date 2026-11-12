@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { adminFetch } from '@/lib/adminApi';
+import SeoOptimizationPanel, { SeoFormData } from '@/components/seo/SeoOptimizationPanel';
 
 interface ProductItem {
   id: string;
@@ -17,6 +18,7 @@ interface ProductItem {
   specifications?: any;
   features?: any;
   category?: { id: string; name: string; slug: string } | null;
+  categorySlug?: string;
   updatedAt: string;
 }
 
@@ -30,6 +32,7 @@ export default function AdminProductsPage() {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
+  const [modalTab, setModalTab] = useState<'details' | 'seo'>('details');
   const [currentId, setCurrentId] = useState<string | null>(null);
 
   // Form Fields
@@ -44,6 +47,13 @@ export default function AdminProductsPage() {
   const [description, setDescription] = useState('');
   const [specsText, setSpecsText] = useState('');
   const [featuresText, setFeaturesText] = useState('');
+
+  // SEO State
+  const [seoData, setSeoData] = useState<SeoFormData>({
+    schemaType: 'Product',
+    robotsIndex: true,
+    robotsFollow: true,
+  });
 
   const [submitting, setSubmitting] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState('');
@@ -81,6 +91,7 @@ export default function AdminProductsPage() {
 
   const openCreateModal = () => {
     setModalMode('create');
+    setModalTab('details');
     setCurrentId(null);
     setName('');
     setSlug('');
@@ -93,12 +104,26 @@ export default function AdminProductsPage() {
     setDescription('');
     setSpecsText('Wash Cycle Time: 30-45 sec\nRecirculation Rate: 95%\nPower: 415V 50Hz\nOperating Pressure: 4-6 Bar');
     setFeaturesText('Heavy-duty hot-dip galvanized steel chassis\nFully automated optical sensor activation\nIntegrated sediment sludge removal conveyor');
+    setSeoData({
+      title: '',
+      description: '',
+      focusKeyword: '',
+      canonicalUrl: '',
+      robotsIndex: true,
+      robotsFollow: true,
+      ogTitle: '',
+      ogDescription: '',
+      ogImage: '/assets/images/products/product-1.jpg',
+      schemaType: 'Product',
+      schemaJson: '',
+    });
     setIsModalOpen(true);
     setFeedbackMsg('');
   };
 
-  const openEditModal = (prod: ProductItem) => {
+  const openEditModal = async (prod: ProductItem) => {
     setModalMode('edit');
+    setModalTab('details');
     setCurrentId(prod.id);
     setName(prod.name);
     setSlug(prod.slug);
@@ -137,8 +162,48 @@ export default function AdminProductsPage() {
     }
     setFeaturesText(formattedFeatures);
 
+    // Default SEO based on product
+    const initialCategorySlug = prod.category?.slug || prod.categorySlug || 'products';
+    setSeoData({
+      title: `${prod.name} - Neptune Automatic`,
+      description: prod.shortDesc || '',
+      focusKeyword: '',
+      canonicalUrl: `https://www.neptuneautomatic.com/products/${initialCategorySlug}/${prod.slug}/`,
+      robotsIndex: true,
+      robotsFollow: true,
+      ogTitle: prod.name,
+      ogDescription: prod.shortDesc || '',
+      ogImage: prod.image || '',
+      schemaType: 'Product',
+      schemaJson: '',
+    });
     setIsModalOpen(true);
     setFeedbackMsg('');
+
+    // Fetch full product with SEO
+    try {
+      const res = await adminFetch(`/api/products/${prod.id}/`);
+      if (res.ok) {
+        const fullData = await res.json();
+        if (fullData.seo) {
+          setSeoData({
+            title: fullData.seo.title || `${prod.name} - Neptune Automatic`,
+            description: fullData.seo.description || prod.shortDesc || '',
+            focusKeyword: fullData.seo.focusKeyword || '',
+            canonicalUrl: fullData.seo.canonicalUrl || `https://www.neptuneautomatic.com/products/${initialCategorySlug}/${prod.slug}/`,
+            robotsIndex: fullData.seo.robotsIndex !== false,
+            robotsFollow: fullData.seo.robotsFollow !== false,
+            ogTitle: fullData.seo.ogTitle || prod.name,
+            ogDescription: fullData.seo.ogDescription || prod.shortDesc || '',
+            ogImage: fullData.seo.ogImage || prod.image || '',
+            schemaType: fullData.seo.schemaType || 'Product',
+            schemaJson: fullData.seo.schemaJson || '',
+          });
+        }
+      }
+    } catch (e) {
+      console.error('Could not fetch extra product details:', e);
+    }
   };
 
   const handleNameChange = (val: string) => {
@@ -182,12 +247,14 @@ export default function AdminProductsPage() {
         modelNumber,
         categoryId: categoryId || null,
         image,
+        images: image ? [image] : [],
         status,
         isFeatured,
         shortDesc,
         description,
         specifications: specsObj,
         features: featuresArr,
+        seo: seoData,
       };
 
       const url = modalMode === 'create' ? '/api/products/' : `/api/products/${currentId}/`;
@@ -217,7 +284,7 @@ export default function AdminProductsPage() {
   };
 
   const handleDelete = async (id: string, prodName: string) => {
-    if (!confirm(`Are you sure you want to delete product "${prodName}"?`)) return;
+    if (!confirm(`Are you sure you want to delete "${prodName}" from catalog?`)) return;
 
     try {
       const res = await adminFetch(`/api/products/${id}/`, { method: 'DELETE' });
@@ -227,64 +294,69 @@ export default function AdminProductsPage() {
         const data = await res.json();
         alert(data.error || 'Failed to delete product');
       }
-    } catch {
-      alert('Network error while deleting product');
+    } catch (e) {
+      console.error(e);
+      alert('Error connecting to server');
     }
   };
 
-  const filteredProducts = products.filter((p) => {
-    const matchesSearch =
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.slug.toLowerCase().includes(search.toLowerCase()) ||
-      (p.modelNumber && p.modelNumber.toLowerCase().includes(search.toLowerCase()));
-    const matchesCategory = categoryFilter === 'all' || p.category?.id === categoryFilter;
-    return matchesSearch && matchesCategory;
+  const filteredProducts = products.filter(p => {
+    if (categoryFilter !== 'all' && p.category?.slug !== categoryFilter) return false;
+    if (search) {
+      const q = search.toLowerCase();
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.slug.toLowerCase().includes(q) ||
+        (p.modelNumber && p.modelNumber.toLowerCase().includes(q))
+      );
+    }
+    return true;
   });
 
   return (
     <div>
-      {/* Header Bar */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+      {/* Top Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#111827', margin: 0 }}>
-            Product Catalog ({products.length} Products)
+          <h2 style={{ fontSize: '1.45rem', fontWeight: 800, color: '#111827', margin: '0 0 0.25rem 0' }}>
+            Products &amp; Hardware Catalog CMS
           </h2>
-          <p style={{ fontSize: '0.82rem', color: '#6B7280', margin: '2px 0 0 0' }}>
-            Manage models, technical specifications, CAD fast facts, and category relationships
+          <p style={{ fontSize: '0.88rem', color: '#6B7280', margin: 0 }}>
+            Manage industrial automation, boom barriers, tire killers, parking management systems, and configure Google Rich Snippet product schemas.
           </p>
         </div>
         <button onClick={openCreateModal} className="admin-btn admin-btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          Add New Product
+          + Add New Product
         </button>
       </div>
 
       {/* Filter / Search Bar */}
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.25rem' }}>
-        <input
-          type="text"
-          placeholder="Search by model, title, or keyword..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="admin-input"
-          style={{ maxWidth: '320px' }}
-        />
-        <select
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          className="admin-select"
-          style={{ maxWidth: '240px' }}
-        >
-          <option value="all">All Product Categories</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+      <div className="admin-card" style={{ marginBottom: '1.5rem', padding: '1rem 1.25rem' }}>
+        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ flex: 1, minWidth: '240px' }}>
+            <input
+              type="text"
+              placeholder="Search products by model, name, or slug..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="admin-input"
+            />
+          </div>
+          <div style={{ minWidth: '200px' }}>
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="admin-select"
+            >
+              <option value="all">All Product Categories</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.slug}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
       {/* Products Table */}
@@ -292,24 +364,24 @@ export default function AdminProductsPage() {
         <table className="admin-table">
           <thead>
             <tr>
-              <th>Product & Model</th>
+              <th style={{ width: '40%' }}>Product Name</th>
               <th>Category</th>
+              <th>Model Code</th>
               <th>Status</th>
-              <th>Featured</th>
-              <th>Last Updated</th>
+              <th>Updated</th>
               <th style={{ textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '2rem', color: '#6B7280' }}>
-                  Loading product catalog...
+                <td colSpan={6} style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
+                  Loading catalog...
                 </td>
               </tr>
             ) : filteredProducts.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '2rem', color: '#9CA3AF' }}>
+                <td colSpan={6} style={{ textAlign: 'center', padding: '3rem', color: '#9CA3AF' }}>
                   No products found.
                 </td>
               </tr>
@@ -317,44 +389,54 @@ export default function AdminProductsPage() {
               filteredProducts.map((prod) => (
                 <tr key={prod.id}>
                   <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      {prod.image && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                      {prod.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={prod.image}
-                          alt=""
-                          style={{ width: 44, height: 44, borderRadius: 6, objectFit: 'cover', backgroundColor: '#F3F4F6' }}
-                          onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
+                          alt={prod.name}
+                          style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }}
                         />
+                      ) : (
+                        <div style={{ width: 44, height: 44, backgroundColor: '#E5E7EB', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', color: '#9CA3AF', flexShrink: 0 }}>
+                          IMG
+                        </div>
                       )}
                       <div>
-                        <div style={{ fontWeight: 700, color: '#111827', maxWidth: '320px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <div style={{ fontWeight: 600, color: '#111827', fontSize: '0.9rem' }}>
                           {prod.name}
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: '#6B7280', display: 'flex', gap: '0.5rem' }}>
-                          {prod.modelNumber && (
-                            <span style={{ fontWeight: 600, color: '#01358b' }}>Model: {prod.modelNumber}</span>
-                          )}
-                          <span>/{prod.slug}</span>
+                        <div style={{ fontSize: '0.75rem', color: '#6B7280' }}>
+                          /products/{prod.category?.slug || 'solutions'}/{prod.slug}
                         </div>
                       </div>
                     </div>
                   </td>
                   <td>
-                    <span style={{ fontSize: '0.8rem', color: '#374151', fontWeight: 600 }}>
-                      {prod.category?.name || 'Unassigned'}
-                    </span>
+                    {prod.category ? (
+                      <span className="admin-badge admin-badge-primary">
+                        {prod.category.name}
+                      </span>
+                    ) : (
+                      <span style={{ color: '#9CA3AF', fontSize: '0.75rem' }}>Uncategorized</span>
+                    )}
+                  </td>
+                  <td style={{ fontSize: '0.82rem', fontFamily: 'monospace', color: '#374151' }}>
+                    {prod.modelNumber || '—'}
                   </td>
                   <td>
-                    <span className={`admin-status-badge badge-${prod.status}`}>
+                    <span
+                      style={{
+                        padding: '0.2rem 0.6rem',
+                        borderRadius: '9999px',
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        backgroundColor: prod.status === 'published' ? '#DCFCE7' : '#FEF3C7',
+                        color: prod.status === 'published' ? '#15803D' : '#D97706',
+                      }}
+                    >
                       {prod.status}
                     </span>
-                  </td>
-                  <td>
-                    {prod.isFeatured ? (
-                      <span style={{ color: '#D97706', fontSize: '0.75rem', fontWeight: 700 }}>★ Featured</span>
-                    ) : (
-                      <span style={{ color: '#9CA3AF', fontSize: '0.75rem' }}>Standard</span>
-                    )}
                   </td>
                   <td style={{ fontSize: '0.78rem', color: '#6B7280' }}>
                     {new Date(prod.updatedAt).toLocaleDateString()}
@@ -368,14 +450,6 @@ export default function AdminProductsPage() {
                       >
                         Edit
                       </button>
-                      <Link
-                        href={`/products/${prod.slug}`}
-                        target="_blank"
-                        className="admin-btn admin-btn-secondary admin-btn-sm"
-                        title="View on Live Site"
-                      >
-                        View
-                      </Link>
                       <button
                         onClick={() => handleDelete(prod.id, prod.name)}
                         className="admin-btn admin-btn-danger admin-btn-sm"
@@ -395,172 +469,252 @@ export default function AdminProductsPage() {
       {/* Create / Edit Product Modal */}
       {isModalOpen && (
         <div className="admin-modal-overlay">
-          <div className="admin-modal-card" style={{ maxWidth: '820px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.25rem 1.5rem', borderBottom: '1px solid #E5E7EB' }}>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: '#111827' }}>
-                {modalMode === 'create' ? 'Add New Product to Catalog' : `Edit Product: ${name}`}
-              </h3>
+          <div className="admin-modal-card" style={{ maxWidth: '1100px', width: '95vw', maxHeight: '92vh', display: 'flex', flexDirection: 'column' }}>
+            {/* Modal Header */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.25rem 1.5rem', borderBottom: '1px solid #E5E7EB', flexShrink: 0 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#111827' }}>
+                  {modalMode === 'create' ? 'Add New Product to Catalog' : `Edit: ${name}`}
+                </h3>
+                <div style={{ fontSize: '0.78rem', color: '#6B7280', marginTop: '0.2rem' }}>
+                  Specifications, Features &amp; Google Rich Snippet Product Schema
+                </div>
+              </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.25rem', color: '#9CA3AF' }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.35rem', color: '#9CA3AF', padding: '0.25rem 0.5rem' }}
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSaveProduct} style={{ padding: '1.5rem' }}>
+            {/* Modal Tab Switcher */}
+            <div style={{ display: 'flex', backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', padding: '0 1.5rem', flexShrink: 0 }}>
+              <button
+                type="button"
+                onClick={() => setModalTab('details')}
+                style={{
+                  padding: '0.85rem 1.25rem',
+                  fontSize: '0.88rem',
+                  fontWeight: modalTab === 'details' ? 800 : 500,
+                  color: modalTab === 'details' ? '#01358b' : '#64748B',
+                  border: 'none',
+                  borderBottom: modalTab === 'details' ? '2px solid #01358b' : '2px solid transparent',
+                  backgroundColor: 'transparent',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                }}
+              >
+                🛠️ Hardware Specifications &amp; Overview
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalTab('seo')}
+                style={{
+                  padding: '0.85rem 1.25rem',
+                  fontSize: '0.88rem',
+                  fontWeight: modalTab === 'seo' ? 800 : 500,
+                  color: modalTab === 'seo' ? '#01358b' : '#64748B',
+                  border: 'none',
+                  borderBottom: modalTab === 'seo' ? '2px solid #01358b' : '2px solid transparent',
+                  backgroundColor: 'transparent',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                }}
+              >
+                🚀 SEO Optimization &amp; Schema Studio
+              </button>
+            </div>
+
+            {/* Modal Scrollable Body */}
+            <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
               {feedbackMsg && (
                 <div style={{
-                  padding: '0.75rem',
-                  borderRadius: 6,
+                  padding: '0.75rem 1rem',
+                  borderRadius: 8,
                   marginBottom: '1rem',
                   fontSize: '0.85rem',
                   backgroundColor: feedbackMsg.includes('success') ? '#DCFCE7' : '#FEE2E2',
-                  color: feedbackMsg.includes('success') ? '#15803D' : '#B91C1C'
+                  color: feedbackMsg.includes('success') ? '#15803D' : '#B91C1C',
+                  border: `1px solid ${feedbackMsg.includes('success') ? '#86EFAC' : '#FCA5A5'}`,
                 }}>
                   {feedbackMsg}
                 </div>
               )}
 
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1rem' }}>
-                <div className="admin-form-group">
-                  <label className="admin-label">Product Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => handleNameChange(e.target.value)}
-                    className="admin-input"
-                    placeholder="e.g. Automatic Wheel Washing System - Drive Thru"
-                  />
-                </div>
+              {/* TAB 1: PRODUCT DETAILS */}
+              {modalTab === 'details' && (
+                <div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                    <div className="admin-form-group">
+                      <label className="admin-label">Product Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => handleNameChange(e.target.value)}
+                        className="admin-input"
+                        placeholder="e.g. Automatic Wheel Washing System - Drive Thru"
+                      />
+                    </div>
 
-                <div className="admin-form-group">
-                  <label className="admin-label">Model Number</label>
-                  <input
-                    type="text"
-                    value={modelNumber}
-                    onChange={(e) => setModelNumber(e.target.value)}
-                    className="admin-input"
-                    placeholder="e.g. NAPL-WW-800"
-                  />
-                </div>
-              </div>
+                    <div className="admin-form-group">
+                      <label className="admin-label">Model Number</label>
+                      <input
+                        type="text"
+                        value={modelNumber}
+                        onChange={(e) => setModelNumber(e.target.value)}
+                        className="admin-input"
+                        placeholder="e.g. NAPL-WW-800"
+                      />
+                    </div>
+                  </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div className="admin-form-group">
-                  <label className="admin-label">URL Slug *</label>
-                  <input
-                    type="text"
-                    required
-                    value={slug}
-                    onChange={(e) => setSlug(e.target.value)}
-                    className="admin-input"
-                  />
-                </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                    <div className="admin-form-group">
+                      <label className="admin-label">URL Slug *</label>
+                      <input
+                        type="text"
+                        required
+                        value={slug}
+                        onChange={(e) => setSlug(e.target.value)}
+                        className="admin-input"
+                      />
+                    </div>
 
-                <div className="admin-form-group">
-                  <label className="admin-label">Category</label>
-                  <select
-                    value={categoryId}
-                    onChange={(e) => setCategoryId(e.target.value)}
-                    className="admin-select"
-                  >
-                    <option value="">Select Category</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+                    <div className="admin-form-group">
+                      <label className="admin-label">Category</label>
+                      <select
+                        value={categoryId}
+                        onChange={(e) => setCategoryId(e.target.value)}
+                        className="admin-select"
+                      >
+                        <option value="">Select Category</option>
+                        {categories.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
-                <div className="admin-form-group">
-                  <label className="admin-label">Image URL</label>
-                  <input
-                    type="text"
-                    value={image}
-                    onChange={(e) => setImage(e.target.value)}
-                    className="admin-input"
-                    placeholder="/assets/images/products/..."
-                  />
-                </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                    <div className="admin-form-group">
+                      <label className="admin-label">Image URL</label>
+                      <input
+                        type="text"
+                        value={image}
+                        onChange={(e) => setImage(e.target.value)}
+                        className="admin-input"
+                        placeholder="/assets/images/products/..."
+                      />
+                    </div>
 
-                <div className="admin-form-group">
-                  <label className="admin-label">Publishing Status</label>
-                  <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    className="admin-select"
-                  >
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
-                  </select>
-                </div>
+                    <div className="admin-form-group">
+                      <label className="admin-label">Publishing Status</label>
+                      <select
+                        value={status}
+                        onChange={(e) => setStatus(e.target.value)}
+                        className="admin-select"
+                      >
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                      </select>
+                    </div>
 
-                <div className="admin-form-group">
-                  <label className="admin-label">Featured Product</label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.65rem', cursor: 'pointer', fontSize: '0.85rem' }}>
+                    <div className="admin-form-group">
+                      <label className="admin-label">Featured Product</label>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.65rem', cursor: 'pointer', fontSize: '0.85rem' }}>
+                        <input
+                          type="checkbox"
+                          checked={isFeatured}
+                          onChange={(e) => setIsFeatured(e.target.checked)}
+                          style={{ width: 16, height: 16 }}
+                        />
+                        Display on Homepage
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="admin-form-group" style={{ marginBottom: '1rem' }}>
+                    <label className="admin-label">Short Summary</label>
                     <input
-                      type="checkbox"
-                      checked={isFeatured}
-                      onChange={(e) => setIsFeatured(e.target.checked)}
-                      style={{ width: 16, height: 16 }}
+                      type="text"
+                      value={shortDesc}
+                      onChange={(e) => setShortDesc(e.target.value)}
+                      className="admin-input"
+                      placeholder="One sentence overview for catalog cards and search engine snippets..."
                     />
-                    Display on Homepage
-                  </label>
+                  </div>
+
+                  {/* Specifications Key-Value Block */}
+                  <div className="admin-form-group" style={{ marginBottom: '1rem' }}>
+                    <label className="admin-label">Technical Specifications (One per line: Key: Value)</label>
+                    <textarea
+                      rows={4}
+                      value={specsText}
+                      onChange={(e) => setSpecsText(e.target.value)}
+                      className="admin-textarea"
+                      placeholder="Wash Cycle: 30-45 sec&#10;Water Recirculation: 95%&#10;Power Supply: 415V 3-Phase&#10;Chassis: Hot-Dip Galvanized"
+                    />
+                  </div>
+
+                  {/* Key Features Block */}
+                  <div className="admin-form-group" style={{ marginBottom: '1rem' }}>
+                    <label className="admin-label">Key Features / Fast Facts (One per line)</label>
+                    <textarea
+                      rows={4}
+                      value={featuresText}
+                      onChange={(e) => setFeaturesText(e.target.value)}
+                      className="admin-textarea"
+                      placeholder="Optical sensor activation&#10;Automatic sludge conveyor&#10;Energy efficient high-pressure pumps"
+                    />
+                  </div>
+
+                  <div className="admin-form-group">
+                    <label className="admin-label">Full Product Description</label>
+                    <textarea
+                      rows={5}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      className="admin-textarea"
+                      placeholder="Detailed technical description, application sectors, engineering standards..."
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <div className="admin-form-group">
-                <label className="admin-label">Short Summary</label>
-                <input
-                  type="text"
-                  value={shortDesc}
-                  onChange={(e) => setShortDesc(e.target.value)}
-                  className="admin-input"
-                  placeholder="One sentence overview for catalog cards..."
-                />
-              </div>
+              {/* TAB 2: SEO OPTIMIZATION & PRODUCT SCHEMA */}
+              {modalTab === 'seo' && (
+                <div>
+                  <SeoOptimizationPanel
+                    entityType="product"
+                    entityTitle={name}
+                    entitySlug={slug}
+                    contentHtml={description + '\n' + featuresText + '\n' + specsText}
+                    featuredImage={image}
+                    initialSeo={seoData}
+                    onChange={(newSeo) => setSeoData(newSeo)}
+                  />
+                </div>
+              )}
+            </div>
 
-              {/* Specifications Key-Value Block */}
-              <div className="admin-form-group">
-                <label className="admin-label">Technical Specifications (One per line: Key: Value)</label>
-                <textarea
-                  rows={4}
-                  value={specsText}
-                  onChange={(e) => setSpecsText(e.target.value)}
-                  className="admin-textarea"
-                  placeholder="Wash Cycle: 30-45 sec&#10;Water Recirculation: 95%&#10;Power Supply: 415V 3-Phase&#10;Chassis: Hot-Dip Galvanized"
-                />
+            {/* Modal Footer */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', borderTop: '1px solid #E5E7EB', backgroundColor: '#F8FAFC', flexShrink: 0 }}>
+              <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                {modalTab === 'details' ? (
+                  <span>Need to audit rankings? Switch to <strong>SEO Optimization &amp; Schema</strong> tab.</span>
+                ) : (
+                  <span>Editing rich snippet Product schema for: <strong>{slug || 'product-slug'}</strong></span>
+                )}
               </div>
-
-              {/* Key Features Block */}
-              <div className="admin-form-group">
-                <label className="admin-label">Key Features / Fast Facts (One per line)</label>
-                <textarea
-                  rows={4}
-                  value={featuresText}
-                  onChange={(e) => setFeaturesText(e.target.value)}
-                  className="admin-textarea"
-                  placeholder="Optical sensor activation&#10;Automatic sludge conveyor&#10;Energy efficient high-pressure pumps"
-                />
-              </div>
-
-              <div className="admin-form-group">
-                <label className="admin-label">Full Product Description</label>
-                <textarea
-                  rows={5}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="admin-textarea"
-                  placeholder="Detailed technical description, application sectors, engineering standards..."
-                />
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', paddingTop: '1rem', borderTop: '1px solid #E5E7EB' }}>
+              <div style={{ display: 'flex', gap: '0.75rem' }}>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
@@ -569,14 +723,15 @@ export default function AdminProductsPage() {
                   Cancel
                 </button>
                 <button
-                  type="submit"
+                  type="button"
+                  onClick={handleSaveProduct}
                   disabled={submitting}
                   className="admin-btn admin-btn-primary"
                 >
                   {submitting ? 'Saving...' : modalMode === 'create' ? 'Create Product' : 'Save Changes'}
                 </button>
               </div>
-            </form>
+            </div>
           </div>
         </div>
       )}

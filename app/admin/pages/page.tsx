@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { adminFetch } from '@/lib/adminApi';
+import SeoOptimizationPanel, { SeoFormData } from '@/components/seo/SeoOptimizationPanel';
 
 interface PageItem {
   id: string;
@@ -11,8 +12,8 @@ interface PageItem {
   template: string;
   status: string;
   content: string | null;
-  seoTitle?: string | null;
-  metaDesc?: string | null;
+  contentHtml?: string | null;
+  featuredImage?: string | null;
   updatedAt: string;
 }
 
@@ -25,6 +26,7 @@ export default function AdminPagesPage() {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
+  const [modalTab, setModalTab] = useState<'details' | 'seo'>('details');
   const [currentId, setCurrentId] = useState<string | null>(null);
 
   // Form Fields
@@ -33,8 +35,15 @@ export default function AdminPagesPage() {
   const [template, setTemplate] = useState('default');
   const [status, setStatus] = useState('published');
   const [content, setContent] = useState('');
-  const [seoTitle, setSeoTitle] = useState('');
-  const [metaDesc, setMetaDesc] = useState('');
+  const [featuredImage, setFeaturedImage] = useState('');
+
+  // SEO State
+  const [seoData, setSeoData] = useState<SeoFormData>({
+    schemaType: 'BreadcrumbList',
+    robotsIndex: true,
+    robotsFollow: true,
+  });
+
   const [submitting, setSubmitting] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState('');
 
@@ -58,30 +67,82 @@ export default function AdminPagesPage() {
 
   const openCreateModal = () => {
     setModalMode('create');
+    setModalTab('details');
     setCurrentId(null);
     setTitle('');
     setSlug('');
     setTemplate('default');
     setStatus('published');
     setContent('');
-    setSeoTitle('');
-    setMetaDesc('');
+    setFeaturedImage('/assets/images/logo.png');
+    setSeoData({
+      title: '',
+      description: '',
+      focusKeyword: '',
+      canonicalUrl: '',
+      robotsIndex: true,
+      robotsFollow: true,
+      ogTitle: '',
+      ogDescription: '',
+      ogImage: '/assets/images/logo.png',
+      schemaType: 'BreadcrumbList',
+      schemaJson: '',
+    });
     setIsModalOpen(true);
     setFeedbackMsg('');
   };
 
-  const openEditModal = (page: PageItem) => {
+  const openEditModal = async (page: PageItem) => {
     setModalMode('edit');
+    setModalTab('details');
     setCurrentId(page.id);
     setTitle(page.title);
     setSlug(page.slug);
     setTemplate(page.template || 'default');
     setStatus(page.status);
-    setContent(page.content || '');
-    setSeoTitle(page.seoTitle || '');
-    setMetaDesc(page.metaDesc || '');
+    setContent(page.contentHtml || page.content || '');
+    setFeaturedImage(page.featuredImage || '');
+
+    setSeoData({
+      title: page.title,
+      description: '',
+      focusKeyword: '',
+      canonicalUrl: `https://www.neptuneautomatic.com/${page.slug}/`,
+      robotsIndex: true,
+      robotsFollow: true,
+      ogTitle: page.title,
+      ogDescription: '',
+      ogImage: page.featuredImage || '',
+      schemaType: 'BreadcrumbList',
+      schemaJson: '',
+    });
     setIsModalOpen(true);
     setFeedbackMsg('');
+
+    // Fetch full page with SEO
+    try {
+      const res = await adminFetch(`/api/pages/${page.id}/`);
+      if (res.ok) {
+        const fullData = await res.json();
+        if (fullData.seo) {
+          setSeoData({
+            title: fullData.seo.title || page.title,
+            description: fullData.seo.description || '',
+            focusKeyword: fullData.seo.focusKeyword || '',
+            canonicalUrl: fullData.seo.canonicalUrl || `https://www.neptuneautomatic.com/${page.slug}/`,
+            robotsIndex: fullData.seo.robotsIndex !== false,
+            robotsFollow: fullData.seo.robotsFollow !== false,
+            ogTitle: fullData.seo.ogTitle || page.title,
+            ogDescription: fullData.seo.ogDescription || '',
+            ogImage: fullData.seo.ogImage || page.featuredImage || '',
+            schemaType: fullData.seo.schemaType || 'BreadcrumbList',
+            schemaJson: fullData.seo.schemaJson || '',
+          });
+        }
+      }
+    } catch (e) {
+      console.error('Could not fetch extra page details:', e);
+    }
   };
 
   const handleTitleChange = (val: string) => {
@@ -108,8 +169,9 @@ export default function AdminPagesPage() {
         template,
         status,
         content,
-        seoTitle,
-        metaDesc,
+        contentHtml: content,
+        featuredImage,
+        seo: seoData,
       };
 
       const url = modalMode === 'create' ? '/api/pages/' : `/api/pages/${currentId}/`;
@@ -154,76 +216,66 @@ export default function AdminPagesPage() {
     }
   };
 
-  const handleDuplicate = async (page: PageItem) => {
-    try {
-      const res = await adminFetch('/api/pages/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: `${page.title} (Copy)`,
-          slug: `${page.slug}-copy-${Date.now().toString().slice(-4)}`,
-          template: page.template,
-          status: 'draft',
-          content: page.content,
-          seoTitle: page.seoTitle,
-          metaDesc: page.metaDesc,
-        }),
-      });
-      if (res.ok) {
-        fetchPages();
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
   const filteredPages = pages.filter((p) => {
-    const matchesSearch = p.title.toLowerCase().includes(search.toLowerCase()) || p.slug.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+    if (search) {
+      const q = search.toLowerCase();
+      return p.title.toLowerCase().includes(q) || p.slug.toLowerCase().includes(q);
+    }
+    return true;
   });
 
   return (
     <div>
-      {/* Header Bar */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+      {/* Top Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#111827', margin: 0 }}>
-            Website Pages
+          <h2 style={{ fontSize: '1.45rem', fontWeight: 800, color: '#111827', margin: '0 0 0.25rem 0' }}>
+            Website Pages CMS
           </h2>
-          <p style={{ fontSize: '0.82rem', color: '#6B7280', margin: '2px 0 0 0' }}>
-            Manage all core landing pages, templates, and search engine metadata
+          <p style={{ fontSize: '0.88rem', color: '#6B7280', margin: 0 }}>
+            Create and edit structural pages, layout templates, on-page SEO metadata, and Google JSON-LD rich snippets.
           </p>
         </div>
         <button onClick={openCreateModal} className="admin-btn admin-btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          Add New Page
+          + Create New Page
         </button>
       </div>
 
       {/* Filter / Search Bar */}
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.25rem' }}>
-        <input
-          type="text"
-          placeholder="Search by page title or slug..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="admin-input"
-          style={{ maxWidth: '320px' }}
-        />
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="admin-select"
-          style={{ maxWidth: '180px' }}
-        >
-          <option value="all">All Statuses</option>
-          <option value="published">Published</option>
-          <option value="draft">Draft</option>
-        </select>
+      <div className="admin-card" style={{ marginBottom: '1.5rem', padding: '1rem 1.25rem' }}>
+        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ flex: 1, minWidth: '240px' }}>
+            <input
+              type="text"
+              placeholder="Search pages by title or slug..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="admin-input"
+            />
+          </div>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            {['all', 'published', 'draft'].map((st) => (
+              <button
+                key={st}
+                onClick={() => setStatusFilter(st)}
+                style={{
+                  padding: '0.45rem 0.95rem',
+                  borderRadius: 6,
+                  border: statusFilter === st ? '1px solid #01358b' : '1px solid #E5E7EB',
+                  backgroundColor: statusFilter === st ? '#EFF6FF' : '#FFFFFF',
+                  color: statusFilter === st ? '#01358b' : '#374151',
+                  fontWeight: statusFilter === st ? 700 : 500,
+                  fontSize: '0.82rem',
+                  cursor: 'pointer',
+                  textTransform: 'capitalize',
+                }}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Pages Table */}
@@ -231,8 +283,7 @@ export default function AdminPagesPage() {
         <table className="admin-table">
           <thead>
             <tr>
-              <th>Title</th>
-              <th>Slug / URL</th>
+              <th style={{ width: '45%' }}>Page Title</th>
               <th>Template</th>
               <th>Status</th>
               <th>Last Modified</th>
@@ -242,37 +293,45 @@ export default function AdminPagesPage() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '2rem', color: '#6B7280' }}>
+                <td colSpan={5} style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
                   Loading pages...
                 </td>
               </tr>
             ) : filteredPages.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '2rem', color: '#9CA3AF' }}>
-                  No pages found matching your filters.
+                <td colSpan={5} style={{ textAlign: 'center', padding: '3rem', color: '#9CA3AF' }}>
+                  No pages found.
                 </td>
               </tr>
             ) : (
               filteredPages.map((page) => (
                 <tr key={page.id}>
                   <td>
-                    <div style={{ fontWeight: 700, color: '#111827' }}>{page.title}</div>
-                    <div style={{ fontSize: '0.75rem', color: '#6B7280' }}>
-                      {page.seoTitle ? `SEO: ${page.seoTitle}` : 'No custom SEO title'}
+                    <div>
+                      <div style={{ fontWeight: 600, color: '#111827', fontSize: '0.9rem' }}>
+                        {page.title}
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: '#6B7280' }}>
+                        /{page.slug}
+                      </div>
                     </div>
                   </td>
                   <td>
-                    <code style={{ fontSize: '0.8rem', backgroundColor: '#F3F4F6', padding: '0.15rem 0.4rem', borderRadius: 4, color: '#01358b' }}>
-                      /{page.slug}
-                    </code>
-                  </td>
-                  <td>
-                    <span style={{ fontSize: '0.8rem', textTransform: 'capitalize', color: '#4B5563', fontWeight: 500 }}>
+                    <span style={{ fontSize: '0.82rem', color: '#4B5563', textTransform: 'capitalize' }}>
                       {page.template}
                     </span>
                   </td>
                   <td>
-                    <span className={`admin-status-badge badge-${page.status}`}>
+                    <span
+                      style={{
+                        padding: '0.2rem 0.6rem',
+                        borderRadius: '9999px',
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        backgroundColor: page.status === 'published' ? '#DCFCE7' : '#FEF3C7',
+                        color: page.status === 'published' ? '#15803D' : '#D97706',
+                      }}
+                    >
                       {page.status}
                     </span>
                   </td>
@@ -287,13 +346,6 @@ export default function AdminPagesPage() {
                         title="Edit Page"
                       >
                         Edit
-                      </button>
-                      <button
-                        onClick={() => handleDuplicate(page)}
-                        className="admin-btn admin-btn-secondary admin-btn-sm"
-                        title="Duplicate Page"
-                      >
-                        Copy
                       </button>
                       <Link
                         href={`/${page.slug === 'home' ? '' : page.slug}`}
@@ -322,130 +374,194 @@ export default function AdminPagesPage() {
       {/* Create / Edit Page Modal */}
       {isModalOpen && (
         <div className="admin-modal-overlay">
-          <div className="admin-modal-card" style={{ maxWidth: '780px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.25rem 1.5rem', borderBottom: '1px solid #E5E7EB' }}>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: '#111827' }}>
-                {modalMode === 'create' ? 'Create New Website Page' : `Edit Page: ${title}`}
-              </h3>
+          <div className="admin-modal-card" style={{ maxWidth: '1100px', width: '95vw', maxHeight: '92vh', display: 'flex', flexDirection: 'column' }}>
+            {/* Modal Header */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.25rem 1.5rem', borderBottom: '1px solid #E5E7EB', flexShrink: 0 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#111827' }}>
+                  {modalMode === 'create' ? 'Create New Page' : `Edit: ${title}`}
+                </h3>
+                <div style={{ fontSize: '0.78rem', color: '#6B7280', marginTop: '0.2rem' }}>
+                  Layout Configuration &amp; Comprehensive On-Page SEO Engine
+                </div>
+              </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.25rem', color: '#9CA3AF' }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.35rem', color: '#9CA3AF', padding: '0.25rem 0.5rem' }}
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSavePage} style={{ padding: '1.5rem' }}>
+            {/* Modal Tab Switcher */}
+            <div style={{ display: 'flex', backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', padding: '0 1.5rem', flexShrink: 0 }}>
+              <button
+                type="button"
+                onClick={() => setModalTab('details')}
+                style={{
+                  padding: '0.85rem 1.25rem',
+                  fontSize: '0.88rem',
+                  fontWeight: modalTab === 'details' ? 800 : 500,
+                  color: modalTab === 'details' ? '#01358b' : '#64748B',
+                  border: 'none',
+                  borderBottom: modalTab === 'details' ? '2px solid #01358b' : '2px solid transparent',
+                  backgroundColor: 'transparent',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                }}
+              >
+                📄 Page Layout &amp; Content
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalTab('seo')}
+                style={{
+                  padding: '0.85rem 1.25rem',
+                  fontSize: '0.88rem',
+                  fontWeight: modalTab === 'seo' ? 800 : 500,
+                  color: modalTab === 'seo' ? '#01358b' : '#64748B',
+                  border: 'none',
+                  borderBottom: modalTab === 'seo' ? '2px solid #01358b' : '2px solid transparent',
+                  backgroundColor: 'transparent',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                }}
+              >
+                🚀 SEO Optimization &amp; Schema Studio
+              </button>
+            </div>
+
+            {/* Modal Scrollable Body */}
+            <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
               {feedbackMsg && (
                 <div style={{
-                  padding: '0.75rem',
-                  borderRadius: 6,
+                  padding: '0.75rem 1rem',
+                  borderRadius: 8,
                   marginBottom: '1rem',
                   fontSize: '0.85rem',
                   backgroundColor: feedbackMsg.includes('success') ? '#DCFCE7' : '#FEE2E2',
-                  color: feedbackMsg.includes('success') ? '#15803D' : '#B91C1C'
+                  color: feedbackMsg.includes('success') ? '#15803D' : '#B91C1C',
+                  border: `1px solid ${feedbackMsg.includes('success') ? '#86EFAC' : '#FCA5A5'}`,
                 }}>
                   {feedbackMsg}
                 </div>
               )}
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div className="admin-form-group">
-                  <label className="admin-label">Page Title *</label>
-                  <input
-                    type="text"
-                    required
-                    value={title}
-                    onChange={(e) => handleTitleChange(e.target.value)}
-                    className="admin-input"
-                    placeholder="e.g. Automatic Washing Systems"
+              {/* TAB 1: PAGE DETAILS */}
+              {modalTab === 'details' && (
+                <div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                    <div className="admin-form-group">
+                      <label className="admin-label">Page Title *</label>
+                      <input
+                        type="text"
+                        required
+                        value={title}
+                        onChange={(e) => handleTitleChange(e.target.value)}
+                        className="admin-input"
+                        placeholder="e.g. Automatic Washing Systems"
+                      />
+                    </div>
+
+                    <div className="admin-form-group">
+                      <label className="admin-label">URL Slug *</label>
+                      <input
+                        type="text"
+                        required
+                        value={slug}
+                        onChange={(e) => setSlug(e.target.value)}
+                        className="admin-input"
+                        placeholder="e.g. automatic-washing-systems"
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                    <div className="admin-form-group">
+                      <label className="admin-label">Layout Template</label>
+                      <select
+                        value={template}
+                        onChange={(e) => setTemplate(e.target.value)}
+                        className="admin-select"
+                      >
+                        <option value="default">Default Page</option>
+                        <option value="home">Home Page</option>
+                        <option value="about">About Us</option>
+                        <option value="products">Product Catalog</option>
+                        <option value="services">Services &amp; EPC</option>
+                        <option value="contact">Contact &amp; RFQ</option>
+                        <option value="blog">Blog Archive</option>
+                      </select>
+                    </div>
+
+                    <div className="admin-form-group">
+                      <label className="admin-label">Publishing Status</label>
+                      <select
+                        value={status}
+                        onChange={(e) => setStatus(e.target.value)}
+                        className="admin-select"
+                      >
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                      </select>
+                    </div>
+
+                    <div className="admin-form-group">
+                      <label className="admin-label">Featured Image URL</label>
+                      <input
+                        type="text"
+                        value={featuredImage}
+                        onChange={(e) => setFeaturedImage(e.target.value)}
+                        className="admin-input"
+                        placeholder="/assets/images/banner.jpg"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Main Content / Custom HTML */}
+                  <div className="admin-form-group">
+                    <label className="admin-label">Page Content / Custom HTML</label>
+                    <textarea
+                      rows={10}
+                      value={content}
+                      onChange={(e) => setContent(e.target.value)}
+                      className="admin-textarea"
+                      placeholder="Enter markdown, HTML blocks, or descriptive body content..."
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: SEO OPTIMIZATION & PAGE SCHEMA */}
+              {modalTab === 'seo' && (
+                <div>
+                  <SeoOptimizationPanel
+                    entityType="page"
+                    entityTitle={title}
+                    entitySlug={slug}
+                    contentHtml={content}
+                    featuredImage={featuredImage}
+                    initialSeo={seoData}
+                    onChange={(newSeo) => setSeoData(newSeo)}
                   />
                 </div>
+              )}
+            </div>
 
-                <div className="admin-form-group">
-                  <label className="admin-label">URL Slug *</label>
-                  <input
-                    type="text"
-                    required
-                    value={slug}
-                    onChange={(e) => setSlug(e.target.value)}
-                    className="admin-input"
-                    placeholder="e.g. automatic-washing-systems"
-                  />
-                </div>
+            {/* Modal Footer */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', borderTop: '1px solid #E5E7EB', backgroundColor: '#F8FAFC', flexShrink: 0 }}>
+              <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                {modalTab === 'details' ? (
+                  <span>Need to audit rankings? Switch to <strong>SEO Optimization &amp; Schema</strong> tab.</span>
+                ) : (
+                  <span>Editing rich snippet Breadcrumbs/Org schema for: <strong>/{slug || 'page-slug'}</strong></span>
+                )}
               </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div className="admin-form-group">
-                  <label className="admin-label">Layout Template</label>
-                  <select
-                    value={template}
-                    onChange={(e) => setTemplate(e.target.value)}
-                    className="admin-select"
-                  >
-                    <option value="default">Default Page</option>
-                    <option value="home">Home Page</option>
-                    <option value="about">About Us</option>
-                    <option value="products">Product Catalog</option>
-                    <option value="services">Services & EPC</option>
-                    <option value="contact">Contact & RFQ</option>
-                    <option value="blog">Blog Archive</option>
-                  </select>
-                </div>
-
-                <div className="admin-form-group">
-                  <label className="admin-label">Publishing Status</label>
-                  <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    className="admin-select"
-                  >
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* SEO Meta Box */}
-              <div style={{ backgroundColor: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: 8, padding: '1rem', marginBottom: '1.25rem' }}>
-                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#374151', marginBottom: '0.75rem' }}>
-                  Search Engine Optimization (SEO)
-                </div>
-                <div className="admin-form-group">
-                  <label className="admin-label">SEO Meta Title</label>
-                  <input
-                    type="text"
-                    value={seoTitle}
-                    onChange={(e) => setSeoTitle(e.target.value)}
-                    className="admin-input"
-                    placeholder="Custom meta title for Google search results..."
-                  />
-                </div>
-                <div className="admin-form-group" style={{ marginBottom: 0 }}>
-                  <label className="admin-label">Meta Description</label>
-                  <textarea
-                    rows={2}
-                    value={metaDesc}
-                    onChange={(e) => setMetaDesc(e.target.value)}
-                    className="admin-textarea"
-                    placeholder="150-160 character snippet describing this page..."
-                  />
-                </div>
-              </div>
-
-              {/* Main Content / Custom HTML */}
-              <div className="admin-form-group">
-                <label className="admin-label">Page Content / Custom HTML</label>
-                <textarea
-                  rows={6}
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  className="admin-textarea"
-                  placeholder="Enter markdown, HTML blocks, or descriptive body content..."
-                />
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', paddingTop: '1rem', borderTop: '1px solid #E5E7EB' }}>
+              <div style={{ display: 'flex', gap: '0.75rem' }}>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
@@ -454,14 +570,15 @@ export default function AdminPagesPage() {
                   Cancel
                 </button>
                 <button
-                  type="submit"
+                  type="button"
+                  onClick={handleSavePage}
                   disabled={submitting}
                   className="admin-btn admin-btn-primary"
                 >
                   {submitting ? 'Saving...' : modalMode === 'create' ? 'Create Page' : 'Save Changes'}
                 </button>
               </div>
-            </form>
+            </div>
           </div>
         </div>
       )}

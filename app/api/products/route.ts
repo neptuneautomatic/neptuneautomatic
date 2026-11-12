@@ -182,9 +182,13 @@ export async function POST(request: NextRequest) {
           description: seo.description || product.shortDesc || '',
           focusKeyword: seo.focusKeyword || '',
           canonicalUrl: seo.canonicalUrl || `https://www.neptuneautomatic.com/products/${product.categorySlug}/${product.slug}/`,
+          robotsIndex: seo.robotsIndex !== false,
+          robotsFollow: seo.robotsFollow !== false,
           ogTitle: seo.ogTitle || product.name,
           ogDescription: seo.ogDescription || product.shortDesc || '',
           ogImage: images[0] || '/assets/images/logo.png',
+          schemaType: seo.schemaType || 'Product',
+          schemaJson: seo.schemaJson || null,
         },
         create: {
           entityType: 'product',
@@ -194,9 +198,13 @@ export async function POST(request: NextRequest) {
           description: seo.description || product.shortDesc || '',
           focusKeyword: seo.focusKeyword || '',
           canonicalUrl: seo.canonicalUrl || `https://www.neptuneautomatic.com/products/${product.categorySlug}/${product.slug}/`,
+          robotsIndex: seo.robotsIndex !== false,
+          robotsFollow: seo.robotsFollow !== false,
           ogTitle: seo.ogTitle || product.name,
           ogDescription: seo.ogDescription || product.shortDesc || '',
           ogImage: images[0] || '/assets/images/logo.png',
+          schemaType: seo.schemaType || 'Product',
+          schemaJson: seo.schemaJson || null,
         },
       });
     }

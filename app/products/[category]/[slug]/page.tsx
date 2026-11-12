@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { PRODUCT_CATEGORIES, getProductBySlugs, getCategoryBySlug, ProductItem, ProductCategory } from '@/data/productsData';
 import ProductDetailView from '@/components/products/ProductDetailView';
 import prisma from '@/lib/prisma';
+import JsonLdHead from '@/components/seo/JsonLdHead';
+import { generateSchemaJsonLd, formatJsonLdScript } from '@/lib/seo/schemaGenerator';
 
 export const dynamic = 'force-dynamic';
 
@@ -157,7 +159,37 @@ export default async function ProductDetailPage({ params }: PageProps) {
         fastFacts: fastFactsList,
       };
 
-      return <ProductDetailView category={cat} product={activeProduct} />;
+      // Fetch SEO Schema
+      let schemaJson = '';
+      try {
+        const seo = await prisma.seoMetadata.findUnique({
+          where: {
+            entityType_entitySlug: {
+              entityType: 'product',
+              entitySlug: dbProduct.slug,
+            },
+          },
+        });
+        if (seo?.schemaJson) {
+          schemaJson = seo.schemaJson;
+        } else {
+          const autoSchema = generateSchemaJsonLd('Product', {
+            title: activeProduct.name,
+            description: activeProduct.shortDesc || activeProduct.description,
+            url: `/products/${params.category}/${activeProduct.slug}`,
+            image: activeProduct.images[0],
+            sku: activeProduct.modelCode,
+          });
+          schemaJson = formatJsonLdScript(autoSchema);
+        }
+      } catch {}
+
+      return (
+        <>
+          <JsonLdHead schema={schemaJson} />
+          <ProductDetailView category={cat} product={activeProduct} />
+        </>
+      );
     }
   } catch (err) {
     console.error('Error fetching product from db', err);
@@ -167,5 +199,18 @@ export default async function ProductDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  return <ProductDetailView category={result.category} product={result.product} />;
+  const fallbackSchema = generateSchemaJsonLd('Product', {
+    title: result.product.name,
+    description: result.product.shortDesc || result.product.description,
+    url: `/products/${params.category}/${result.product.slug}`,
+    image: result.product.images[0],
+    sku: result.product.modelCode,
+  });
+
+  return (
+    <>
+      <JsonLdHead schema={formatJsonLdScript(fallbackSchema)} />
+      <ProductDetailView category={result.category} product={result.product} />
+    </>
+  );
 }

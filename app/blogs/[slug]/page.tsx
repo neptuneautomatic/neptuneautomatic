@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import BlogDetailView from '@/components/blogs/BlogDetailView';
 import { getBlogPostBySlug, getAllBlogSlugs, BlogPost } from '@/data/blogsData';
 import prisma from '@/lib/prisma';
+import JsonLdHead from '@/components/seo/JsonLdHead';
+import { generateSchemaJsonLd, formatJsonLdScript } from '@/lib/seo/schemaGenerator';
 
 export const dynamic = 'force-dynamic';
 
@@ -133,5 +135,36 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
-  return <BlogDetailView post={post} />;
+  // Fetch SEO Schema
+  let schemaJson = '';
+  try {
+    const seo = await prisma.seoMetadata.findUnique({
+      where: {
+        entityType_entitySlug: {
+          entityType: 'post',
+          entitySlug: params.slug,
+        },
+      },
+    });
+    if (seo?.schemaJson) {
+      schemaJson = seo.schemaJson;
+    } else {
+      const autoSchema = generateSchemaJsonLd('BlogPosting', {
+        title: post.title,
+        description: post.excerpt,
+        url: `/blogs/${post.slug}`,
+        image: post.image,
+        authorName: post.author,
+        datePublished: post.rawDate,
+      });
+      schemaJson = formatJsonLdScript(autoSchema);
+    }
+  } catch {}
+
+  return (
+    <>
+      <JsonLdHead schema={schemaJson} />
+      <BlogDetailView post={post} />
+    </>
+  );
 }

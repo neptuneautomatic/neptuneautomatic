@@ -121,9 +121,13 @@ export async function POST(request: NextRequest) {
           description: seo.description || '',
           focusKeyword: seo.focusKeyword || '',
           canonicalUrl: seo.canonicalUrl || `https://www.neptuneautomatic.com/${page.slug}/`,
+          robotsIndex: seo.robotsIndex !== false,
+          robotsFollow: seo.robotsFollow !== false,
           ogTitle: seo.ogTitle || page.title,
           ogDescription: seo.ogDescription || seo.description || '',
           ogImage: seo.ogImage || page.featuredImage,
+          schemaType: seo.schemaType || 'BreadcrumbList',
+          schemaJson: seo.schemaJson || null,
         },
         create: {
           entityType: 'page',
@@ -133,9 +137,13 @@ export async function POST(request: NextRequest) {
           description: seo.description || '',
           focusKeyword: seo.focusKeyword || '',
           canonicalUrl: seo.canonicalUrl || `https://www.neptuneautomatic.com/${page.slug}/`,
+          robotsIndex: seo.robotsIndex !== false,
+          robotsFollow: seo.robotsFollow !== false,
           ogTitle: seo.ogTitle || page.title,
           ogDescription: seo.ogDescription || seo.description || '',
           ogImage: seo.ogImage || page.featuredImage,
+          schemaType: seo.schemaType || 'BreadcrumbList',
+          schemaJson: seo.schemaJson || null,
         },
       });
     }
