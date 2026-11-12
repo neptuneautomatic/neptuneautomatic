@@ -287,77 +287,57 @@ export default function FloatingActions() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div
                 style={{
-                  position: 'relative',
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #56ACDD 0%, #01358B 100%)',
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '10px',
+                  background: '#EFF6FF',
+                  color: '#01358B',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+                  border: '1px solid #DBEAFE',
+                  flexShrink: 0,
                 }}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
                 </svg>
-                {/* Active Online Indicator */}
-                <span
-                  style={{
-                    position: 'absolute',
-                    bottom: '0px',
-                    right: '0px',
-                    width: '10px',
-                    height: '10px',
-                    background: '#22C55E',
-                    border: '2px solid #0A1128',
-                    borderRadius: '50%',
-                  }}
-                />
               </div>
 
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: '#FFFFFF', fontFamily: "'Lexend', sans-serif" }}>
-                    Neptune AI
+                  <h3 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.01em' }}>
+                    Ask Neptune AI
                   </h3>
-                  <span
-                    style={{
-                      background: 'rgba(86, 172, 221, 0.25)',
-                      color: '#56ACDD',
-                      fontSize: '0.65rem',
-                      fontWeight: 800,
-                      padding: '1px 6px',
-                      borderRadius: '4px',
-                      letterSpacing: '0.04em',
-                    }}
-                  >
-                    ONLINE
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.68rem', color: '#16A34A', fontWeight: 600 }}>
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#16A34A', display: 'inline-block' }}></span>
+                    Online
                   </span>
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
-                  Smart Access &amp; Parking Automation
+                <div style={{ fontSize: '0.7rem', color: '#64748B' }}>
+                  Technical Specs &amp; Quotation Specialist
                 </div>
               </div>
             </div>
 
             {/* Controls */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <button
                 type="button"
                 onClick={handleResetChat}
-                title="Reset Conversation"
+                title="New Conversation"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.1)',
+                  background: 'transparent',
                   border: 'none',
-                  color: '#CBD5E1',
+                  color: '#64748B',
                   width: '28px',
                   height: '28px',
-                  borderRadius: '50%',
+                  borderRadius: '6px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
+                  transition: 'all 0.15s ease',
                 }}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -369,14 +349,14 @@ export default function FloatingActions() {
               <button
                 type="button"
                 onClick={() => setIsAiOpen(false)}
-                title="Close Chat"
+                title="Close Assistant"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.1)',
+                  background: 'transparent',
                   border: 'none',
-                  color: '#FFFFFF',
+                  color: '#64748B',
                   width: '28px',
                   height: '28px',
-                  borderRadius: '50%',
+                  borderRadius: '6px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -388,30 +368,6 @@ export default function FloatingActions() {
                 &times;
               </button>
             </div>
-          </div>
-
-          {/* Quick Suggestions Chips Bar */}
-          <div
-            style={{
-              padding: '0.5rem 0.85rem',
-              background: '#FFFFFF',
-              borderBottom: '1px solid #E2E8F0',
-              display: 'flex',
-              gap: '6px',
-              overflowX: 'auto',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {SUGGESTED_PROMPTS.map((prompt, idx) => (
-              <button
-                key={idx}
-                type="button"
-                className="ai-chatbot-chip"
-                onClick={() => handleSendMessage(prompt)}
-              >
-                {prompt}
-              </button>
-            ))}
           </div>
 
           {/* Messages Stream */}
@@ -456,6 +412,38 @@ export default function FloatingActions() {
                   </div>
                 )}
 
+                {/* Suggested Prompts shown only in welcome state without blocking conversation */}
+                {msg.id === 'welcome-msg' && messages.length === 1 && (
+                  <div style={{ marginTop: '0.85rem' }}>
+                    <div style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 600, marginBottom: '0.45rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      Suggested Questions:
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      {SUGGESTED_PROMPTS.map((prompt, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          className="ai-chatbot-chip"
+                          style={{
+                            textAlign: 'left',
+                            borderRadius: '8px',
+                            padding: '0.45rem 0.75rem',
+                            width: '100%',
+                            whiteSpace: 'normal',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                          }}
+                          onClick={() => handleSendMessage(prompt)}
+                        >
+                          <span>{prompt}</span>
+                          <span style={{ color: '#01358B', fontSize: '0.8rem' }}>&rarr;</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div
                   style={{
                     fontSize: '0.68rem',
@@ -482,36 +470,42 @@ export default function FloatingActions() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input Footer */}
-          <form
-            className="ai-chatbot-input-bar"
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSendMessage();
-            }}
-          >
-            <input
-              type="text"
-              className="ai-chatbot-input"
-              placeholder="Ask about boom barriers, bollards, parking..."
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              disabled={isTyping}
-            />
-
-            <button
-              type="submit"
-              className="ai-chatbot-send-btn"
-              disabled={!inputValue.trim() || isTyping}
-              title="Send Message"
-              aria-label="Send Message"
+          {/* Clean Input Footer */}
+          <div style={{ background: '#FFFFFF', borderTop: '1px solid #F1F5F9', padding: '0.75rem 0.95rem 0.65rem' }}>
+            <form
+              className="ai-chatbot-input-bar"
+              style={{ padding: 0, border: 'none' }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSendMessage();
+              }}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13" />
-                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-              </svg>
-            </button>
-          </form>
+              <input
+                type="text"
+                className="ai-chatbot-input"
+                placeholder="Ask about boom barriers, bollards, parking..."
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                disabled={isTyping}
+              />
+
+              <button
+                type="submit"
+                className="ai-chatbot-send-btn"
+                disabled={!inputValue.trim() || isTyping}
+                title="Send Message"
+                aria-label="Send Message"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+              </button>
+            </form>
+            <div style={{ textAlign: 'center', marginTop: '0.4rem', fontSize: '0.67rem', color: '#94A3B8' }}>
+              Neptune AI • Access Automation &amp; Smart Parking Specialist
+            </div>
+          </div>
         </div>
       )}
 
@@ -676,16 +670,14 @@ export default function FloatingActions() {
           title="Chat with Neptune AI"
         >
           <span className="floating-tooltip">Ask Neptune AI</span>
-          <span className="floating-ai-badge">AI</span>
 
           {isAiOpen ? (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           ) : (
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              {/* Sparkle Chat / AI Icon */}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               <path d="M12 7v4" strokeWidth="2" />
               <path d="M10 9h4" strokeWidth="2" />

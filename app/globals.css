@@ -8637,89 +8637,92 @@ img[src*="assets/images/"],
   transform: translateY(-50%) translateX(0);
 }
 
-/* 1. AI Chatbot Floating Button */
+/* 1. AI Chatbot Floating Button - Modern, Quiet & Refined */
 .floating-ai-btn {
-  width: 58px;
-  height: 58px;
-  background: linear-gradient(135deg, #01358B 0%, #1A2F6C 50%, #D32628 100%);
+  width: 54px;
+  height: 54px;
+  background: #01358B;
   color: #FFFFFF;
-  animation: pulseAiGlow 3.5s infinite ease-in-out;
+  box-shadow: 0 8px 24px rgba(1, 53, 139, 0.24), 0 2px 6px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes pulseAiGlow {
-  0%, 100% {
-    box-shadow: 0 8px 24px rgba(1, 53, 139, 0.35), 0 0 0 0 rgba(1, 53, 139, 0.5);
-  }
-  50% {
-    box-shadow: 0 10px 28px rgba(211, 38, 40, 0.45), 0 0 0 7px rgba(211, 38, 40, 0);
-  }
+.floating-ai-btn:hover {
+  background: #0A2540;
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 12px 28px rgba(1, 53, 139, 0.32), 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
 .floating-ai-badge {
   position: absolute;
-  top: -3px;
-  right: -3px;
-  background: #D32628;
+  top: -2px;
+  right: -2px;
+  background: #0284C7;
   color: #FFFFFF;
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   font-weight: 800;
-  padding: 2px 6px;
+  padding: 1px 5px;
   border-radius: 9999px;
   border: 2px solid #FFFFFF;
-  box-shadow: 0 2px 6px rgba(211, 38, 40, 0.4);
-  letter-spacing: 0.02em;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  letter-spacing: 0.03em;
 }
 
 /* 2. Call Floating Button */
 .floating-call-btn {
-  width: 50px;
-  height: 50px;
-  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  width: 48px;
+  height: 48px;
+  background: #10B981;
   color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.22);
 }
 
 .floating-call-btn:hover {
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  background: #059669;
+  transform: translateY(-2px);
 }
 
 /* 3. Scroll to Top Floating Button */
 .floating-scroll-btn {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   background: #FFFFFF;
-  color: var(--color-logo-blue, #01358b);
-  border: 1.5px solid #CBD5E1;
+  color: #475569;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
 }
 
 .floating-scroll-btn:hover {
-  background: var(--color-logo-blue, #01358b);
+  background: #01358B;
   color: #FFFFFF;
-  border-color: var(--color-logo-blue, #01358b);
+  border-color: #01358B;
+  transform: translateY(-2px);
 }
 
-/* AI Chatbot Floating Window */
+/* AI Chatbot Floating Window - Modern, Clean & Simple */
 .ai-chatbot-window {
   position: fixed;
-  bottom: 96px;
-  right: 26px;
-  width: 390px;
+  bottom: 92px;
+  right: 24px;
+  width: 384px;
   max-width: calc(100vw - 32px);
-  height: 540px;
+  height: 560px;
   max-height: calc(100vh - 120px);
   background: #FFFFFF;
-  border-radius: 18px;
-  box-shadow: 0 24px 50px rgba(10, 17, 40, 0.28), 0 0 0 1px rgba(226, 232, 240, 0.9);
+  border-radius: 20px;
+  box-shadow: 0 20px 48px -12px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(226, 232, 240, 0.85);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   z-index: 1000;
-  animation: slideUpCard 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slideUpCard 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes slideUpCard {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.96);
+    transform: translateY(14px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -8728,13 +8731,13 @@ img[src*="assets/images/"],
 }
 
 .ai-chatbot-header {
-  background: linear-gradient(135deg, #01358B 0%, #1A2F6C 70%, #0A1128 100%);
-  color: #FFFFFF;
-  padding: 1rem 1.25rem;
+  background: #FFFFFF;
+  color: #0F172A;
+  padding: 0.95rem 1.15rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid #F1F5F9;
 }
 
 .ai-chatbot-messages {
@@ -8744,60 +8747,61 @@ img[src*="assets/images/"],
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: #F8FAFC;
+  background: #FAFAFC;
   scroll-behavior: smooth;
 }
 
 .ai-chatbot-messages::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
 }
 .ai-chatbot-messages::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #E2E8F0;
   border-radius: 4px;
 }
 
 .ai-chatbot-bubble-ai {
   align-self: flex-start;
-  max-width: 86%;
+  max-width: 88%;
   background: #FFFFFF;
   color: #1E293B;
-  border: 1px solid #E2E8F0;
-  border-radius: 14px 14px 14px 2px;
-  padding: 0.75rem 1rem;
-  font-size: 0.86rem;
-  line-height: 1.5;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  border: 1px solid #EAECEF;
+  border-radius: 16px 16px 16px 4px;
+  padding: 0.85rem 1.05rem;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
 .ai-chatbot-bubble-user {
   align-self: flex-end;
   max-width: 82%;
-  background: var(--color-logo-blue, #01358b);
+  background: #01358B;
   color: #FFFFFF;
-  border-radius: 14px 14px 2px 14px;
+  border-radius: 16px 16px 4px 16px;
   padding: 0.75rem 1rem;
-  font-size: 0.86rem;
-  line-height: 1.5;
-  box-shadow: 0 2px 6px rgba(1, 53, 139, 0.2);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  box-shadow: 0 2px 6px rgba(1, 53, 139, 0.18);
 }
 
 .ai-chatbot-chip {
   background: #FFFFFF;
-  border: 1px solid #CBD5E1;
-  color: var(--color-logo-blue, #01358b);
-  font-size: 0.76rem;
-  font-weight: 600;
-  padding: 0.35rem 0.75rem;
+  border: 1px solid #E2E8F0;
+  color: #334155;
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 0.35rem 0.7rem;
   border-radius: 9999px;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all 0.15s ease;
   white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
 .ai-chatbot-chip:hover {
-  background: var(--color-logo-blue, #01358b);
-  color: #FFFFFF;
-  border-color: var(--color-logo-blue, #01358b);
+  background: #EFF6FF;
+  color: #01358B;
+  border-color: #BFDBFE;
   transform: translateY(-1px);
 }
 
@@ -8805,30 +8809,32 @@ img[src*="assets/images/"],
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: rgba(1, 53, 139, 0.08);
-  color: var(--color-logo-blue, #01358b);
-  border: 1px solid rgba(1, 53, 139, 0.25);
-  font-size: 0.78rem;
-  font-weight: 700;
+  background: #FFFFFF;
+  color: #01358B;
+  border: 1px solid #DBEAFE;
+  font-size: 0.76rem;
+  font-weight: 600;
   padding: 0.35rem 0.75rem;
-  border-radius: 6px;
+  border-radius: 8px;
   text-decoration: none;
   cursor: pointer;
   margin-top: 6px;
   margin-right: 6px;
-  transition: all 0.18s ease;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .ai-chatbot-action-btn:hover {
-  background: var(--color-logo-blue, #01358b);
-  color: #FFFFFF;
-  border-color: var(--color-logo-blue, #01358b);
+  background: #EFF6FF;
+  border-color: #01358B;
+  color: #01358B;
+  transform: translateY(-1px);
 }
 
 .ai-chatbot-input-bar {
-  padding: 0.85rem 1rem;
+  padding: 0.75rem 0.95rem;
   background: #FFFFFF;
-  border-top: 1px solid #E2E8F0;
+  border-top: 1px solid #F1F5F9;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -8836,43 +8842,44 @@ img[src*="assets/images/"],
 
 .ai-chatbot-input {
   flex: 1;
-  background: #F1F5F9;
+  background: #F8FAFC;
   border: 1px solid #E2E8F0;
-  border-radius: 9999px;
-  padding: 0.6rem 1rem;
-  font-size: 0.85rem;
-  color: #1E293B;
+  border-radius: 12px;
+  padding: 0.65rem 0.95rem;
+  font-size: 0.84rem;
+  color: #0F172A;
   outline: none;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 
 .ai-chatbot-input:focus {
-  border-color: var(--color-logo-blue, #01358b);
+  border-color: #01358B;
   background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(1, 53, 139, 0.08);
 }
 
 .ai-chatbot-send-btn {
-  background: var(--color-logo-blue, #01358b);
+  background: #01358B;
   color: #FFFFFF;
   border: none;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.18s ease;
+  transition: all 0.18s ease;
   flex-shrink: 0;
 }
 
 .ai-chatbot-send-btn:hover:not(:disabled) {
-  background: #D32628;
-  transform: scale(1.05);
+  background: #0A2540;
+  transform: scale(1.04);
 }
 
 .ai-chatbot-send-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
