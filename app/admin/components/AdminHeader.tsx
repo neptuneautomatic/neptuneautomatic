@@ -55,9 +55,14 @@ export default function AdminHeader() {
   };
 
   return (
-    <header className="admin-topbar">
+    <header className="admin-topbar" style={{
+      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      backdropFilter: 'blur(10px)',
+      borderBottom: '1px solid #E2E8F0',
+      padding: '0 1.75rem',
+    }}>
       <div className="admin-topbar-left">
-        <h1 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0, color: '#111827' }}>
+        <h1 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#0F172A', letterSpacing: '-0.02em' }}>
           {getSectionTitle()}
         </h1>
 
@@ -71,15 +76,16 @@ export default function AdminHeader() {
             style={{
               padding: '0.45rem 0.85rem 0.45rem 2.2rem',
               borderRadius: '20px',
-              border: '1px solid #D1D5DB',
+              border: '1px solid #E2E8F0',
               fontSize: '0.82rem',
-              width: '260px',
+              width: '270px',
               outline: 'none',
-              backgroundColor: '#F9FAFB',
+              backgroundColor: '#F8FAFC',
+              transition: 'all 0.15s ease',
             }}
           />
           <svg
-            style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }}
+            style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}
             width="14"
             height="14"
             viewBox="0 0 24 24"

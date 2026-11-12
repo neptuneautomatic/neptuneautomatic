@@ -100,47 +100,62 @@ export default function AdminDashboardPage() {
 
   return (
     <div>
-      {/* Welcome Banner */}
+      {/* Modern Welcome Banner */}
       <div style={{
         backgroundColor: '#FFFFFF',
-        border: '1px solid #E5E7EB',
-        borderRadius: '12px',
-        padding: '1.5rem 1.75rem',
+        backgroundImage: 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)',
+        border: '1px solid #E2E8F0',
+        borderRadius: '14px',
+        padding: '1.75rem 2rem',
         marginBottom: '1.75rem',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
+        flexWrap: 'wrap',
+        gap: '1rem',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
       }}>
         <div>
-          <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#111827', margin: '0 0 0.35rem 0' }}>
-            Welcome back, {user?.name || 'Administrator'}! 👋
-          </h2>
-          <p style={{ fontSize: '0.88rem', color: '#6B7280', margin: 0 }}>
-            Here is what is happening across Neptune Automatic website & digital assets today.
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
+            <span style={{ fontSize: '1.4rem' }}>👋</span>
+            <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+              Welcome back, {user?.name || 'Administrator'}
+            </h2>
+          </div>
+          <p style={{ fontSize: '0.86rem', color: '#64748B', margin: 0 }}>
+            Real-time operations, product catalog, customer RFQ pipeline, and search presence.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <Link href="/admin/products" className="admin-btn admin-btn-secondary admin-btn-sm">
-            Manage Products
+          <Link href="/admin/products" className="admin-btn admin-btn-secondary admin-btn-sm" style={{ padding: '0.45rem 0.85rem' }}>
+            Manage Catalog
           </Link>
-          <Link href="/admin/submissions" className="admin-btn admin-btn-primary admin-btn-sm">
-            View Inquiries ({pendingSubmissionsCount})
+          <Link
+            href="/admin/submissions"
+            className="admin-btn admin-btn-primary admin-btn-sm"
+            style={{ padding: '0.45rem 1rem', display: 'flex', alignItems: 'center', gap: '0.4rem', boxShadow: '0 2px 6px rgba(1, 53, 139, 0.3)' }}
+          >
+            <span>View Inquiries &amp; RFQs</span>
+            {pendingSubmissionsCount > 0 && (
+              <span style={{ backgroundColor: '#D32628', color: '#fff', fontSize: '0.7rem', padding: '0.1rem 0.45rem', borderRadius: 9999, fontWeight: 700 }}>
+                {pendingSubmissionsCount}
+              </span>
+            )}
           </Link>
         </div>
       </div>
 
-      {/* KPI Stats Grid */}
+      {/* Modern KPI Stats Grid */}
       <div className="admin-kpi-grid">
-        <div className="admin-kpi-card">
+        <div className="admin-kpi-card" style={{ borderTop: '3px solid #0284C7' }}>
           <div>
-            <div className="admin-kpi-label">Products in Catalog</div>
+            <div className="admin-kpi-label">Active Products</div>
             <div className="admin-kpi-num">{productCount}</div>
-            <div style={{ fontSize: '0.75rem', color: '#059669', fontWeight: 600 }}>
-              Across {categoryCount} categories
+            <div style={{ fontSize: '0.75rem', color: '#0369A1', fontWeight: 600, marginTop: '2px' }}>
+              Across {categoryCount} specialized categories
             </div>
           </div>
-          <div style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0284C7' }}>
+          <div style={{ width: 46, height: 46, borderRadius: 10, backgroundColor: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0284C7' }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
               <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -149,15 +164,15 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="admin-kpi-card">
+        <div className="admin-kpi-card" style={{ borderTop: '3px solid #F59E0B' }}>
           <div>
-            <div className="admin-kpi-label">Blog Articles</div>
+            <div className="admin-kpi-label">Engineering Articles</div>
             <div className="admin-kpi-num">{postCount}</div>
-            <div style={{ fontSize: '0.75rem', color: '#6B7280' }}>
+            <div style={{ fontSize: '0.75rem', color: '#B45309', fontWeight: 600, marginTop: '2px' }}>
               {draftPostCount} drafts in progress
             </div>
           </div>
-          <div style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#D97706' }}>
+          <div style={{ width: 46, height: 46, borderRadius: 10, backgroundColor: '#FFFBEB', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#D97706' }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 20h9"></path>
               <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
@@ -165,15 +180,15 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="admin-kpi-card">
+        <div className="admin-kpi-card" style={{ borderTop: '3px solid #10B981' }}>
           <div>
-            <div className="admin-kpi-label">Active Website Pages</div>
+            <div className="admin-kpi-label">Dynamic Website Pages</div>
             <div className="admin-kpi-num">{pageCount}</div>
-            <div style={{ fontSize: '0.75rem', color: '#059669', fontWeight: 600 }}>
-              All dynamic & editable
+            <div style={{ fontSize: '0.75rem', color: '#059669', fontWeight: 600, marginTop: '2px' }}>
+              ✓ Fully dynamic &amp; SEO indexed
             </div>
           </div>
-          <div style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: '#DCFCE7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#15803D' }}>
+          <div style={{ width: 46, height: 46, borderRadius: 10, backgroundColor: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#059669' }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
               <polyline points="14 2 14 8 20 8"></polyline>
@@ -181,17 +196,17 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="admin-kpi-card" style={{ borderLeft: '4px solid #D32628' }}>
+        <div className="admin-kpi-card" style={{ borderTop: '3px solid #D32628' }}>
           <div>
-            <div className="admin-kpi-label">Pending Inquiries & RFQ</div>
+            <div className="admin-kpi-label">Pending Inquiries &amp; RFQs</div>
             <div className="admin-kpi-num" style={{ color: '#D32628' }}>
               {pendingSubmissionsCount}
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#6B7280' }}>
+            <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '2px' }}>
               Total submissions: {totalSubmissionsCount}
             </div>
           </div>
-          <div style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: '#FEE2E2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626' }}>
+          <div style={{ width: 46, height: 46, borderRadius: 10, backgroundColor: '#FEF2F2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626' }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
               <polyline points="22,6 12,13 2,6"></polyline>

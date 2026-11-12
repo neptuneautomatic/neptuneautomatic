@@ -71,7 +71,7 @@ export default function CartDrawer() {
 
   if (!isCartOpen && toasts.length === 0) return null;
 
-  const handleSubmitRfq = (e: React.FormEvent) => {
+  const handleSubmitRfq = async (e: React.FormEvent) => {
     e.preventDefault();
     const generatedRef = `RFQ-NAPL-${Math.floor(100000 + Math.random() * 900000)}`;
     setRfqRef(generatedRef);
@@ -79,21 +79,26 @@ export default function CartDrawer() {
       ...formData,
       ref: generatedRef,
       items: [...cart],
-      subject: `Cart RFQ [${generatedRef}] - ${cart.length} Items`,
+      subject: `Raise Price Quotation Request [${generatedRef}] - ${cart.length} Products`,
+      message: `Sector/Application: ${formData.application}\nScope: ${formData.installation}\nCity & State: ${formData.city}\nNotes: ${formData.notes || 'None'}\n\nSelected Products (${cart.length}):\n${cart.map((it) => `• ${it.name} (Qty: ${it.quantity})`).join('\n')}`,
     };
     setSubmittedData(orderData);
     setStep('success');
 
     // Persist RFQ to database
-    fetch('/api/forms/submit/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        formCode: 'rfq_drawer',
-        sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
-        data: orderData,
-      }),
-    }).catch((err) => console.error('Failed to save cart drawer RFQ', err));
+    try {
+      await fetch('/api/forms/submit/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formCode: 'rfq_drawer',
+          sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
+          data: orderData,
+        }),
+      });
+    } catch (err) {
+      console.error('Failed to save cart drawer RFQ', err);
+    }
 
     clearCart();
   };

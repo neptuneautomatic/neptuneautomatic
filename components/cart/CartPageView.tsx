@@ -44,7 +44,7 @@ export default function CartPageView() {
     notes: '',
   });
 
-  const handleSubmitRfq = (e: React.FormEvent) => {
+  const handleSubmitRfq = async (e: React.FormEvent) => {
     e.preventDefault();
     const ref = `RFQ-NAPL-${Math.floor(100000 + Math.random() * 900000)}`;
     setRfqRef(ref);
@@ -52,23 +52,26 @@ export default function CartPageView() {
       ...formData,
       ref,
       items: [...cart],
+      subject: `Raise Price Quotation Request [${ref}] - ${cart.length} Systems`,
+      message: `Sector/Application: ${formData.sector}\nScope: ${formData.installation}\nCity & State: ${formData.city}, ${formData.state}\nNotes: ${formData.notes || 'None'}\n\nSelected Products (${cart.length}):\n${cart.map((it) => `• ${it.name} (Qty: ${it.quantity})`).join('\n')}`,
     };
     setSubmittedData(orderData);
     setRfqSubmitted(true);
 
     // Save directly to database
-    fetch('/api/forms/submit/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        formCode: 'rfq_cart',
-        sourcePage: '/cart',
-        data: {
-          ...orderData,
-          subject: `RFQ Package Request [${ref}] - ${cart.length} Products`,
-        },
-      }),
-    }).catch((err) => console.error('Failed to save cart RFQ to database', err));
+    try {
+      await fetch('/api/forms/submit/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formCode: 'rfq_cart',
+          sourcePage: '/cart',
+          data: orderData,
+        }),
+      });
+    } catch (err) {
+      console.error('Failed to save cart RFQ to database', err);
+    }
 
     clearCart();
   };
