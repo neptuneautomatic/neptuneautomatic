@@ -319,6 +319,143 @@
   border-bottom: none;
 }
 
+/* =========================================================================
+   EXCEL SPREADSHEET TABLE FORMAT (For Product Enquiry & All Inquiries & RFQ)
+   ========================================================================= */
+.admin-table-container.excel-view {
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  overflow-x: auto;
+}
+
+.excel-ribbon-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  background: linear-gradient(180deg, #F8FAFC 0%, #EEF2F6 100%);
+  border-bottom: 1px solid #CBD5E1;
+  font-size: 0.78rem;
+  color: #475569;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.excel-btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: #107C41; /* Microsoft Excel Brand Green */
+  color: #FFFFFF !important;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid #0D6535;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  transition: all 0.15s ease;
+}
+
+.excel-btn-export:hover {
+  background-color: #0E6B38;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  transform: translateY(-1px);
+}
+
+.admin-table.excel-table {
+  width: 100%;
+  min-width: 1450px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  background-color: #FFFFFF;
+}
+
+.admin-table.excel-table thead th {
+  background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%);
+  color: #1E293B;
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 2px solid #94A3B8;
+  border-right: 1px solid #CBD5E1;
+  white-space: nowrap;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.admin-table.excel-table thead th:last-child {
+  border-right: none;
+}
+
+.admin-table.excel-table tbody td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid #E2E8F0;
+  border-right: 1px solid #F1F5F9;
+  color: #334155;
+  font-size: 0.8rem;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.admin-table.excel-table tbody td:last-child {
+  border-right: none;
+}
+
+.admin-table.excel-table tbody tr:nth-child(even) td {
+  background-color: #FAFCFE;
+}
+
+.admin-table.excel-table tbody tr:hover td {
+  background-color: #EDF5FF !important;
+}
+
+.admin-table.excel-table th.excel-idx-th {
+  background: #CBD5E1;
+  color: #334155;
+  text-align: center;
+  width: 44px;
+  min-width: 44px;
+  border-right: 1px solid #94A3B8;
+}
+
+.admin-table.excel-table td.excel-idx {
+  background-color: #F8FAFC;
+  color: #64748B;
+  font-weight: 700;
+  text-align: center;
+  font-size: 0.74rem;
+  border-right: 1px solid #CBD5E1;
+  width: 44px;
+  min-width: 44px;
+  user-select: none;
+}
+
+.excel-status-select {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.22rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid #CBD5E1;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.excel-status-select:focus {
+  border-color: #01358b;
+  box-shadow: 0 0 0 2px rgba(1, 53, 139, 0.15);
+}
+
 /* Badges */
 .admin-status-badge {
   display: inline-flex;

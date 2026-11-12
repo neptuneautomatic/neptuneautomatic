@@ -495,29 +495,75 @@ function SubmissionsContent() {
         </div>
       </div>
 
-      {/* Submissions Data Table */}
-      <div className="admin-table-container">
-        <table className="admin-table">
+      {/* Submissions Data Table - Excel Spreadsheet Grid Format */}
+      <div className="admin-table-container excel-view">
+        {/* Excel Ribbon Top Bar */}
+        <div className="excel-ribbon-bar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 800, color: '#1E293B', fontSize: '0.85rem' }}>
+              <span>📊</span>
+              <span>
+                {typeFilter === 'product-enquiry'
+                  ? 'Product Enquiry & RFQ Worksheet'
+                  : typeFilter === 'general'
+                  ? 'General Inquiries Worksheet'
+                  : 'All Inquiries & Customer RFQ Master Sheet'}
+              </span>
+            </span>
+            <span style={{ fontSize: '0.75rem', backgroundColor: '#E2E8F0', padding: '0.15rem 0.55rem', borderRadius: 4, fontWeight: 700, color: '#475569' }}>
+              {filtered.length} row{filtered.length === 1 ? '' : 's'} displayed
+            </span>
+            <span style={{ fontSize: '0.72rem', color: '#10B981', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block' }}></span>
+              Live Sync (4s)
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <a
+              href={`/api/submissions/export?status=${statusFilter}&type=${typeFilter}`}
+              className="excel-btn-export"
+              title="Download entire worksheet dataset as Microsoft Excel CSV"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" />
+                <path d="M14 3v5h5" />
+                <path d="M9 13l2 3-2 3" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M15 13l-2 3 2 3" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+              <span>Export to Excel (.CSV)</span>
+            </a>
+          </div>
+        </div>
+
+        <table className="admin-table excel-table">
           <thead>
             <tr>
-              <th>Client &amp; Organization</th>
-              <th>Contact Details</th>
-              <th>Enquiry &amp; Selected Products</th>
-              <th>Received</th>
-              <th>Status</th>
-              <th style={{ textAlign: 'right' }}>Actions</th>
+              <th className="excel-idx-th" title="Row Index">#</th>
+              <th>Date &amp; Time</th>
+              <th>Ref / ID</th>
+              <th>Client Name</th>
+              <th>Organization / Facility</th>
+              <th>Work Email</th>
+              <th>Phone / WhatsApp</th>
+              <th>City &amp; State</th>
+              <th>Selected Product(s) / Hardware</th>
+              <th>Sector / Application</th>
+              <th>Scope Requirement</th>
+              <th>Lead Status</th>
+              <th style={{ textAlign: 'center', minWidth: '125px' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
+                <td colSpan={13} style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
                   Loading real-time product enquiries &amp; customer RFQs...
                 </td>
               </tr>
             ) : filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '3.5rem', color: '#9CA3AF' }}>
+                <td colSpan={13} style={{ textAlign: 'center', padding: '3.5rem', color: '#9CA3AF' }}>
                   <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📭</div>
                   <div style={{ fontWeight: 600, color: '#374151', fontSize: '0.95rem' }}>No quotation requests found</div>
                   <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem' }}>
@@ -526,7 +572,7 @@ function SubmissionsContent() {
                 </td>
               </tr>
             ) : (
-              filtered.map((sub: any) => {
+              filtered.map((sub: any, idx: number) => {
                 let dataObj: any = {};
                 if (sub?.data && typeof sub.data === 'object') {
                   dataObj = sub.data;
@@ -537,150 +583,190 @@ function SubmissionsContent() {
                 }
 
                 const name = String(sub?.name || dataObj?.name || dataObj?.fullName || 'Anonymous');
-                const company = String(sub?.company || dataObj?.company || dataObj?.organization || '');
+                const company = String(sub?.company || dataObj?.company || dataObj?.organization || '-');
                 const email = String(sub?.email || dataObj?.email || '');
                 const phone = String(sub?.phone || dataObj?.phone || dataObj?.mobile || '');
                 const subject = String(sub?.subject || dataObj?.subject || dataObj?.interest || dataObj?.product || 'Product Quotation Request');
                 const items: any[] = Array.isArray(dataObj?.items) ? dataObj.items : (dataObj?.product ? [{ name: dataObj.product, quantity: 1 }] : []);
-                const cityState = dataObj?.city || dataObj?.projectCity || '';
-                const application = dataObj?.application || dataObj?.sector || '';
-                const scope = dataObj?.installation || dataObj?.scope || '';
-                const rfqRef = dataObj?.ref || '';
+                const cityState = dataObj?.city || dataObj?.projectCity || '-';
+                const application = dataObj?.application || dataObj?.sector || '-';
+                const scope = dataObj?.installation || dataObj?.scope || '-';
+                const rfqRef = dataObj?.ref || (sub.formSlug === 'product-enquiry' ? `RFQ-NAPL-${sub.id.slice(0, 6).toUpperCase()}` : `SUB-${sub.id.slice(0, 6).toUpperCase()}`);
+                const hasConversation = Array.isArray(dataObj?.conversation) && dataObj.conversation.length > 0;
 
                 return (
                   <tr key={sub.id}>
-                    <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                        <div style={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: '50%',
-                          backgroundColor: '#EFF6FF',
-                          color: '#1D4ED8',
-                          fontWeight: 800,
-                          fontSize: '0.85rem',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                          border: '1px solid #DBEAFE',
-                        }}>
-                          {name.charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                          <div style={{ fontWeight: 700, color: '#111827', fontSize: '0.88rem' }}>{name}</div>
-                          {company && (
-                            <div style={{ fontSize: '0.76rem', color: '#4B5563', fontWeight: 600, marginTop: '1px' }}>
-                              🏢 {company}
-                            </div>
-                          )}
-                          {cityState && (
-                            <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '1px' }}>
-                              📍 {cityState}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </td>
+                    {/* Column 1: Row Number (Excel index) */}
+                    <td className="excel-idx">{idx + 1}</td>
 
-                    <td>
-                      <div style={{ fontSize: '0.82rem' }}>
-                        {email && (
-                          <div>
-                            <a href={`mailto:${email}`} style={{ color: '#01358b', textDecoration: 'none', fontWeight: 500 }}>
-                              ✉️ {email}
-                            </a>
-                          </div>
-                        )}
-                        {phone && (
-                          <div style={{ marginTop: '2px' }}>
-                            <a href={`tel:${phone}`} style={{ color: '#4B5563', textDecoration: 'none', fontSize: '0.76rem', fontWeight: 500 }}>
-                              📞 {phone}
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    </td>
-
-                    <td>
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
-                          <span style={{ fontWeight: 700, color: '#1E293B', fontSize: '0.82rem' }}>
-                            {subject}
-                          </span>
-                          {rfqRef && (
-                            <span style={{ fontSize: '0.68rem', backgroundColor: '#F1F5F9', color: '#475569', padding: '0.1rem 0.4rem', borderRadius: 4, fontWeight: 700, border: '1px solid #E2E8F0' }}>
-                              {rfqRef}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Selected Products Breakdown */}
-                        {items && items.length > 0 && (
-                          <div style={{ marginTop: '0.35rem', display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                            {items.map((it: any, idx: number) => (
-                              <span
-                                key={idx}
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '0.25rem',
-                                  padding: '0.15rem 0.5rem',
-                                  backgroundColor: '#EFF6FF',
-                                  color: '#1E40AF',
-                                  borderRadius: '4px',
-                                  fontSize: '0.72rem',
-                                  fontWeight: 600,
-                                  border: '1px solid #BFDBFE',
-                                }}
-                              >
-                                <span>📦</span>
-                                <span>{it.name}</span>
-                                <strong style={{ color: '#D32628' }}>&times;{it.quantity || 1}</strong>
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Sector & Scope Tags */}
-                        {(application || scope) && (
-                          <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.3rem', fontSize: '0.7rem', color: '#64748B' }}>
-                            {application && <span style={{ backgroundColor: '#F8FAFC', padding: '0.1rem 0.35rem', borderRadius: 4, border: '1px solid #E2E8F0' }}>🏢 {application}</span>}
-                            {scope && <span style={{ backgroundColor: '#F8FAFC', padding: '0.1rem 0.35rem', borderRadius: 4, border: '1px solid #E2E8F0' }}>🔧 {scope}</span>}
-                          </div>
-                        )}
-                      </div>
-                    </td>
-
-                    <td style={{ fontSize: '0.78rem', color: '#6B7280', whiteSpace: 'nowrap' }}>
-                      {new Date(sub.createdAt).toLocaleDateString()}
-                      <div style={{ fontSize: '0.7rem', color: '#9CA3AF' }}>
+                    {/* Column 2: Date & Time */}
+                    <td style={{ whiteSpace: 'nowrap', fontSize: '0.78rem', color: '#475569' }}>
+                      <div style={{ fontWeight: 700, color: '#0F172A' }}>{new Date(sub.createdAt).toLocaleDateString()}</div>
+                      <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>
                         {new Date(sub.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </td>
 
-                    <td>
-                      <span className={`admin-status-badge badge-${sub.status}`}>
-                        {sub.status === 'pending' ? '⏳ Pending' : sub.status === 'contacted' ? '📞 Contacted' : sub.status === 'resolved' ? '✓ Resolved' : sub.status}
+                    {/* Column 3: Ref / Code */}
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      <span style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '3px',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        backgroundColor: '#F1F5F9',
+                        color: '#334155',
+                        padding: '0.15rem 0.45rem',
+                        borderRadius: 4,
+                        border: '1px solid #CBD5E1',
+                        fontFamily: 'monospace',
+                      }}>
+                        {rfqRef}
                       </span>
+                      {hasConversation && (
+                        <span title="Inquiry originated from Ask Neptune AI Assistant" style={{ marginLeft: '4px', fontSize: '0.68rem', backgroundColor: '#EFF6FF', color: '#1D4ED8', padding: '0.1rem 0.35rem', borderRadius: 4, fontWeight: 700, border: '1px solid #DBEAFE' }}>
+                          🤖 AI
+                        </span>
+                      )}
                     </td>
 
-                    <td style={{ textAlign: 'right' }}>
+                    {/* Column 4: Client Name */}
+                    <td style={{ fontWeight: 700, color: '#0F172A', whiteSpace: 'nowrap' }}>
+                      {name}
+                    </td>
+
+                    {/* Column 5: Organization / Facility */}
+                    <td style={{ fontWeight: 600, color: '#334155', whiteSpace: 'nowrap' }}>
+                      {company !== '-' ? (
+                        <span>🏢 {company}</span>
+                      ) : (
+                        <span style={{ color: '#94A3B8' }}>-</span>
+                      )}
+                    </td>
+
+                    {/* Column 6: Work Email */}
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      {email ? (
+                        <a
+                          href={`mailto:${email}?subject=Re:%20${encodeURIComponent(subject)}`}
+                          style={{ color: '#01358b', textDecoration: 'none', fontWeight: 600 }}
+                          title={`Click to email ${email}`}
+                        >
+                          ✉️ {email}
+                        </a>
+                      ) : (
+                        <span style={{ color: '#94A3B8' }}>-</span>
+                      )}
+                    </td>
+
+                    {/* Column 7: Phone / WhatsApp */}
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      {phone ? (
+                        <a
+                          href={`tel:${phone}`}
+                          style={{ color: '#0284C7', textDecoration: 'none', fontWeight: 600, fontSize: '0.78rem' }}
+                          title={`Click to call ${phone}`}
+                        >
+                          📞 {phone}
+                        </a>
+                      ) : (
+                        <span style={{ color: '#94A3B8' }}>-</span>
+                      )}
+                    </td>
+
+                    {/* Column 8: City & State */}
+                    <td style={{ whiteSpace: 'nowrap', color: '#475569' }}>
+                      {cityState !== '-' ? `📍 ${cityState}` : <span style={{ color: '#94A3B8' }}>-</span>}
+                    </td>
+
+                    {/* Column 9: Selected Products / Hardware (with Qty) */}
+                    <td style={{ minWidth: '220px' }}>
+                      {items && items.length > 0 ? (
+                        <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
+                          {items.map((it: any, i: number) => (
+                            <span
+                              key={i}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.25rem',
+                                padding: '0.12rem 0.45rem',
+                                backgroundColor: '#EFF6FF',
+                                color: '#1E40AF',
+                                borderRadius: '4px',
+                                fontSize: '0.72rem',
+                                fontWeight: 700,
+                                border: '1px solid #BFDBFE',
+                              }}
+                            >
+                              <span>📦 {it.name}</span>
+                              <span style={{ color: '#D32628', fontWeight: 800 }}>&times;{it.quantity || 1}</span>
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span style={{ fontSize: '0.76rem', color: '#475569' }} title={subject}>
+                          {subject.length > 34 ? `${subject.slice(0, 34)}...` : subject}
+                        </span>
+                      )}
+                    </td>
+
+                    {/* Column 10: Sector / Application */}
+                    <td style={{ whiteSpace: 'nowrap', color: '#475569', fontSize: '0.76rem' }}>
+                      {application !== '-' ? application : <span style={{ color: '#94A3B8' }}>-</span>}
+                    </td>
+
+                    {/* Column 11: Scope Requirement */}
+                    <td style={{ whiteSpace: 'nowrap', color: '#475569', fontSize: '0.76rem' }}>
+                      {scope !== '-' ? scope : <span style={{ color: '#94A3B8' }}>-</span>}
+                    </td>
+
+                    {/* Column 12: Lead Status (Excel Dropdown) */}
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      <select
+                        value={sub.status}
+                        onChange={(e) => handleQuickStatus(sub.id, e.target.value)}
+                        className="excel-status-select"
+                        style={{
+                          backgroundColor:
+                            sub.status === 'pending'
+                              ? '#FEF3C7'
+                              : sub.status === 'contacted'
+                              ? '#EFF6FF'
+                              : sub.status === 'qualified'
+                              ? '#E0E7FF'
+                              : sub.status === 'resolved'
+                              ? '#ECFDF5'
+                              : '#F1F5F9',
+                          color:
+                            sub.status === 'pending'
+                              ? '#92400E'
+                              : sub.status === 'contacted'
+                              ? '#1E40AF'
+                              : sub.status === 'qualified'
+                              ? '#3730A3'
+                              : sub.status === 'resolved'
+                              ? '#065F46'
+                              : '#475569',
+                        }}
+                      >
+                        <option value="pending">⏳ Pending</option>
+                        <option value="contacted">📞 Contacted</option>
+                        <option value="qualified">⭐ Qualified</option>
+                        <option value="resolved">✓ Won/Resolved</option>
+                        <option value="archived">📁 Archived</option>
+                      </select>
+                    </td>
+
+                    {/* Column 13: Actions */}
+                    <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                       <div style={{ display: 'inline-flex', gap: '0.35rem', alignItems: 'center' }}>
-                        {sub.status === 'pending' && (
-                          <button
-                            onClick={() => handleQuickStatus(sub.id, 'contacted')}
-                            className="admin-btn admin-btn-secondary admin-btn-sm"
-                            style={{ fontSize: '0.75rem', padding: '0.25rem 0.55rem' }}
-                            title="Mark as contacted"
-                          >
-                            Mark Contacted
-                          </button>
-                        )}
                         <button
                           onClick={() => openDetailModal(sub)}
                           className="admin-btn admin-btn-primary admin-btn-sm"
-                          style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}
+                          style={{ fontSize: '0.72rem', padding: '0.22rem 0.55rem', fontWeight: 700 }}
+                          title="Open detailed proposal & specifications drawer"
                         >
                           View RFQ
                         </button>
@@ -688,13 +774,14 @@ function SubmissionsContent() {
                           onClick={() => handleDelete(sub.id)}
                           style={{
                             background: 'transparent',
-                            border: 'none',
-                            color: '#9CA3AF',
+                            border: '1px solid #E2E8F0',
+                            color: '#94A3B8',
                             cursor: 'pointer',
-                            padding: '4px',
+                            padding: '3px 6px',
                             borderRadius: '4px',
+                            fontSize: '0.75rem',
                           }}
-                          title="Delete submission"
+                          title="Delete submission from sheet"
                         >
                           🗑️
                         </button>
