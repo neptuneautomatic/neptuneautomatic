@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { name, email, password, roleSlug = 'editor', status = 'active' } = body;
+    const { name, email, password, roleSlug = 'editor', roleId, status = 'active' } = body;
 
     if (!name || !email || !password) {
       return NextResponse.json(
@@ -63,7 +63,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'A user with this email already exists' }, { status: 400 });
     }
 
-    const role = await prisma.role.findUnique({ where: { slug: roleSlug } });
+    let role = null;
+    if (roleId) {
+      role = await prisma.role.findUnique({ where: { id: roleId } });
+    }
+    if (!role && roleSlug) {
+      role = await prisma.role.findUnique({ where: { slug: roleSlug } });
+    }
+    if (!role) {
+      role = await prisma.role.findFirst();
+    }
     if (!role) {
       return NextResponse.json({ error: 'Invalid role specified' }, { status: 400 });
     }
@@ -113,7 +122,7 @@ export async function PUT(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { id, name, email, password, roleSlug, status } = body;
+    const { id, name, email, password, roleSlug, roleId, status } = body;
 
     if (!id) return NextResponse.json({ error: 'User ID required' }, { status: 400 });
 
@@ -127,7 +136,9 @@ export async function PUT(request: NextRequest) {
     if (password) {
       updateData.passwordHash = bcrypt.hashSync(password, bcrypt.genSaltSync(10));
     }
-    if (roleSlug) {
+    if (roleId) {
+      updateData.roleId = roleId;
+    } else if (roleSlug) {
       const role = await prisma.role.findUnique({ where: { slug: roleSlug } });
       if (role) updateData.roleId = role.id;
     }

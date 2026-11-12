@@ -98,21 +98,87 @@ export async function PUT(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { items, itemId, label, url, target } = body;
+    const menuId = body.menuId || body.id;
+    const { name, location, items, itemId, label, url, target } = body;
+
+    // Full Menu Update (name, location, and items)
+    if (menuId) {
+      if (name || location) {
+        await prisma.menu.update({
+          where: { id: menuId },
+          data: {
+            ...(name ? { name } : {}),
+            ...(location ? { location } : {}),
+          },
+        });
+      }
+
+      if (Array.isArray(items)) {
+        // Re-sync all menu items cleanly
+        await prisma.menuItem.deleteMany({
+          where: { menuId },
+        });
+
+        for (let i = 0; i < items.length; i++) {
+          const itm = items[i];
+          const itemLabel = String(itm.label || itm.title || 'Link').trim();
+          const itemUrl = String(itm.url || '/').trim();
+          const itemTarget = String(itm.target || '_self').trim();
+
+          await prisma.menuItem.create({
+            data: {
+              menuId,
+              label: itemLabel,
+              url: itemUrl,
+              target: itemTarget,
+              orderIndex: i,
+            },
+          });
+        }
+
+        await createAuditLog({
+          userId: user.id,
+          userName: user.name,
+          action: 'UPDATE_MENU',
+          entityType: 'menu',
+          entityId: menuId,
+          details: { name, itemCount: items.length },
+        });
+
+        const refreshedMenu = await prisma.menu.findUnique({
+          where: { id: menuId },
+          include: {
+            items: {
+              orderBy: { orderIndex: 'asc' },
+            },
+          },
+        });
+
+        return NextResponse.json({
+          success: true,
+          message: 'Menu updated successfully',
+          menu: refreshedMenu,
+        });
+      }
+
+      return NextResponse.json({ success: true, message: 'Menu updated successfully' });
+    }
 
     // Batch update items order
     if (Array.isArray(items)) {
       for (let i = 0; i < items.length; i++) {
         const itm = items[i];
-        await prisma.menuItem.update({
-          where: { id: itm.id },
-          data: {
-            orderIndex: i,
-            parentId: itm.parentId || null,
-            label: itm.label || undefined,
-            url: itm.url || undefined,
-          },
-        });
+        if (itm.id) {
+          await prisma.menuItem.update({
+            where: { id: itm.id },
+            data: {
+              orderIndex: i,
+              parentId: itm.parentId || null,
+              label: itm.label || itm.title || undefined,
+              url: itm.url || undefined,
+            },
+          });
+        }
       }
       return NextResponse.json({ success: true, message: 'Menu items order updated' });
     }

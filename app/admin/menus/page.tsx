@@ -53,10 +53,17 @@ export default function AdminMenusPage() {
     fetchMenus();
   }, []);
 
-  const selectMenu = (m: Menu) => {
+  const selectMenu = (m: any) => {
     setSelectedMenuId(m.id);
-    setMenuName(m.name);
-    setMenuItems([...(m.items || [])]);
+    setMenuName(m.name || '');
+    const normalizedItems: MenuItem[] = (m.items || []).map((it: any, idx: number) => ({
+      id: it.id,
+      title: it.label || it.title || '',
+      url: it.url || '/',
+      order: it.orderIndex ?? it.order ?? idx,
+      target: it.target || '_self',
+    }));
+    setMenuItems(normalizedItems);
   };
 
   const handleMenuSelectChange = (id: string) => {
@@ -78,6 +85,12 @@ export default function AdminMenusPage() {
       item.order = idx;
     });
 
+    setMenuItems(newItems);
+  };
+
+  const updateItem = (index: number, field: 'title' | 'url', value: string) => {
+    const newItems = [...menuItems];
+    newItems[index] = { ...newItems[index], [field]: value };
     setMenuItems(newItems);
   };
 
@@ -106,6 +119,7 @@ export default function AdminMenusPage() {
   };
 
   const handleSaveMenu = async () => {
+    if (!selectedMenuId) return;
     setSaving(true);
     setFeedback('');
 
@@ -115,13 +129,14 @@ export default function AdminMenusPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           id: selectedMenuId,
+          menuId: selectedMenuId,
           name: menuName,
           items: menuItems,
         }),
       });
 
       if (res.ok) {
-        setFeedback('Menu structure saved successfully!');
+        setFeedback('Menu structure saved successfully in real time!');
         await fetchMenus();
       } else {
         const d = await res.json();
@@ -153,30 +168,45 @@ export default function AdminMenusPage() {
         </div>
       </div>
 
-      {/* Menu Selector Banner */}
-      <div className="admin-card" style={{ padding: '1rem 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <label className="admin-label" style={{ margin: 0 }}>Select Menu to Edit:</label>
-          <select
-            value={selectedMenuId}
-            onChange={(e) => handleMenuSelectChange(e.target.value)}
-            className="admin-select"
-            style={{ width: '260px' }}
-          >
-            {menus.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name} ({m.location})
-              </option>
-            ))}
-          </select>
+      {/* Menu Selector & Rename Banner */}
+      <div className="admin-card" style={{ padding: '1rem 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <label className="admin-label" style={{ margin: 0, whiteSpace: 'nowrap' }}>Select Menu:</label>
+            <select
+              value={selectedMenuId}
+              onChange={(e) => handleMenuSelectChange(e.target.value)}
+              className="admin-select"
+              style={{ width: '220px' }}
+            >
+              {menus.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name} ({m.location})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1, minWidth: '240px' }}>
+            <label className="admin-label" style={{ margin: 0, whiteSpace: 'nowrap' }}>Menu Name:</label>
+            <input
+              type="text"
+              value={menuName}
+              onChange={(e) => setMenuName(e.target.value)}
+              className="admin-input"
+              style={{ maxWidth: '300px' }}
+              placeholder="e.g. Primary Header Menu"
+            />
+          </div>
         </div>
 
         <button
           onClick={handleSaveMenu}
           disabled={saving}
           className="admin-btn admin-btn-primary"
+          style={{ whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
         >
-          {saving ? 'Saving...' : 'Save Menu Changes'}
+          {saving ? 'Saving...' : '💾 Save Menu Changes'}
         </button>
       </div>
 
@@ -301,7 +331,7 @@ export default function AdminMenusPage() {
                     borderRadius: 8,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: 1, marginRight: '1rem' }}>
                     <span style={{
                       width: 24,
                       height: 24,
@@ -312,17 +342,30 @@ export default function AdminMenusPage() {
                       justifyContent: 'center',
                       fontSize: '0.72rem',
                       fontWeight: 700,
-                      color: '#4B5563'
+                      color: '#4B5563',
+                      flexShrink: 0
                     }}>
                       {idx + 1}
                     </span>
-                    <div>
-                      <div style={{ fontWeight: 600, color: '#111827', fontSize: '0.88rem' }}>
-                        {item.title}
-                      </div>
-                      <code style={{ fontSize: '0.75rem', color: '#01358b' }}>
-                        {item.url}
-                      </code>
+                    <div style={{ flex: 1, display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                      <input
+                        type="text"
+                        value={item.title}
+                        onChange={(e) => updateItem(idx, 'title', e.target.value)}
+                        className="admin-input"
+                        style={{ fontWeight: 600, color: '#111827', fontSize: '0.85rem', padding: '0.35rem 0.6rem', flex: 1, minWidth: '140px' }}
+                        placeholder="Link Label"
+                        title="Click to edit link label"
+                      />
+                      <input
+                        type="text"
+                        value={item.url}
+                        onChange={(e) => updateItem(idx, 'url', e.target.value)}
+                        className="admin-input"
+                        style={{ fontSize: '0.8rem', color: '#01358b', padding: '0.35rem 0.6rem', flex: 1.3, minWidth: '160px', fontFamily: 'monospace' }}
+                        placeholder="/destination-url"
+                        title="Click to edit link destination URL"
+                      />
                     </div>
                   </div>
 

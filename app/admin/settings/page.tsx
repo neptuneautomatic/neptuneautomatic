@@ -16,7 +16,7 @@ export default function AdminSettingsPage() {
       const res = await adminFetch('/api/settings/');
       if (res.ok) {
         const data = await res.json();
-        setSettings(data.settings || {});
+        setSettings(data.dictionary || data.settings || {});
       }
     } catch (e) {
       console.error(e);

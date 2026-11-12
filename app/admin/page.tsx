@@ -14,7 +14,8 @@ export default function AdminDashboardPage() {
   const [draftSaving, setDraftSaving] = useState(false);
   const [draftMsg, setDraftMsg] = useState('');
 
-  const fetchStats = async () => {
+  const fetchStats = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const res = await adminFetch('/api/stats/');
       if (res.ok) {
@@ -24,12 +25,17 @@ export default function AdminDashboardPage() {
     } catch (e) {
       console.error('Failed to load stats', e);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchStats();
+    // Real-time silent sync every 4 seconds
+    const timer = setInterval(() => {
+      fetchStats(true);
+    }, 4000);
+    return () => clearInterval(timer);
   }, []);
 
   const handleQuickDraft = async (e: React.FormEvent) => {
@@ -51,10 +57,10 @@ export default function AdminDashboardPage() {
       });
 
       if (res.ok) {
-        setDraftMsg('Draft saved successfully!');
+        setDraftMsg('Draft saved successfully in real time!');
         setDraftTitle('');
         setDraftContent('');
-        fetchStats();
+        fetchStats(true);
       } else {
         const data = await res.json();
         setDraftMsg(data.error || 'Failed to save draft');
@@ -63,10 +69,22 @@ export default function AdminDashboardPage() {
       setDraftMsg('Error connecting to server');
     } finally {
       setDraftSaving(false);
+      setTimeout(() => setDraftMsg(''), 4000);
     }
   };
 
   const handleStatusChange = async (submissionId: string, newStatus: string) => {
+    // Optimistic UI update
+    setStats((prev: any) => {
+      if (!prev || !prev.recentSubmissions) return prev;
+      return {
+        ...prev,
+        recentSubmissions: prev.recentSubmissions.map((s: any) =>
+          s.id === submissionId ? { ...s, status: newStatus } : s
+        ),
+      };
+    });
+
     try {
       const res = await adminFetch('/api/submissions/', {
         method: 'PATCH',
@@ -74,10 +92,11 @@ export default function AdminDashboardPage() {
         body: JSON.stringify({ id: submissionId, status: newStatus }),
       });
       if (res.ok) {
-        fetchStats();
+        fetchStats(true);
       }
     } catch (e) {
       console.error(e);
+      fetchStats(true);
     }
   };
 
@@ -282,27 +301,48 @@ export default function AdminDashboardPage() {
                           {new Date(sub.createdAt).toLocaleDateString()}
                         </td>
                         <td>
-                          <span className={`admin-status-badge badge-${sub.status}`}>
-                            {sub.status}
-                          </span>
+                          <select
+                            value={sub.status || 'pending'}
+                            onChange={(e) => handleStatusChange(sub.id, e.target.value)}
+                            className="admin-select admin-select-sm"
+                            style={{
+                              padding: '0.2rem 0.5rem',
+                              fontSize: '0.75rem',
+                              fontWeight: 700,
+                              borderRadius: '6px',
+                              backgroundColor:
+                                sub.status === 'converted' ? '#ECFDF5' :
+                                sub.status === 'contacted' ? '#EFF6FF' :
+                                sub.status === 'archived' ? '#F3F4F6' :
+                                sub.status === 'spam' ? '#FEF2F2' : '#FEF3C7',
+                              color:
+                                sub.status === 'converted' ? '#047857' :
+                                sub.status === 'contacted' ? '#1D4ED8' :
+                                sub.status === 'archived' ? '#4B5563' :
+                                sub.status === 'spam' ? '#B91C1C' : '#B45309',
+                              border: '1px solid #E5E7EB',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <option value="pending">⏳ Pending</option>
+                            <option value="contacted">📞 Contacted</option>
+                            <option value="converted">✅ Converted</option>
+                            <option value="archived">📁 Archived</option>
+                            <option value="spam">🚫 Spam</option>
+                          </select>
                         </td>
                         <td>
-                          {sub.status === 'pending' ? (
-                            <button
-                              onClick={() => handleStatusChange(sub.id, 'contacted')}
-                              className="admin-btn admin-btn-secondary admin-btn-sm"
-                              title="Mark as contacted"
-                            >
-                              Mark Contacted
-                            </button>
-                          ) : (
-                            <Link
-                              href="/admin/submissions"
-                              className="admin-btn admin-btn-secondary admin-btn-sm"
-                            >
-                              View
-                            </Link>
-                          )}
+                          <Link
+                            href={
+                              sub.formSlug === 'product-enquiry' || sub.form?.slug === 'product-enquiry'
+                                ? '/admin/submissions?type=product-enquiry'
+                                : '/admin/submissions'
+                            }
+                            className="admin-btn admin-btn-secondary admin-btn-sm"
+                            style={{ fontSize: '0.75rem', padding: '0.25rem 0.55rem' }}
+                          >
+                            Open Details →
+                          </Link>
                         </td>
                       </tr>
                     );

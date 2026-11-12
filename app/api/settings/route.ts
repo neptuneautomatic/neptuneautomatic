@@ -26,8 +26,9 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json({
-      settings,
+      settings: dictionary,
       dictionary,
+      list: settings,
     });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -76,4 +77,8 @@ export async function PUT(request: NextRequest) {
     console.error('Update settings error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+}
+
+export async function POST(request: NextRequest) {
+  return PUT(request);
 }
