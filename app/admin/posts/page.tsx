@@ -61,6 +61,10 @@ export default function AdminPostsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState('');
 
+  // Multi-Selection State & Bulk Actions
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkProcessing, setBulkProcessing] = useState(false);
+
   const fetchPosts = async () => {
     try {
       const res = await adminFetch('/api/posts/');
@@ -270,6 +274,59 @@ export default function AdminPostsPage() {
     }
   };
 
+  const handleToggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectAll = (visibleRows: PostItem[]) => {
+    if (selectedIds.length === visibleRows.length && visibleRows.length > 0) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(visibleRows.map((p) => p.id));
+    }
+  };
+
+  const handleBulkStatus = async (newStatus: string) => {
+    if (selectedIds.length === 0) return;
+    setBulkProcessing(true);
+    try {
+      await Promise.all(
+        selectedIds.map((id) =>
+          adminFetch(`/api/posts/${id}/`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus }),
+          })
+        )
+      );
+      await fetchPosts();
+      setSelectedIds([]);
+    } catch {
+      alert('Error updating articles');
+    } finally {
+      setBulkProcessing(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    if (!confirm(`Are you sure you want to permanently delete all ${selectedIds.length} selected articles?`)) return;
+    setBulkProcessing(true);
+    try {
+      await Promise.all(
+        selectedIds.map((id) => adminFetch(`/api/posts/${id}/`, { method: 'DELETE' }))
+      );
+      await fetchPosts();
+      setSelectedIds([]);
+    } catch {
+      alert('Error deleting articles');
+    } finally {
+      setBulkProcessing(false);
+    }
+  };
+
   const filteredPosts = posts.filter(p => {
     if (statusFilter !== 'all' && p.status !== statusFilter) return false;
     if (search) {
@@ -336,12 +393,122 @@ export default function AdminPostsPage() {
         </div>
       </div>
 
+      {/* Bulk Action Ribbon Bar (When 1+ articles selected) */}
+      {selectedIds.length > 0 && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '0.75rem 1.25rem',
+          backgroundColor: '#0F172A',
+          color: '#F8FAFC',
+          borderRadius: 8,
+          marginBottom: '1rem',
+          animation: 'slideDown 0.2s ease',
+          flexWrap: 'wrap',
+          gap: '0.75rem',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <span style={{
+              backgroundColor: '#2563EB',
+              color: '#FFFFFF',
+              fontWeight: 800,
+              fontSize: '0.75rem',
+              padding: '0.2rem 0.7rem',
+              borderRadius: '9999px',
+            }}>
+              ✓ {selectedIds.length} Article{selectedIds.length === 1 ? '' : 's'} Selected
+            </span>
+            <span style={{ fontSize: '0.78rem', color: '#94A3B8' }}>
+              of {filteredPosts.length} visible
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedIds([])}
+              style={{
+                background: 'none',
+                border: '1px solid #334155',
+                color: '#CBD5E1',
+                borderRadius: 4,
+                padding: '0.2rem 0.55rem',
+                fontSize: '0.74rem',
+                cursor: 'pointer',
+              }}
+            >
+              Clear Selection
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => handleBulkStatus('published')}
+              disabled={bulkProcessing}
+              style={{
+                backgroundColor: '#059669',
+                color: '#FFFFFF',
+                border: 'none',
+                padding: '0.35rem 0.75rem',
+                borderRadius: 6,
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              ✓ Publish ({selectedIds.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => handleBulkStatus('draft')}
+              disabled={bulkProcessing}
+              style={{
+                backgroundColor: '#D97706',
+                color: '#FFFFFF',
+                border: 'none',
+                padding: '0.35rem 0.75rem',
+                borderRadius: 6,
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              Set Draft ({selectedIds.length})
+            </button>
+            <button
+              type="button"
+              onClick={handleBulkDelete}
+              disabled={bulkProcessing}
+              style={{
+                backgroundColor: '#DC2626',
+                color: '#FFFFFF',
+                border: 'none',
+                padding: '0.35rem 0.75rem',
+                borderRadius: 6,
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              🗑️ Delete ({selectedIds.length})
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Posts Table */}
       <div className="admin-table-container">
         <table className="admin-table">
           <thead>
             <tr>
-              <th style={{ width: '40%' }}>Article Title</th>
+              <th style={{ width: '42px', textAlign: 'center', padding: '0.5rem 0.4rem' }}>
+                <input
+                  type="checkbox"
+                  checked={filteredPosts.length > 0 && selectedIds.length === filteredPosts.length}
+                  onChange={() => handleSelectAll(filteredPosts)}
+                  style={{ width: 16, height: 16, cursor: 'pointer', accentColor: '#01358b' }}
+                />
+              </th>
+              <th style={{ width: '38%' }}>Article Title</th>
               <th>Category</th>
               <th>Author</th>
               <th>Status</th>
@@ -352,43 +519,58 @@ export default function AdminPostsPage() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
                   Loading articles...
                 </td>
               </tr>
             ) : filteredPosts.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '3rem', color: '#9CA3AF' }}>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '3rem', color: '#9CA3AF' }}>
                   No articles found. Click &quot;Add New Article&quot; to publish your first post.
                 </td>
               </tr>
             ) : (
-              filteredPosts.map((post) => (
-                <tr key={post.id}>
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                      {post.featuredImage ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={post.featuredImage}
-                          alt={post.title}
-                          style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }}
-                        />
-                      ) : (
-                        <div style={{ width: 44, height: 44, backgroundColor: '#E5E7EB', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', color: '#9CA3AF', flexShrink: 0 }}>
-                          IMG
-                        </div>
-                      )}
-                      <div>
-                        <div style={{ fontWeight: 600, color: '#111827', fontSize: '0.9rem' }}>
-                          {post.title}
-                        </div>
-                        <div style={{ fontSize: '0.75rem', color: '#6B7280' }}>
-                          /blogs/{post.slug}
+              filteredPosts.map((post) => {
+                const isSelected = selectedIds.includes(post.id);
+                return (
+                  <tr
+                    key={post.id}
+                    style={{
+                      backgroundColor: isSelected ? '#EFF6FF' : undefined,
+                    }}
+                  >
+                    <td style={{ textAlign: 'center', padding: '0.4rem', backgroundColor: isSelected ? '#DBEAFE' : undefined }}>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => handleToggleSelect(post.id)}
+                        style={{ width: 16, height: 16, cursor: 'pointer', accentColor: '#01358b' }}
+                      />
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                        {post.featuredImage ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={post.featuredImage}
+                            alt={post.title}
+                            style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }}
+                          />
+                        ) : (
+                          <div style={{ width: 44, height: 44, backgroundColor: '#E5E7EB', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', color: '#9CA3AF', flexShrink: 0 }}>
+                            IMG
+                          </div>
+                        )}
+                        <div>
+                          <div style={{ fontWeight: 600, color: '#111827', fontSize: '0.9rem' }}>
+                            {post.title}
+                          </div>
+                          <div style={{ fontSize: '0.75rem', color: '#6B7280' }}>
+                            /blogs/{post.slug}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </td>
+                    </td>
                   <td>
                     {post.categories && post.categories.length > 0 ? (
                       <span className="admin-badge admin-badge-primary">
@@ -445,8 +627,9 @@ export default function AdminPostsPage() {
                     </div>
                   </td>
                 </tr>
-              ))
-            )}
+              );
+            })
+          )}
           </tbody>
         </table>
       </div>

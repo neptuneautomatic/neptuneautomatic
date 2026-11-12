@@ -11,13 +11,22 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const status = searchParams.get('status') || '';
   const type = searchParams.get('type') || '';
+  const idsParam = searchParams.get('ids') || '';
 
   const where: any = {};
+
+  if (idsParam) {
+    const idList = idsParam.split(',').filter(Boolean);
+    if (idList.length > 0) {
+      where.id = { in: idList };
+    }
+  }
+
   if (status && status !== 'all') {
     where.status = status;
   }
 
-  if (type === 'product-enquiry') {
+  if (type === 'product-enquiry' && !idsParam) {
     where.AND = where.AND || [];
     where.AND.push({
       OR: [
@@ -29,7 +38,7 @@ export async function GET(request: NextRequest) {
         { subject: { contains: 'RFQ' } },
       ],
     });
-  } else if (type === 'general') {
+  } else if (type === 'general' && !idsParam) {
     where.AND = where.AND || [];
     where.AND.push({
       formSlug: 'contact-general',

@@ -143,6 +143,33 @@ async function handleUpdateSubmission(request: NextRequest) {
 
   try {
     const body = await request.json();
+
+    // Check for Bulk Status Update
+    if (Array.isArray(body.ids) && body.ids.length > 0) {
+      const { ids, status } = body;
+      await prisma.formSubmission.updateMany({
+        where: { id: { in: ids } },
+        data: {
+          status: status !== undefined ? status : undefined,
+        },
+      });
+
+      await createAuditLog({
+        userId: user.id,
+        userName: user.name,
+        action: 'BULK_UPDATE_SUBMISSION_STATUS',
+        entityType: 'submission',
+        entityId: ids.join(','),
+        details: { count: ids.length, status },
+      });
+
+      return NextResponse.json({
+        success: true,
+        count: ids.length,
+        message: `${ids.length} submissions updated to ${status}`,
+      });
+    }
+
     const { id, status } = body;
     const internalNotes = body.internalNotes !== undefined ? body.internalNotes : body.notes;
 
@@ -269,20 +296,42 @@ export async function DELETE(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
+    const idsParam = searchParams.get('ids');
 
-    if (!id) return NextResponse.json({ error: 'Submission ID required' }, { status: 400 });
+    let idsToDelete: string[] = [];
+    if (idsParam) {
+      idsToDelete = idsParam.split(',').filter(Boolean);
+    } else if (id) {
+      idsToDelete = [id];
+    } else {
+      try {
+        const body = await request.json();
+        if (Array.isArray(body.ids)) idsToDelete = body.ids;
+      } catch {}
+    }
 
-    await prisma.formSubmission.delete({ where: { id } });
+    if (idsToDelete.length === 0) {
+      return NextResponse.json({ error: 'Submission ID(s) required' }, { status: 400 });
+    }
+
+    await prisma.formSubmission.deleteMany({
+      where: { id: { in: idsToDelete } },
+    });
 
     await createAuditLog({
       userId: user.id,
       userName: user.name,
-      action: 'DELETE_SUBMISSION',
+      action: 'BULK_DELETE_SUBMISSION',
       entityType: 'submission',
-      entityId: id,
+      entityId: idsToDelete.join(','),
+      details: { count: idsToDelete.length },
     });
 
-    return NextResponse.json({ success: true, message: 'Submission deleted' });
+    return NextResponse.json({
+      success: true,
+      message: `${idsToDelete.length} submission(s) deleted successfully`,
+      count: idsToDelete.length,
+    });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

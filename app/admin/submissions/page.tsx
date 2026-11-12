@@ -41,6 +41,10 @@ function SubmissionsContent() {
   const [liveAlert, setLiveAlert] = useState<string>('');
   const knownIdsRef = useRef<Set<string>>(new Set());
 
+  // Multiple Row Selection State & Bulk Actions
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkUpdating, setBulkUpdating] = useState(false);
+
   // Selected Submission Modal
   const [selected, setSelected] = useState<SubmissionItem | null>(null);
   const [modalStatus, setModalStatus] = useState('pending');
@@ -178,6 +182,69 @@ function SubmissionsContent() {
       }
     } catch {
       alert('Network error');
+    }
+  };
+
+  // Multiple Selection & Bulk Action Handlers
+  const handleToggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectAll = (visibleRows: SubmissionItem[]) => {
+    if (selectedIds.length === visibleRows.length && visibleRows.length > 0) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(visibleRows.map((s) => s.id));
+    }
+  };
+
+  const handleBulkStatusChange = async (newStatus: string) => {
+    if (selectedIds.length === 0) return;
+    setBulkUpdating(true);
+    try {
+      const res = await adminFetch('/api/submissions/', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: selectedIds, status: newStatus }),
+      });
+      if (res.ok) {
+        await fetchSubmissions(true);
+        await refreshStats();
+        setSelectedIds([]);
+      } else {
+        const d = await res.json();
+        alert(d.error || 'Bulk status update failed');
+      }
+    } catch {
+      alert('Error updating submissions');
+    } finally {
+      setBulkUpdating(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    if (!confirm(`Are you sure you want to permanently delete all ${selectedIds.length} selected quotation enquiries?`)) return;
+    setBulkUpdating(true);
+    try {
+      const res = await adminFetch(`/api/submissions/?ids=${selectedIds.join(',')}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        if (selected && selectedIds.includes(selected.id)) setSelected(null);
+        await fetchSubmissions(true);
+        await refreshStats();
+        setSelectedIds([]);
+      } else {
+        const d = await res.json();
+        alert(d.error || 'Bulk delete failed');
+      }
+    } catch {
+      alert('Error deleting submissions');
+    } finally {
+      setBulkUpdating(false);
     }
   };
 
@@ -495,8 +562,127 @@ function SubmissionsContent() {
         </div>
       </div>
 
-      {/* Submissions Data Table - Excel Spreadsheet Grid Format */}
+      {/* Submissions Data Table - Excel Spreadsheet Grid Format with Multi-Row Selection */}
       <div className="admin-table-container excel-view">
+        {/* Bulk Action Ribbon Bar (Appears when 1 or more rows are selected) */}
+        {selectedIds.length > 0 && (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '0.75rem 1.25rem',
+            backgroundColor: '#0F172A',
+            color: '#F8FAFC',
+            borderBottom: '1px solid #1E293B',
+            animation: 'slideDown 0.2s ease',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <span style={{
+                backgroundColor: '#2563EB',
+                color: '#FFFFFF',
+                fontWeight: 800,
+                fontSize: '0.75rem',
+                padding: '0.2rem 0.7rem',
+                borderRadius: '9999px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+              }}>
+                <span>✓</span>
+                <span>{selectedIds.length} Row{selectedIds.length === 1 ? '' : 's'} Selected</span>
+              </span>
+              <span style={{ fontSize: '0.78rem', color: '#94A3B8' }}>
+                of {filtered.length} visible rows
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedIds([])}
+                style={{
+                  background: 'none',
+                  border: '1px solid #334155',
+                  color: '#CBD5E1',
+                  borderRadius: 4,
+                  padding: '0.2rem 0.55rem',
+                  fontSize: '0.74rem',
+                  cursor: 'pointer',
+                }}
+              >
+                Clear Selection
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.76rem', color: '#94A3B8' }}>Bulk Status:</span>
+              <select
+                onChange={(e) => {
+                  if (e.target.value) handleBulkStatusChange(e.target.value);
+                  e.target.value = '';
+                }}
+                defaultValue=""
+                disabled={bulkUpdating}
+                style={{
+                  fontSize: '0.76rem',
+                  fontWeight: 600,
+                  padding: '0.35rem 0.65rem',
+                  borderRadius: 6,
+                  border: '1px solid #475569',
+                  backgroundColor: '#1E293B',
+                  color: '#F8FAFC',
+                  cursor: 'pointer',
+                  outline: 'none',
+                }}
+              >
+                <option value="" disabled>Change Status to...</option>
+                <option value="pending">⏳ Mark as Pending</option>
+                <option value="contacted">📞 Mark as Contacted</option>
+                <option value="qualified">⭐ Mark as Qualified</option>
+                <option value="resolved">✓ Mark as Won / Resolved</option>
+                <option value="archived">📁 Mark as Archived</option>
+              </select>
+
+              <a
+                href={`/api/submissions/export?ids=${selectedIds.join(',')}`}
+                className="excel-btn-export"
+                style={{ padding: '0.35rem 0.75rem', fontSize: '0.76rem' }}
+                title="Download selected rows as Excel CSV"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" />
+                  <path d="M14 3v5h5" />
+                  <path d="M9 13l2 3-2 3" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+                  <path d="M15 13l-2 3 2 3" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+                <span>Export Selected ({selectedIds.length})</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={handleBulkDelete}
+                disabled={bulkUpdating}
+                style={{
+                  backgroundColor: '#DC2626',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  padding: '0.35rem 0.75rem',
+                  borderRadius: 6,
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
+                }}
+              >
+                <span>🗑️</span>
+                <span>Delete Selected ({selectedIds.length})</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Excel Ribbon Top Bar */}
         <div className="excel-ribbon-bar">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
@@ -513,6 +699,11 @@ function SubmissionsContent() {
             <span style={{ fontSize: '0.75rem', backgroundColor: '#E2E8F0', padding: '0.15rem 0.55rem', borderRadius: 4, fontWeight: 700, color: '#475569' }}>
               {filtered.length} row{filtered.length === 1 ? '' : 's'} displayed
             </span>
+            {selectedIds.length > 0 && (
+              <span style={{ fontSize: '0.75rem', backgroundColor: '#DBEAFE', color: '#1D4ED8', padding: '0.15rem 0.55rem', borderRadius: 4, fontWeight: 700 }}>
+                {selectedIds.length} row{selectedIds.length === 1 ? '' : 's'} selected
+              </span>
+            )}
             <span style={{ fontSize: '0.72rem', color: '#10B981', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block' }}></span>
               Live Sync (4s)
@@ -531,7 +722,7 @@ function SubmissionsContent() {
                 <path d="M9 13l2 3-2 3" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
                 <path d="M15 13l-2 3 2 3" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
-              <span>Export to Excel (.CSV)</span>
+              <span>Export All to Excel (.CSV)</span>
             </a>
           </div>
         </div>
@@ -539,6 +730,16 @@ function SubmissionsContent() {
         <table className="admin-table excel-table">
           <thead>
             <tr>
+              {/* Multi-Selection Checkbox Header */}
+              <th style={{ width: '42px', textAlign: 'center', padding: '0.5rem 0.4rem', borderRight: '1px solid #CBD5E1' }}>
+                <input
+                  type="checkbox"
+                  checked={filtered.length > 0 && selectedIds.length === filtered.length}
+                  onChange={() => handleSelectAll(filtered)}
+                  title={selectedIds.length === filtered.length ? 'Deselect all rows' : 'Select all visible rows'}
+                  style={{ width: 16, height: 16, cursor: 'pointer', accentColor: '#01358b' }}
+                />
+              </th>
               <th className="excel-idx-th" title="Row Index">#</th>
               <th>Date &amp; Time</th>
               <th>Ref / ID</th>
@@ -557,13 +758,13 @@ function SubmissionsContent() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={13} style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
+                <td colSpan={14} style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
                   Loading real-time product enquiries &amp; customer RFQs...
                 </td>
               </tr>
             ) : filtered.length === 0 ? (
               <tr>
-                <td colSpan={13} style={{ textAlign: 'center', padding: '3.5rem', color: '#9CA3AF' }}>
+                <td colSpan={14} style={{ textAlign: 'center', padding: '3.5rem', color: '#9CA3AF' }}>
                   <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📭</div>
                   <div style={{ fontWeight: 600, color: '#374151', fontSize: '0.95rem' }}>No quotation requests found</div>
                   <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem' }}>
@@ -593,11 +794,30 @@ function SubmissionsContent() {
                 const scope = dataObj?.installation || dataObj?.scope || '-';
                 const rfqRef = dataObj?.ref || (sub.formSlug === 'product-enquiry' ? `RFQ-NAPL-${sub.id.slice(0, 6).toUpperCase()}` : `SUB-${sub.id.slice(0, 6).toUpperCase()}`);
                 const hasConversation = Array.isArray(dataObj?.conversation) && dataObj.conversation.length > 0;
+                const isSelected = selectedIds.includes(sub.id);
 
                 return (
-                  <tr key={sub.id}>
+                  <tr
+                    key={sub.id}
+                    style={{
+                      backgroundColor: isSelected ? '#EFF6FF' : undefined,
+                    }}
+                  >
+                    {/* Multi-Selection Checkbox */}
+                    <td style={{ textAlign: 'center', padding: '0.4rem', borderRight: '1px solid #E2E8F0', backgroundColor: isSelected ? '#DBEAFE' : undefined }}>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => handleToggleSelect(sub.id)}
+                        aria-label={`Select inquiry from ${name}`}
+                        style={{ width: 16, height: 16, cursor: 'pointer', accentColor: '#01358b' }}
+                      />
+                    </td>
+
                     {/* Column 1: Row Number (Excel index) */}
-                    <td className="excel-idx">{idx + 1}</td>
+                    <td className="excel-idx" style={{ backgroundColor: isSelected ? '#E0E7FF' : undefined }}>
+                      {idx + 1}
+                    </td>
 
                     {/* Column 2: Date & Time */}
                     <td style={{ whiteSpace: 'nowrap', fontSize: '0.78rem', color: '#475569' }}>
