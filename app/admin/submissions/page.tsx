@@ -7,6 +7,8 @@ import { adminFetch } from '@/lib/adminApi';
 
 interface SubmissionItem {
   id: string;
+  formId?: string;
+  formSlug?: string | null;
   data?: any;
   dataJson?: string | null;
   name?: string | null;
@@ -30,13 +32,15 @@ interface SubmissionItem {
 
 function SubmissionsContent() {
   const searchParams = useSearchParams();
-  const initialType = searchParams.get('type') === 'product-enquiry' ? 'product-enquiry' : 'all';
+  const rawType = searchParams.get('type');
+  const initialType: 'all' | 'product-enquiry' | 'general' =
+    rawType === 'product-enquiry' ? 'product-enquiry' : rawType === 'general' ? 'general' : 'all';
 
   const { refreshStats } = useAdmin();
   const [submissions, setSubmissions] = useState<SubmissionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'product-enquiry' | 'general'>(initialType as any);
+  const [typeFilter, setTypeFilter] = useState<'all' | 'product-enquiry' | 'general'>(initialType);
   const [search, setSearch] = useState('');
   const [liveAlert, setLiveAlert] = useState<string>('');
   const knownIdsRef = useRef<Set<string>>(new Set());
@@ -57,6 +61,10 @@ function SubmissionsContent() {
     const t = searchParams.get('type');
     if (t === 'product-enquiry') {
       setTypeFilter('product-enquiry');
+    } else if (t === 'general') {
+      setTypeFilter('general');
+    } else {
+      setTypeFilter('all');
     }
   }, [searchParams]);
 
@@ -314,9 +322,13 @@ function SubmissionsContent() {
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
-            <span style={{ fontSize: '1.4rem' }}>{typeFilter === 'product-enquiry' ? '📦' : '💼'}</span>
+            <span style={{ fontSize: '1.4rem' }}>{typeFilter === 'product-enquiry' ? '📦' : typeFilter === 'general' ? '✉️' : '💼'}</span>
             <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-              {typeFilter === 'product-enquiry' ? 'Product Enquiry & Quotation Pipeline' : 'All Customer Leads & RFQs'}
+              {typeFilter === 'product-enquiry'
+                ? 'Product Enquiry & Quotation Pipeline'
+                : typeFilter === 'general'
+                ? 'General Contact & Technical Inquiries'
+                : 'All Customer Leads & RFQs'}
             </h2>
             <span style={{
               display: 'inline-flex',
@@ -335,7 +347,11 @@ function SubmissionsContent() {
             </span>
           </div>
           <p style={{ fontSize: '0.84rem', color: '#64748B', margin: 0 }}>
-            Enterprise RFQ requests, quotation cart submissions, technical surveys, and direct client leads.
+            {typeFilter === 'product-enquiry'
+              ? 'Real-time BOM quotations, Quote Cart submissions, CAD layout requests, and itemized hardware RFQs.'
+              : typeFilter === 'general'
+              ? 'Direct messages, corporate partnership inquiries, site surveys, and support requests from /contact.'
+              : 'Enterprise RFQ requests, quotation cart submissions, technical surveys, and direct client leads.'}
           </p>
         </div>
 
@@ -410,7 +426,11 @@ function SubmissionsContent() {
           }}
         >
           <div style={{ fontSize: '0.78rem', color: '#6B7280', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            {typeFilter === 'product-enquiry' ? 'Total Product RFQs' : 'Total Submissions'}
+            {typeFilter === 'product-enquiry'
+              ? 'Total Product RFQs'
+              : typeFilter === 'general'
+              ? 'Total General Contacts'
+              : 'Total Submissions'}
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#111827', margin: '0.35rem 0 0' }}>
             {counts.all}
@@ -729,31 +749,82 @@ function SubmissionsContent() {
 
         <table className="admin-table excel-table">
           <thead>
-            <tr>
-              {/* Multi-Selection Checkbox Header */}
-              <th style={{ width: '42px', textAlign: 'center', padding: '0.5rem 0.4rem', borderRight: '1px solid #CBD5E1' }}>
-                <input
-                  type="checkbox"
-                  checked={filtered.length > 0 && selectedIds.length === filtered.length}
-                  onChange={() => handleSelectAll(filtered)}
-                  title={selectedIds.length === filtered.length ? 'Deselect all rows' : 'Select all visible rows'}
-                  style={{ width: 16, height: 16, cursor: 'pointer', accentColor: '#01358b' }}
-                />
-              </th>
-              <th className="excel-idx-th" title="Row Index">#</th>
-              <th>Date &amp; Time</th>
-              <th>Ref / ID</th>
-              <th>Client Name</th>
-              <th>Organization / Facility</th>
-              <th>Work Email</th>
-              <th>Phone / WhatsApp</th>
-              <th>City &amp; State</th>
-              <th>Selected Product(s) / Hardware</th>
-              <th>Sector / Application</th>
-              <th>Scope Requirement</th>
-              <th>Lead Status</th>
-              <th style={{ textAlign: 'center', minWidth: '125px' }}>Actions</th>
-            </tr>
+            {typeFilter === 'general' ? (
+              <tr>
+                {/* Multi-Selection Checkbox Header */}
+                <th style={{ width: '42px', textAlign: 'center', padding: '0.5rem 0.4rem', borderRight: '1px solid #CBD5E1' }}>
+                  <input
+                    type="checkbox"
+                    checked={filtered.length > 0 && selectedIds.length === filtered.length}
+                    onChange={() => handleSelectAll(filtered)}
+                    title={selectedIds.length === filtered.length ? 'Deselect all rows' : 'Select all visible rows'}
+                    style={{ width: 16, height: 16, cursor: 'pointer', accentColor: '#01358b' }}
+                  />
+                </th>
+                <th className="excel-idx-th" title="Row Index">#</th>
+                <th>Date &amp; Time</th>
+                <th>Sender Name</th>
+                <th>Organization / Company</th>
+                <th>Work Email</th>
+                <th>Phone / WhatsApp</th>
+                <th>City / Region</th>
+                <th>Inquiry Subject / Topic</th>
+                <th>Message Preview</th>
+                <th>Source Origin</th>
+                <th>Status</th>
+                <th style={{ textAlign: 'center', minWidth: '120px' }}>Actions</th>
+              </tr>
+            ) : typeFilter === 'product-enquiry' ? (
+              <tr>
+                {/* Multi-Selection Checkbox Header */}
+                <th style={{ width: '42px', textAlign: 'center', padding: '0.5rem 0.4rem', borderRight: '1px solid #CBD5E1' }}>
+                  <input
+                    type="checkbox"
+                    checked={filtered.length > 0 && selectedIds.length === filtered.length}
+                    onChange={() => handleSelectAll(filtered)}
+                    title={selectedIds.length === filtered.length ? 'Deselect all rows' : 'Select all visible rows'}
+                    style={{ width: 16, height: 16, cursor: 'pointer', accentColor: '#01358b' }}
+                  />
+                </th>
+                <th className="excel-idx-th" title="Row Index">#</th>
+                <th>Date &amp; Time</th>
+                <th>RFQ Ref</th>
+                <th>Client Name</th>
+                <th>Organization / Facility</th>
+                <th>Work Email</th>
+                <th>Phone / WhatsApp</th>
+                <th>Project City &amp; State</th>
+                <th>Selected Hardware / BOM</th>
+                <th>Sector / Application</th>
+                <th>Scope Requirement</th>
+                <th>Lead Status</th>
+                <th style={{ textAlign: 'center', minWidth: '125px' }}>Actions</th>
+              </tr>
+            ) : (
+              <tr>
+                {/* Multi-Selection Checkbox Header */}
+                <th style={{ width: '42px', textAlign: 'center', padding: '0.5rem 0.4rem', borderRight: '1px solid #CBD5E1' }}>
+                  <input
+                    type="checkbox"
+                    checked={filtered.length > 0 && selectedIds.length === filtered.length}
+                    onChange={() => handleSelectAll(filtered)}
+                    title={selectedIds.length === filtered.length ? 'Deselect all rows' : 'Select all visible rows'}
+                    style={{ width: 16, height: 16, cursor: 'pointer', accentColor: '#01358b' }}
+                  />
+                </th>
+                <th className="excel-idx-th" title="Row Index">#</th>
+                <th>Date &amp; Time</th>
+                <th>Pipeline Type</th>
+                <th>Client / Sender</th>
+                <th>Organization</th>
+                <th>Work Email</th>
+                <th>Phone / WhatsApp</th>
+                <th>Subject / BOM Summary</th>
+                <th>City &amp; State</th>
+                <th>Lead Status</th>
+                <th style={{ textAlign: 'center', minWidth: '125px' }}>Actions</th>
+              </tr>
+            )}
           </thead>
           <tbody>
             {loading ? (
@@ -766,9 +837,19 @@ function SubmissionsContent() {
               <tr>
                 <td colSpan={14} style={{ textAlign: 'center', padding: '3.5rem', color: '#9CA3AF' }}>
                   <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📭</div>
-                  <div style={{ fontWeight: 600, color: '#374151', fontSize: '0.95rem' }}>No quotation requests found</div>
+                  <div style={{ fontWeight: 600, color: '#374151', fontSize: '0.95rem' }}>
+                    {typeFilter === 'product-enquiry'
+                      ? 'No product quotation requests found'
+                      : typeFilter === 'general'
+                      ? 'No general contact submissions found'
+                      : 'No inquiries found'}
+                  </div>
                   <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem' }}>
-                    {search ? 'Try clearing your search query.' : 'New customer quotations submitted from Quote Cart or Product pages will appear here in real time.'}
+                    {search
+                      ? 'Try clearing your search query.'
+                      : typeFilter === 'product-enquiry'
+                      ? 'New customer quotations submitted from Quote Cart or Product pages will appear here in real time.'
+                      : 'Submissions from the public website will appear here in real time.'}
                   </p>
                 </td>
               </tr>
@@ -783,16 +864,27 @@ function SubmissionsContent() {
                   } catch {}
                 }
 
+                const isRfq =
+                  sub.formSlug === 'product-enquiry' ||
+                  sub.formSlug === 'rfq_drawer' ||
+                  sub.formSlug === 'rfq_cart' ||
+                  sub.formSlug === 'rfq-quote-modal' ||
+                  (Array.isArray(dataObj?.items) && dataObj.items.length > 0) ||
+                  (typeof sub.subject === 'string' && (sub.subject.includes('Quotation') || sub.subject.includes('RFQ'))) ||
+                  Boolean(dataObj?.product) ||
+                  Boolean(dataObj?.ref && String(dataObj.ref).startsWith('RFQ-'));
+
                 const name = String(sub?.name || dataObj?.name || dataObj?.fullName || 'Anonymous');
                 const company = String(sub?.company || dataObj?.company || dataObj?.organization || '-');
                 const email = String(sub?.email || dataObj?.email || '');
                 const phone = String(sub?.phone || dataObj?.phone || dataObj?.mobile || '');
-                const subject = String(sub?.subject || dataObj?.subject || dataObj?.interest || dataObj?.product || 'Product Quotation Request');
+                const subject = String(sub?.subject || dataObj?.subject || dataObj?.interest || dataObj?.product || (isRfq ? 'Product Quotation Request' : 'General Inquiry'));
+                const messageText = String(sub?.message || dataObj?.message || '');
                 const items: any[] = Array.isArray(dataObj?.items) ? dataObj.items : (dataObj?.product ? [{ name: dataObj.product, quantity: 1 }] : []);
                 const cityState = dataObj?.city || dataObj?.projectCity || '-';
                 const application = dataObj?.application || dataObj?.sector || '-';
                 const scope = dataObj?.installation || dataObj?.scope || '-';
-                const rfqRef = dataObj?.ref || (sub.formSlug === 'product-enquiry' ? `RFQ-NAPL-${sub.id.slice(0, 6).toUpperCase()}` : `SUB-${sub.id.slice(0, 6).toUpperCase()}`);
+                const rfqRef = dataObj?.ref || (isRfq ? `RFQ-NAPL-${sub.id.slice(0, 6).toUpperCase()}` : `SUB-${sub.id.slice(0, 6).toUpperCase()}`);
                 const hasConversation = Array.isArray(dataObj?.conversation) && dataObj.conversation.length > 0;
                 const isSelected = selectedIds.includes(sub.id);
 
@@ -814,12 +906,12 @@ function SubmissionsContent() {
                       />
                     </td>
 
-                    {/* Column 1: Row Number (Excel index) */}
+                    {/* Row Index */}
                     <td className="excel-idx" style={{ backgroundColor: isSelected ? '#E0E7FF' : undefined }}>
                       {idx + 1}
                     </td>
 
-                    {/* Column 2: Date & Time */}
+                    {/* Date & Time */}
                     <td style={{ whiteSpace: 'nowrap', fontSize: '0.78rem', color: '#475569' }}>
                       <div style={{ fontWeight: 700, color: '#0F172A' }}>{new Date(sub.createdAt).toLocaleDateString()}</div>
                       <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>
@@ -827,122 +919,307 @@ function SubmissionsContent() {
                       </div>
                     </td>
 
-                    {/* Column 3: Ref / Code */}
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <span style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '3px',
-                        fontSize: '0.72rem',
-                        fontWeight: 700,
-                        backgroundColor: '#F1F5F9',
-                        color: '#334155',
-                        padding: '0.15rem 0.45rem',
-                        borderRadius: 4,
-                        border: '1px solid #CBD5E1',
-                        fontFamily: 'monospace',
-                      }}>
-                        {rfqRef}
-                      </span>
-                      {hasConversation && (
-                        <span title="Inquiry originated from Ask Neptune AI Assistant" style={{ marginLeft: '4px', fontSize: '0.68rem', backgroundColor: '#EFF6FF', color: '#1D4ED8', padding: '0.1rem 0.35rem', borderRadius: 4, fontWeight: 700, border: '1px solid #DBEAFE' }}>
-                          🤖 AI
-                        </span>
-                      )}
-                    </td>
+                    {typeFilter === 'general' ? (
+                      /* === GENERAL CONTACT VIEW COLUMNS === */
+                      <>
+                        {/* Sender Name */}
+                        <td style={{ fontWeight: 700, color: '#0F172A', whiteSpace: 'nowrap' }}>
+                          {name}
+                        </td>
 
-                    {/* Column 4: Client Name */}
-                    <td style={{ fontWeight: 700, color: '#0F172A', whiteSpace: 'nowrap' }}>
-                      {name}
-                    </td>
+                        {/* Organization / Company */}
+                        <td style={{ fontWeight: 600, color: '#334155', whiteSpace: 'nowrap' }}>
+                          {company !== '-' ? <span>🏢 {company}</span> : <span style={{ color: '#94A3B8' }}>-</span>}
+                        </td>
 
-                    {/* Column 5: Organization / Facility */}
-                    <td style={{ fontWeight: 600, color: '#334155', whiteSpace: 'nowrap' }}>
-                      {company !== '-' ? (
-                        <span>🏢 {company}</span>
-                      ) : (
-                        <span style={{ color: '#94A3B8' }}>-</span>
-                      )}
-                    </td>
-
-                    {/* Column 6: Work Email */}
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      {email ? (
-                        <a
-                          href={`mailto:${email}?subject=Re:%20${encodeURIComponent(subject)}`}
-                          style={{ color: '#01358b', textDecoration: 'none', fontWeight: 600 }}
-                          title={`Click to email ${email}`}
-                        >
-                          ✉️ {email}
-                        </a>
-                      ) : (
-                        <span style={{ color: '#94A3B8' }}>-</span>
-                      )}
-                    </td>
-
-                    {/* Column 7: Phone / WhatsApp */}
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      {phone ? (
-                        <a
-                          href={`tel:${phone}`}
-                          style={{ color: '#0284C7', textDecoration: 'none', fontWeight: 600, fontSize: '0.78rem' }}
-                          title={`Click to call ${phone}`}
-                        >
-                          📞 {phone}
-                        </a>
-                      ) : (
-                        <span style={{ color: '#94A3B8' }}>-</span>
-                      )}
-                    </td>
-
-                    {/* Column 8: City & State */}
-                    <td style={{ whiteSpace: 'nowrap', color: '#475569' }}>
-                      {cityState !== '-' ? `📍 ${cityState}` : <span style={{ color: '#94A3B8' }}>-</span>}
-                    </td>
-
-                    {/* Column 9: Selected Products / Hardware (with Qty) */}
-                    <td style={{ minWidth: '220px' }}>
-                      {items && items.length > 0 ? (
-                        <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
-                          {items.map((it: any, i: number) => (
-                            <span
-                              key={i}
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '0.25rem',
-                                padding: '0.12rem 0.45rem',
-                                backgroundColor: '#EFF6FF',
-                                color: '#1E40AF',
-                                borderRadius: '4px',
-                                fontSize: '0.72rem',
-                                fontWeight: 700,
-                                border: '1px solid #BFDBFE',
-                              }}
+                        {/* Work Email */}
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          {email ? (
+                            <a
+                              href={`mailto:${email}?subject=Re:%20${encodeURIComponent(subject)}`}
+                              style={{ color: '#01358b', textDecoration: 'none', fontWeight: 600 }}
+                              title={`Click to email ${email}`}
                             >
-                              <span>📦 {it.name}</span>
-                              <span style={{ color: '#D32628', fontWeight: 800 }}>&times;{it.quantity || 1}</span>
+                              ✉️ {email}
+                            </a>
+                          ) : (
+                            <span style={{ color: '#94A3B8' }}>-</span>
+                          )}
+                        </td>
+
+                        {/* Phone / WhatsApp */}
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          {phone ? (
+                            <a
+                              href={`tel:${phone}`}
+                              style={{ color: '#0284C7', textDecoration: 'none', fontWeight: 600, fontSize: '0.78rem' }}
+                              title={`Click to call ${phone}`}
+                            >
+                              📞 {phone}
+                            </a>
+                          ) : (
+                            <span style={{ color: '#94A3B8' }}>-</span>
+                          )}
+                        </td>
+
+                        {/* City / Location */}
+                        <td style={{ whiteSpace: 'nowrap', color: '#475569' }}>
+                          {cityState !== '-' ? `📍 ${cityState}` : <span style={{ color: '#94A3B8' }}>-</span>}
+                        </td>
+
+                        {/* Inquiry Subject */}
+                        <td style={{ maxWidth: '240px' }}>
+                          <span style={{ fontWeight: 700, color: '#0F172A', fontSize: '0.78rem' }} title={subject}>
+                            {subject.length > 38 ? `${subject.slice(0, 38)}...` : subject}
+                          </span>
+                        </td>
+
+                        {/* Message Preview */}
+                        <td style={{ maxWidth: '280px' }}>
+                          <span style={{ fontSize: '0.76rem', color: '#475569' }} title={messageText}>
+                            {messageText ? (messageText.length > 50 ? `${messageText.slice(0, 50)}...` : messageText) : <span style={{ color: '#94A3B8' }}>-</span>}
+                          </span>
+                        </td>
+
+                        {/* Source Origin */}
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          <span style={{ fontSize: '0.72rem', backgroundColor: '#F1F5F9', color: '#334155', padding: '0.15rem 0.45rem', borderRadius: 4, fontFamily: 'monospace' }}>
+                            {sub.sourcePage || '/contact'}
+                          </span>
+                        </td>
+                      </>
+                    ) : typeFilter === 'product-enquiry' ? (
+                      /* === PRODUCT ENQUIRY / RFQ VIEW COLUMNS === */
+                      <>
+                        {/* Ref / Code */}
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          <span style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '3px',
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            backgroundColor: '#F1F5F9',
+                            color: '#334155',
+                            padding: '0.15rem 0.45rem',
+                            borderRadius: 4,
+                            border: '1px solid #CBD5E1',
+                            fontFamily: 'monospace',
+                          }}>
+                            {rfqRef}
+                          </span>
+                          {hasConversation && (
+                            <span title="Inquiry originated from Ask Neptune AI Assistant" style={{ marginLeft: '4px', fontSize: '0.68rem', backgroundColor: '#EFF6FF', color: '#1D4ED8', padding: '0.1rem 0.35rem', borderRadius: 4, fontWeight: 700, border: '1px solid #DBEAFE' }}>
+                              🤖 AI
                             </span>
-                          ))}
-                        </div>
-                      ) : (
-                        <span style={{ fontSize: '0.76rem', color: '#475569' }} title={subject}>
-                          {subject.length > 34 ? `${subject.slice(0, 34)}...` : subject}
-                        </span>
-                      )}
-                    </td>
+                          )}
+                        </td>
 
-                    {/* Column 10: Sector / Application */}
-                    <td style={{ whiteSpace: 'nowrap', color: '#475569', fontSize: '0.76rem' }}>
-                      {application !== '-' ? application : <span style={{ color: '#94A3B8' }}>-</span>}
-                    </td>
+                        {/* Client Name */}
+                        <td style={{ fontWeight: 700, color: '#0F172A', whiteSpace: 'nowrap' }}>
+                          {name}
+                        </td>
 
-                    {/* Column 11: Scope Requirement */}
-                    <td style={{ whiteSpace: 'nowrap', color: '#475569', fontSize: '0.76rem' }}>
-                      {scope !== '-' ? scope : <span style={{ color: '#94A3B8' }}>-</span>}
-                    </td>
+                        {/* Organization / Facility */}
+                        <td style={{ fontWeight: 600, color: '#334155', whiteSpace: 'nowrap' }}>
+                          {company !== '-' ? <span>🏢 {company}</span> : <span style={{ color: '#94A3B8' }}>-</span>}
+                        </td>
 
-                    {/* Column 12: Lead Status (Excel Dropdown) */}
+                        {/* Work Email */}
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          {email ? (
+                            <a
+                              href={`mailto:${email}?subject=Re:%20${encodeURIComponent(subject)}`}
+                              style={{ color: '#01358b', textDecoration: 'none', fontWeight: 600 }}
+                              title={`Click to email ${email}`}
+                            >
+                              ✉️ {email}
+                            </a>
+                          ) : (
+                            <span style={{ color: '#94A3B8' }}>-</span>
+                          )}
+                        </td>
+
+                        {/* Phone / WhatsApp */}
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          {phone ? (
+                            <a
+                              href={`tel:${phone}`}
+                              style={{ color: '#0284C7', textDecoration: 'none', fontWeight: 600, fontSize: '0.78rem' }}
+                              title={`Click to call ${phone}`}
+                            >
+                              📞 {phone}
+                            </a>
+                          ) : (
+                            <span style={{ color: '#94A3B8' }}>-</span>
+                          )}
+                        </td>
+
+                        {/* City & State */}
+                        <td style={{ whiteSpace: 'nowrap', color: '#475569' }}>
+                          {cityState !== '-' ? `📍 ${cityState}` : <span style={{ color: '#94A3B8' }}>-</span>}
+                        </td>
+
+                        {/* Selected Hardware / BOM */}
+                        <td style={{ minWidth: '220px' }}>
+                          {items && items.length > 0 ? (
+                            <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
+                              {items.map((it: any, i: number) => (
+                                <span
+                                  key={i}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '0.25rem',
+                                    padding: '0.12rem 0.45rem',
+                                    backgroundColor: '#EFF6FF',
+                                    color: '#1E40AF',
+                                    borderRadius: '4px',
+                                    fontSize: '0.72rem',
+                                    fontWeight: 700,
+                                    border: '1px solid #BFDBFE',
+                                  }}
+                                >
+                                  <span>📦 {it.name}</span>
+                                  <span style={{ color: '#D32628', fontWeight: 800 }}>&times;{it.quantity || 1}</span>
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span style={{ fontSize: '0.76rem', color: '#475569' }} title={subject}>
+                              {subject.length > 34 ? `${subject.slice(0, 34)}...` : subject}
+                            </span>
+                          )}
+                        </td>
+
+                        {/* Sector / Application */}
+                        <td style={{ whiteSpace: 'nowrap', color: '#475569', fontSize: '0.76rem' }}>
+                          {application !== '-' ? application : <span style={{ color: '#94A3B8' }}>-</span>}
+                        </td>
+
+                        {/* Scope Requirement */}
+                        <td style={{ whiteSpace: 'nowrap', color: '#475569', fontSize: '0.76rem' }}>
+                          {scope !== '-' ? scope : <span style={{ color: '#94A3B8' }}>-</span>}
+                        </td>
+                      </>
+                    ) : (
+                      /* === MASTER SHEET (ALL INQUIRIES) COLUMNS === */
+                      <>
+                        {/* Pipeline Type */}
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          {isRfq ? (
+                            <span style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '3px',
+                              backgroundColor: '#FEF2F2',
+                              color: '#B91C1C',
+                              border: '1px solid #FECACA',
+                              padding: '0.15rem 0.5rem',
+                              borderRadius: 4,
+                              fontWeight: 700,
+                              fontSize: '0.72rem',
+                            }}>
+                              <span>📦</span> Product RFQ
+                            </span>
+                          ) : (
+                            <span style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '3px',
+                              backgroundColor: '#F0F9FF',
+                              color: '#0369A1',
+                              border: '1px solid #BAE6FD',
+                              padding: '0.15rem 0.5rem',
+                              borderRadius: 4,
+                              fontWeight: 700,
+                              fontSize: '0.72rem',
+                            }}>
+                              <span>✉️</span> General Contact
+                            </span>
+                          )}
+                        </td>
+
+                        {/* Client / Sender */}
+                        <td style={{ fontWeight: 700, color: '#0F172A', whiteSpace: 'nowrap' }}>
+                          {name}
+                        </td>
+
+                        {/* Organization */}
+                        <td style={{ fontWeight: 600, color: '#334155', whiteSpace: 'nowrap' }}>
+                          {company !== '-' ? <span>🏢 {company}</span> : <span style={{ color: '#94A3B8' }}>-</span>}
+                        </td>
+
+                        {/* Work Email */}
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          {email ? (
+                            <a
+                              href={`mailto:${email}?subject=Re:%20${encodeURIComponent(subject)}`}
+                              style={{ color: '#01358b', textDecoration: 'none', fontWeight: 600 }}
+                              title={`Click to email ${email}`}
+                            >
+                              ✉️ {email}
+                            </a>
+                          ) : (
+                            <span style={{ color: '#94A3B8' }}>-</span>
+                          )}
+                        </td>
+
+                        {/* Phone / WhatsApp */}
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          {phone ? (
+                            <a
+                              href={`tel:${phone}`}
+                              style={{ color: '#0284C7', textDecoration: 'none', fontWeight: 600, fontSize: '0.78rem' }}
+                              title={`Click to call ${phone}`}
+                            >
+                              📞 {phone}
+                            </a>
+                          ) : (
+                            <span style={{ color: '#94A3B8' }}>-</span>
+                          )}
+                        </td>
+
+                        {/* Subject / BOM Summary */}
+                        <td style={{ minWidth: '180px', maxWidth: '260px' }}>
+                          {isRfq && items && items.length > 0 ? (
+                            <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
+                              {items.map((it: any, i: number) => (
+                                <span
+                                  key={i}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '0.2rem',
+                                    padding: '0.1rem 0.4rem',
+                                    backgroundColor: '#EFF6FF',
+                                    color: '#1E40AF',
+                                    borderRadius: '4px',
+                                    fontSize: '0.7rem',
+                                    fontWeight: 700,
+                                    border: '1px solid #BFDBFE',
+                                  }}
+                                >
+                                  <span>📦 {it.name}</span>
+                                  <span style={{ color: '#D32628', fontWeight: 800 }}>&times;{it.quantity || 1}</span>
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span style={{ fontSize: '0.76rem', color: '#0F172A', fontWeight: 600 }} title={subject}>
+                              {subject.length > 34 ? `${subject.slice(0, 34)}...` : subject}
+                            </span>
+                          )}
+                        </td>
+
+                        {/* City & State */}
+                        <td style={{ whiteSpace: 'nowrap', color: '#475569' }}>
+                          {cityState !== '-' ? `📍 ${cityState}` : <span style={{ color: '#94A3B8' }}>-</span>}
+                        </td>
+                      </>
+                    )}
+
+                    {/* Common Column: Lead Status (Excel Dropdown) */}
                     <td style={{ whiteSpace: 'nowrap' }}>
                       <select
                         value={sub.status}
@@ -979,7 +1256,7 @@ function SubmissionsContent() {
                       </select>
                     </td>
 
-                    {/* Column 13: Actions */}
+                    {/* Common Column: Actions */}
                     <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                       <div style={{ display: 'inline-flex', gap: '0.35rem', alignItems: 'center' }}>
                         <button
@@ -988,7 +1265,7 @@ function SubmissionsContent() {
                           style={{ fontSize: '0.72rem', padding: '0.22rem 0.55rem', fontWeight: 700 }}
                           title="Open detailed proposal & specifications drawer"
                         >
-                          View RFQ
+                          {typeFilter === 'general' ? 'View Message' : isRfq ? 'View RFQ' : 'View Details'}
                         </button>
                         <button
                           onClick={() => handleDelete(sub.id)}
@@ -1055,12 +1332,33 @@ function SubmissionsContent() {
               backgroundColor: '#F8FAFC',
             }}>
               <div>
-                <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#01358b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                  Product Quotation &amp; RFQ Details
-                </span>
-                <h3 style={{ margin: '2px 0 0', fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
-                  {selected.subject || 'Quotation Request'}
-                </h3>
+                {(() => {
+                  let dataObj: any = {};
+                  try {
+                    dataObj = selected?.data && typeof selected.data === 'object'
+                      ? selected.data
+                      : (selected?.dataJson ? JSON.parse(selected.dataJson) : {});
+                  } catch {}
+
+                  const isModalRfq =
+                    selected.formSlug === 'product-enquiry' ||
+                    selected.formSlug === 'rfq_drawer' ||
+                    selected.formSlug === 'rfq_cart' ||
+                    (Array.isArray(dataObj?.items) && dataObj.items.length > 0) ||
+                    (typeof selected.subject === 'string' && (selected.subject.includes('Quotation') || selected.subject.includes('RFQ'))) ||
+                    Boolean(dataObj?.product);
+
+                  return (
+                    <>
+                      <span style={{ fontSize: '0.7rem', fontWeight: 800, color: isModalRfq ? '#D32628' : '#01358b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                        {isModalRfq ? '📦 Product Quotation & RFQ Details' : '✉️ General Contact & Inquiry Details'}
+                      </span>
+                      <h3 style={{ margin: '2px 0 0', fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+                        {selected.subject || (isModalRfq ? 'Quotation Request' : 'Customer Inquiry')}
+                      </h3>
+                    </>
+                  );
+                })()}
               </div>
               <button
                 onClick={() => setSelected(null)}

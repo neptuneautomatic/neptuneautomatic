@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useAdmin } from './AdminContext';
 
 interface NavItem {
@@ -18,9 +18,11 @@ interface NavGroup {
   items: NavItem[];
 }
 
-export default function AdminSidebar() {
+function AdminSidebarInner() {
   const pathname = usePathname();
-  const { user, pendingCount, productEnquiryPendingCount, logout } = useAdmin();
+  const searchParams = useSearchParams();
+  const currentType = searchParams ? searchParams.get('type') : null;
+  const { user, pendingCount, productEnquiryPendingCount, generalContactPendingCount, logout } = useAdmin();
 
   const navGroups: NavGroup[] = [
     {
@@ -132,14 +134,28 @@ export default function AdminSidebar() {
           ),
         },
         {
+          label: 'General Contact',
+          href: '/admin/submissions?type=general',
+          badge: generalContactPendingCount > 0 ? generalContactPendingCount : null,
+          badgeColor: '#0284C7',
+          icon: (
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          ),
+        },
+        {
           label: 'All Inquiries & RFQ',
           href: '/admin/submissions',
           badge: pendingCount > 0 ? pendingCount : null,
           badgeColor: '#01358b',
           icon: (
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-              <polyline points="22,6 12,13 2,6"></polyline>
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+              <path d="M9 12h6"></path>
+              <path d="M9 16h6"></path>
             </svg>
           ),
         },
@@ -257,9 +273,18 @@ export default function AdminSidebar() {
               {group.group}
             </div>
             {group.items.map((item) => {
-              const isActive = item.href === '/admin' 
-                ? (pathname === '/admin' || pathname === '/admin/') 
-                : (pathname === item.href || pathname.startsWith(`${item.href}/`));
+              let isActive = false;
+              if (item.href === '/admin') {
+                isActive = pathname === '/admin' || pathname === '/admin/';
+              } else if (item.href === '/admin/submissions?type=product-enquiry') {
+                isActive = (pathname === '/admin/submissions' || pathname === '/admin/enquiries') && currentType === 'product-enquiry';
+              } else if (item.href === '/admin/submissions?type=general') {
+                isActive = (pathname === '/admin/submissions' || pathname === '/admin/contacts') && currentType === 'general';
+              } else if (item.href === '/admin/submissions') {
+                isActive = (pathname === '/admin/submissions' || pathname === '/admin/enquiries' || pathname === '/admin/contacts') && (!currentType || currentType === 'all');
+              } else {
+                isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              }
               return (
                 <Link
                   key={item.href}
@@ -344,5 +369,13 @@ export default function AdminSidebar() {
         </Link>
       </div>
     </aside>
+  );
+}
+
+export default function AdminSidebar() {
+  return (
+    <Suspense fallback={<aside className="admin-sidebar" />}>
+      <AdminSidebarInner />
+    </Suspense>
   );
 }

@@ -20,6 +20,7 @@ interface AdminContextType {
   loading: boolean;
   pendingCount: number;
   productEnquiryPendingCount: number;
+  generalContactPendingCount: number;
   login: (email: string, pass: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshStats: () => Promise<void>;
@@ -30,6 +31,7 @@ const AdminContext = createContext<AdminContextType>({
   loading: true,
   pendingCount: 0,
   productEnquiryPendingCount: 0,
+  generalContactPendingCount: 0,
   login: async () => {},
   logout: async () => {},
   refreshStats: async () => {},
@@ -40,6 +42,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
   const [productEnquiryPendingCount, setProductEnquiryPendingCount] = useState(0);
+  const [generalContactPendingCount, setGeneralContactPendingCount] = useState(0);
 
   const checkAuth = async () => {
     try {
@@ -95,6 +98,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const data = await res.json();
         setPendingCount(data.counts?.submissions?.pending || data.counts?.submissionsPending || 0);
         setProductEnquiryPendingCount(data.counts?.productEnquiriesPending || 0);
+        setGeneralContactPendingCount(data.counts?.generalContactsPending || 0);
       }
     } catch (e) {
       console.error('Failed to refresh stats', e);
@@ -114,7 +118,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   }, [user]);
 
   return (
-    <AdminContext.Provider value={{ user, loading, pendingCount, productEnquiryPendingCount, login, logout, refreshStats }}>
+    <AdminContext.Provider value={{ user, loading, pendingCount, productEnquiryPendingCount, generalContactPendingCount, login, logout, refreshStats }}>
       {children}
     </AdminContext.Provider>
   );

@@ -27,6 +27,8 @@ export async function GET(request: NextRequest) {
       resolvedSubmissions,
       totalProductEnquiries,
       pendingProductEnquiries,
+      totalGeneralContacts,
+      pendingGeneralContacts,
       recentSubmissions,
       recentPosts,
       recentAuditLogs,
@@ -67,6 +69,29 @@ export async function GET(request: NextRequest) {
             { subject: { contains: 'Quotation' } },
             { subject: { contains: 'RFQ' } },
           ],
+        },
+      }),
+      prisma.formSubmission.count({
+        where: {
+          formSlug: 'contact-general',
+          NOT: {
+            OR: [
+              { subject: { contains: 'Quotation' } },
+              { subject: { contains: 'RFQ' } },
+            ],
+          },
+        },
+      }),
+      prisma.formSubmission.count({
+        where: {
+          status: 'pending',
+          formSlug: 'contact-general',
+          NOT: {
+            OR: [
+              { subject: { contains: 'Quotation' } },
+              { subject: { contains: 'RFQ' } },
+            ],
+          },
         },
       }),
       prisma.formSubmission.findMany({
@@ -122,6 +147,8 @@ export async function GET(request: NextRequest) {
         submissionsPending: pendingSubmissions,
         productEnquiriesTotal: totalProductEnquiries,
         productEnquiriesPending: pendingProductEnquiries,
+        generalContactsTotal: totalGeneralContacts,
+        generalContactsPending: pendingGeneralContacts,
       },
       recentSubmissions: (recentSubmissions || []).map((s) => {
         let parsedData: any = {};
