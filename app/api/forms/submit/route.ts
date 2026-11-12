@@ -15,6 +15,50 @@ export async function POST(request: NextRequest) {
     const sourcePage = payload.sourcePage || rawBody.sourcePage || '/';
     const extraFields = typeof payload === 'object' ? payload : {};
 
+    // Check if this is an update to an existing conversation/submission
+    const existingSubmissionId = rawBody.submissionId || payload.submissionId;
+    if (existingSubmissionId) {
+      const existing = await prisma.formSubmission.findUnique({
+        where: { id: existingSubmissionId },
+      });
+      if (existing) {
+        let existingData: any = {};
+        try {
+          existingData = existing.dataJson ? JSON.parse(existing.dataJson) : {};
+        } catch {}
+
+        const mergedData = {
+          ...existingData,
+          ...extraFields,
+          name: name || existing.name,
+          email: email || existing.email,
+          phone: phone || existing.phone,
+          company: company || existing.company,
+          message: message || existing.message,
+          subject: subject || existing.subject,
+          lastActiveAt: new Date().toISOString(),
+        };
+
+        const updated = await prisma.formSubmission.update({
+          where: { id: existingSubmissionId },
+          data: {
+            dataJson: JSON.stringify(mergedData),
+            message: message || existing.message,
+            subject: subject || existing.subject,
+            updatedAt: new Date(),
+          },
+          include: { form: true },
+        });
+
+        return NextResponse.json({
+          success: true,
+          message: 'Enquiry transcript updated successfully.',
+          submissionId: updated.id,
+          formSlug: updated.formSlug,
+        });
+      }
+    }
+
     if (!email) {
       return NextResponse.json(
         { error: 'Email is a required field.' },

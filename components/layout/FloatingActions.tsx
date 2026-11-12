@@ -53,9 +53,40 @@ export default function FloatingActions() {
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
 
+  // User Identification & Lead Capture Gate
+  const [isIdentified, setIsIdentified] = useState(false);
+  const [pendingQuery, setPendingQuery] = useState('');
+  const [submissionId, setSubmissionId] = useState<string | null>(null);
+  const [savingLead, setSavingLead] = useState(false);
+  const [leadForm, setLeadForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    company: '',
+    city: '',
+  });
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
   const callCardRef = useRef<HTMLDivElement>(null);
+
+  // Restore lead from localStorage if already registered
+  useEffect(() => {
+    try {
+      const savedLead = localStorage.getItem('neptune_ai_lead');
+      if (savedLead) {
+        const parsed = JSON.parse(savedLead);
+        if (parsed.name && parsed.email) {
+          setLeadForm(parsed);
+          setIsIdentified(true);
+        }
+      }
+      const savedSubId = localStorage.getItem('neptune_ai_submission_id');
+      if (savedSubId) {
+        setSubmissionId(savedSubId);
+      }
+    } catch {}
+  }, []);
 
   // Track scroll position for Scroll-to-Top visibility
   useEffect(() => {
@@ -222,9 +253,162 @@ export default function FloatingActions() {
     };
   };
 
+  // Sync ongoing conversation stream to backend
+  const syncConversationToBackend = async (currentMessages: ChatMessage[], latestUserText?: string) => {
+    const activeSubId = submissionId || (typeof window !== 'undefined' ? localStorage.getItem('neptune_ai_submission_id') : null);
+    if (!leadForm.email || !activeSubId) return;
+
+    try {
+      const formattedTranscript = currentMessages
+        .map((m) => `${m.sender.toUpperCase()}: ${m.text}`)
+        .join('\n\n');
+
+      await fetch('/api/forms/submit/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          submissionId: activeSubId,
+          formSlug: 'product-enquiry',
+          data: {
+            name: leadForm.name,
+            email: leadForm.email,
+            phone: leadForm.phone,
+            company: leadForm.company || 'Direct Client',
+            city: leadForm.city,
+            message: formattedTranscript,
+            subject: latestUserText
+              ? `Ask Neptune AI: "${latestUserText.slice(0, 50)}..."`
+              : undefined,
+            conversation: currentMessages.map((m) => ({
+              sender: m.sender,
+              text: m.text,
+              time: m.time,
+            })),
+          },
+        }),
+      });
+    } catch (err) {
+      console.error('Failed to sync conversation to backend', err);
+    }
+  };
+
+  const handleLeadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!leadForm.name.trim() || !leadForm.email.trim() || !leadForm.phone.trim()) {
+      alert('Please provide your name, work email, and phone number.');
+      return;
+    }
+
+    setSavingLead(true);
+    try {
+      const conversationToSave = [
+        ...messages.map((m) => ({ sender: m.sender, text: m.text, time: m.time })),
+        ...(pendingQuery ? [{ sender: 'user', text: pendingQuery, time: 'Just now' }] : []),
+      ];
+
+      const res = await fetch('/api/forms/submit/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formSlug: 'product-enquiry',
+          formCode: 'product-enquiry',
+          sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
+          data: {
+            name: leadForm.name,
+            email: leadForm.email,
+            phone: leadForm.phone,
+            company: leadForm.company || 'Direct Client',
+            city: leadForm.city || '',
+            subject: pendingQuery
+              ? `Ask Neptune AI: "${pendingQuery.slice(0, 50)}..."`
+              : `Ask Neptune AI Consultation - ${leadForm.name}`,
+            message: pendingQuery
+              ? `Initial Question: ${pendingQuery}\n\nClient Details:\n• Name: ${leadForm.name}\n• Email: ${leadForm.email}\n• Phone: ${leadForm.phone}\n• Company: ${leadForm.company || 'N/A'}\n• City: ${leadForm.city || 'N/A'}`
+              : `Client ${leadForm.name} started Ask Neptune AI session.`,
+            conversation: conversationToSave,
+            source: 'Ask Neptune AI Floating Assistant',
+          },
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.submissionId) {
+          setSubmissionId(data.submissionId);
+          try {
+            localStorage.setItem('neptune_ai_submission_id', data.submissionId);
+          } catch {}
+        }
+      }
+
+      setIsIdentified(true);
+      try {
+        localStorage.setItem('neptune_ai_lead', JSON.stringify(leadForm));
+      } catch {}
+
+      // If there was a pending query, answer it immediately!
+      if (pendingQuery) {
+        setIsTyping(true);
+        setTimeout(() => {
+          const reply = generateAiReply(pendingQuery);
+          const aiReplyMsg: ChatMessage = {
+            id: `ai-lead-reply-${Date.now()}`,
+            sender: 'ai',
+            text: `Thank you, ${leadForm.name}! Your contact details have been registered with our systems engineering team.\n\n${reply.text}`,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            links: reply.links,
+          };
+          const updatedMsgs = [...messages, aiReplyMsg];
+          setMessages(updatedMsgs);
+          setIsTyping(false);
+          setPendingQuery('');
+          syncConversationToBackend(updatedMsgs);
+        }, 500);
+      } else {
+        const welcomeBackMsg: ChatMessage = {
+          id: `ai-welcome-${Date.now()}`,
+          sender: 'ai',
+          text: `Thank you, ${leadForm.name}! Your details have been registered. How can I assist you with boom barriers, crash bollards, or smart parking systems?`,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        };
+        const updatedMsgs = [...messages, welcomeBackMsg];
+        setMessages(updatedMsgs);
+        syncConversationToBackend(updatedMsgs);
+      }
+    } catch (err) {
+      console.error('Failed to register AI lead', err);
+      setIsIdentified(true);
+    } finally {
+      setSavingLead(false);
+    }
+  };
+
   const handleSendMessage = (textToSend?: string) => {
     const text = (textToSend || inputValue).trim();
     if (!text || isTyping) return;
+
+    // MANDATORY GATE: Before entertaining any query, ask details from the user!
+    if (!isIdentified) {
+      setPendingQuery(text);
+      setInputValue('');
+
+      const userMsg: ChatMessage = {
+        id: `user-${Date.now()}`,
+        sender: 'user',
+        text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+
+      const aiAskMsg: ChatMessage = {
+        id: `ai-ask-${Date.now()}`,
+        sender: 'ai',
+        text: "I would be glad to help you with that! Before we provide detailed technical specifications, pricing, and CAD layouts, please share your details below so our engineering team can connect and tailor recommendations:",
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+
+      setMessages((prev) => [...prev, userMsg, aiAskMsg]);
+      return;
+    }
 
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -233,11 +417,14 @@ export default function FloatingActions() {
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    const updated = [...messages, userMsg];
+    setMessages(updated);
     setInputValue('');
     setIsTyping(true);
 
-    // Realistic brief typing delay
+    // Save user's question to backend immediately!
+    syncConversationToBackend(updated, text);
+
     setTimeout(() => {
       const reply = generateAiReply(text);
       const aiMsg: ChatMessage = {
@@ -248,8 +435,12 @@ export default function FloatingActions() {
         links: reply.links,
       };
 
-      setMessages((prev) => [...prev, aiMsg]);
+      const finalMsgs = [...updated, aiMsg];
+      setMessages(finalMsgs);
       setIsTyping(false);
+
+      // Save complete conversation with AI answer to backend!
+      syncConversationToBackend(finalMsgs);
     }, 450);
   };
 
@@ -464,6 +655,130 @@ export default function FloatingActions() {
                 <span className="ai-typing-dot" />
                 <span className="ai-typing-dot" />
                 <span className="ai-typing-dot" />
+              </div>
+            )}
+
+            {/* Mandatory User Details Intake Gate */}
+            {!isIdentified && (
+              <div style={{
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #DBEAFE',
+                borderRadius: '16px',
+                padding: '1.15rem',
+                boxShadow: '0 4px 14px rgba(1, 53, 139, 0.08)',
+                margin: '0.4rem 0 0.8rem',
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.65rem' }}>
+                  <div style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: '8px',
+                    backgroundColor: '#EFF6FF',
+                    color: '#01358B',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '0.85rem',
+                  }}>
+                    📋
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0F172A' }}>
+                      Client Details Registration
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                      Please provide your details to unlock specifications &amp; pricing
+                    </div>
+                  </div>
+                </div>
+
+                <form onSubmit={handleLeadSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <div>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Your Full Name *"
+                      value={leadForm.name}
+                      onChange={(e) => setLeadForm({ ...leadForm, name: e.target.value })}
+                      className="ai-chatbot-input"
+                      style={{ width: '100%', borderRadius: '8px', fontSize: '0.8rem', padding: '0.5rem 0.75rem' }}
+                    />
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                    <input
+                      type="email"
+                      required
+                      placeholder="Work Email *"
+                      value={leadForm.email}
+                      onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
+                      className="ai-chatbot-input"
+                      style={{ width: '100%', borderRadius: '8px', fontSize: '0.8rem', padding: '0.5rem 0.75rem' }}
+                    />
+                    <input
+                      type="tel"
+                      required
+                      placeholder="Phone / WhatsApp *"
+                      value={leadForm.phone}
+                      onChange={(e) => setLeadForm({ ...leadForm, phone: e.target.value })}
+                      className="ai-chatbot-input"
+                      style={{ width: '100%', borderRadius: '8px', fontSize: '0.8rem', padding: '0.5rem 0.75rem' }}
+                    />
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                    <input
+                      type="text"
+                      placeholder="Company / Facility"
+                      value={leadForm.company}
+                      onChange={(e) => setLeadForm({ ...leadForm, company: e.target.value })}
+                      className="ai-chatbot-input"
+                      style={{ width: '100%', borderRadius: '8px', fontSize: '0.8rem', padding: '0.5rem 0.75rem' }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Project City & State"
+                      value={leadForm.city}
+                      onChange={(e) => setLeadForm({ ...leadForm, city: e.target.value })}
+                      className="ai-chatbot-input"
+                      style={{ width: '100%', borderRadius: '8px', fontSize: '0.8rem', padding: '0.5rem 0.75rem' }}
+                    />
+                  </div>
+
+                  {pendingQuery && (
+                    <div style={{
+                      backgroundColor: '#F8FAFC',
+                      border: '1px dashed #CBD5E1',
+                      borderRadius: '8px',
+                      padding: '0.45rem 0.65rem',
+                      fontSize: '0.74rem',
+                      color: '#475569',
+                    }}>
+                      <strong style={{ color: '#01358B' }}>Your Inquiry:</strong> &ldquo;{pendingQuery}&rdquo;
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={savingLead}
+                    style={{
+                      width: '100%',
+                      backgroundColor: '#01358B',
+                      color: '#FFFFFF',
+                      border: 'none',
+                      borderRadius: '8px',
+                      padding: '0.55rem',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      boxShadow: '0 2px 6px rgba(1, 53, 139, 0.22)',
+                      marginTop: '0.2rem',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    {savingLead ? 'Registering with Engineering...' : 'Start AI Consultation →'}
+                  </button>
+                </form>
               </div>
             )}
 

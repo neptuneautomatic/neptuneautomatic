@@ -879,6 +879,115 @@ function SubmissionsContent() {
                 );
               })()}
 
+              {/* Ask Neptune AI Chatbot Dialogue Transcript (if inquiry originated or engaged via AI Consultant) */}
+              {(() => {
+                let dataObj: any = {};
+                if (selected?.data && typeof selected.data === 'object') {
+                  dataObj = selected.data;
+                } else if (selected?.dataJson) {
+                  try {
+                    dataObj = typeof selected.dataJson === 'string' ? JSON.parse(selected.dataJson) : selected.dataJson;
+                  } catch {}
+                }
+
+                const conversation: any[] = Array.isArray(dataObj?.conversation) ? dataObj.conversation : [];
+                if (!conversation || conversation.length === 0) return null;
+
+                return (
+                  <div style={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #E2E8F0',
+                    borderRadius: 12,
+                    padding: '1.25rem',
+                    marginBottom: '1.25rem',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
+                  }}>
+                    <div style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      marginBottom: '1rem',
+                      paddingBottom: '0.65rem',
+                      borderBottom: '1px solid #F1F5F9',
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '1.1rem' }}>💬</span>
+                        <div>
+                          <span style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0F172A' }}>
+                            Ask Neptune AI &mdash; Live Consultation Transcript
+                          </span>
+                          <div style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                            Full verified conversation history between client and virtual AI sales engineer
+                          </div>
+                        </div>
+                      </div>
+                      <span style={{
+                        backgroundColor: '#EFF6FF',
+                        color: '#1D4ED8',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        padding: '0.2rem 0.6rem',
+                        borderRadius: '9999px',
+                        border: '1px solid #DBEAFE',
+                      }}>
+                        {conversation.length} Messages
+                      </span>
+                    </div>
+
+                    <div style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.75rem',
+                      maxHeight: '340px',
+                      overflowY: 'auto',
+                      paddingRight: '4px',
+                    }}>
+                      {conversation.map((msg: any, i: number) => {
+                        const isClient = msg.sender === 'user';
+                        return (
+                          <div
+                            key={i}
+                            style={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignSelf: isClient ? 'flex-end' : 'flex-start',
+                              maxWidth: '85%',
+                              alignItems: isClient ? 'flex-end' : 'flex-start',
+                            }}
+                          >
+                            <div style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              fontSize: '0.7rem',
+                              color: '#64748B',
+                              marginBottom: '3px',
+                            }}>
+                              <span style={{ fontWeight: 700, color: isClient ? '#0369A1' : '#1E293B' }}>
+                                {isClient ? '👤 Client Inquiry' : '🤖 Neptune AI'}
+                              </span>
+                              {msg.time && <span>• {msg.time}</span>}
+                            </div>
+                            <div style={{
+                              padding: '0.75rem 0.95rem',
+                              borderRadius: isClient ? '12px 12px 2px 12px' : '12px 12px 12px 2px',
+                              backgroundColor: isClient ? '#01358b' : '#F1F5F9',
+                              color: isClient ? '#FFFFFF' : '#0F172A',
+                              fontSize: '0.82rem',
+                              lineHeight: 1.5,
+                              whiteSpace: 'pre-line',
+                              boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+                            }}>
+                              {msg.text}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* All Submitted Form Key-Value Specifications */}
               <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 8, padding: '1.15rem', marginBottom: '1.25rem' }}>
                 <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#1E293B', marginBottom: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -911,7 +1020,7 @@ function SubmissionsContent() {
                   return (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.85rem' }}>
                       {Object.entries(mergedFields)
-                        .filter(([k, v]) => k !== 'items' && v != null && v !== '')
+                        .filter(([k, v]) => k !== 'items' && k !== 'conversation' && v != null && v !== '')
                         .map(([k, v]) => (
                           <div key={k} style={{ display: 'grid', gridTemplateColumns: '150px 1fr', borderBottom: '1px solid #F3F4F6', paddingBottom: '0.4rem' }}>
                             <span style={{ fontWeight: 600, color: '#4B5563', textTransform: 'capitalize' }}>

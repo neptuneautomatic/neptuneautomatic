@@ -40,6 +40,7 @@ export default function CartDrawer() {
   } | null>(null);
 
   // Form State
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -73,6 +74,8 @@ export default function CartDrawer() {
 
   const handleSubmitRfq = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     const generatedRef = `RFQ-NAPL-${Math.floor(100000 + Math.random() * 900000)}`;
     setRfqRef(generatedRef);
     const orderData = {
@@ -82,8 +85,6 @@ export default function CartDrawer() {
       subject: `Raise Price Quotation Request [${generatedRef}] - ${cart.length} Products`,
       message: `Sector/Application: ${formData.application}\nScope: ${formData.installation}\nCity & State: ${formData.city}\nNotes: ${formData.notes || 'None'}\n\nSelected Products (${cart.length}):\n${cart.map((it) => `• ${it.name} (Qty: ${it.quantity})`).join('\n')}`,
     };
-    setSubmittedData(orderData);
-    setStep('success');
 
     // Persist RFQ to database under Product Enquiry
     try {
@@ -99,9 +100,12 @@ export default function CartDrawer() {
       });
     } catch (err) {
       console.error('Failed to save cart drawer RFQ', err);
+    } finally {
+      setIsSubmitting(false);
+      setSubmittedData(orderData);
+      setStep('success');
+      clearCart();
     }
-
-    clearCart();
   };
 
   return (
@@ -499,10 +503,16 @@ export default function CartDrawer() {
 
                         <button
                           type="submit"
+                          disabled={isSubmitting}
                           className="btn btn-primary btn-block"
-                          style={{ marginTop: '1rem', padding: '0.85rem' }}
+                          style={{
+                            marginTop: '1rem',
+                            padding: '0.85rem',
+                            opacity: isSubmitting ? 0.75 : 1,
+                            cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                          }}
                         >
-                          <span>Submit Quotation Request &rarr;</span>
+                          <span>{isSubmitting ? 'Submitting Quotation Request...' : 'Submit Quotation Request →'}</span>
                         </button>
                       </form>
                     </div>

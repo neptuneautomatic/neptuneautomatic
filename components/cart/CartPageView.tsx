@@ -43,9 +43,12 @@ export default function CartPageView() {
     installation: 'Turnkey Supply & Installation',
     notes: '',
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmitRfq = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     const ref = `RFQ-NAPL-${Math.floor(100000 + Math.random() * 900000)}`;
     setRfqRef(ref);
     const orderData = {
@@ -55,8 +58,6 @@ export default function CartPageView() {
       subject: `Raise Price Quotation Request [${ref}] - ${cart.length} Systems`,
       message: `Sector/Application: ${formData.application}\nScope: ${formData.installation}\nCity & State: ${formData.city}\nNotes: ${formData.notes || 'None'}\n\nSelected Products (${cart.length}):\n${cart.map((it) => `• ${it.name} (Qty: ${it.quantity})`).join('\n')}`,
     };
-    setSubmittedData(orderData);
-    setRfqSubmitted(true);
 
     // Save directly to database under Product Enquiry
     try {
@@ -72,9 +73,12 @@ export default function CartPageView() {
       });
     } catch (err) {
       console.error('Failed to save cart RFQ to database', err);
+    } finally {
+      setIsSubmitting(false);
+      setSubmittedData(orderData);
+      setRfqSubmitted(true);
+      clearCart();
     }
-
-    clearCart();
   };
 
   return (
@@ -611,10 +615,17 @@ export default function CartPageView() {
 
                     <button
                       type="submit"
+                      disabled={isSubmitting}
                       className="btn btn-primary btn-block"
-                      style={{ padding: '0.9rem', fontSize: '0.95rem', marginTop: '0.5rem' }}
+                      style={{
+                        padding: '0.9rem',
+                        fontSize: '0.95rem',
+                        marginTop: '0.5rem',
+                        opacity: isSubmitting ? 0.75 : 1,
+                        cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                      }}
                     >
-                      <span>Submit Price Quotation Request ({totalCartCount} Items) &rarr;</span>
+                      <span>{isSubmitting ? 'Submitting Price Quotation Request...' : `Submit Price Quotation Request (${totalCartCount} Items) →`}</span>
                     </button>
                   </form>
                 </div>
