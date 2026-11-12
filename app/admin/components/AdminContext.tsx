@@ -19,6 +19,7 @@ interface AdminContextType {
   user: AdminUser | null;
   loading: boolean;
   pendingCount: number;
+  productEnquiryPendingCount: number;
   login: (email: string, pass: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshStats: () => Promise<void>;
@@ -28,6 +29,7 @@ const AdminContext = createContext<AdminContextType>({
   user: null,
   loading: true,
   pendingCount: 0,
+  productEnquiryPendingCount: 0,
   login: async () => {},
   logout: async () => {},
   refreshStats: async () => {},
@@ -37,6 +39,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
+  const [productEnquiryPendingCount, setProductEnquiryPendingCount] = useState(0);
 
   const checkAuth = async () => {
     try {
@@ -91,6 +94,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (res.ok) {
         const data = await res.json();
         setPendingCount(data.counts?.submissions?.pending || data.counts?.submissionsPending || 0);
+        setProductEnquiryPendingCount(data.counts?.productEnquiriesPending || 0);
       }
     } catch (e) {
       console.error('Failed to refresh stats', e);
@@ -104,13 +108,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (user) {
       refreshStats();
-      const interval = setInterval(refreshStats, 30000); // 30s polling
+      const interval = setInterval(refreshStats, 10000); // 10s polling for real-time CRM updates
       return () => clearInterval(interval);
     }
   }, [user]);
 
   return (
-    <AdminContext.Provider value={{ user, loading, pendingCount, login, logout, refreshStats }}>
+    <AdminContext.Provider value={{ user, loading, pendingCount, productEnquiryPendingCount, login, logout, refreshStats }}>
       {children}
     </AdminContext.Provider>
   );

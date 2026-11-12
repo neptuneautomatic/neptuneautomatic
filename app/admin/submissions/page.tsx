@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useAdmin } from '../components/AdminContext';
 import { adminFetch } from '@/lib/adminApi';
 
@@ -27,12 +28,18 @@ interface SubmissionItem {
   };
 }
 
-export default function AdminSubmissionsPage() {
+function SubmissionsContent() {
+  const searchParams = useSearchParams();
+  const initialType = searchParams.get('type') === 'product-enquiry' ? 'product-enquiry' : 'all';
+
   const { refreshStats } = useAdmin();
   const [submissions, setSubmissions] = useState<SubmissionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'product-enquiry' | 'general'>(initialType as any);
   const [search, setSearch] = useState('');
+  const [liveAlert, setLiveAlert] = useState<string>('');
+  const knownIdsRef = useRef<Set<string>>(new Set());
 
   // Selected Submission Modal
   const [selected, setSelected] = useState<SubmissionItem | null>(null);
@@ -41,25 +48,63 @@ export default function AdminSubmissionsPage() {
   const [savingNotes, setSavingNotes] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  const fetchSubmissions = async () => {
+  // Sync with searchParams if navigated with ?type=
+  useEffect(() => {
+    const t = searchParams.get('type');
+    if (t === 'product-enquiry') {
+      setTypeFilter('product-enquiry');
+    }
+  }, [searchParams]);
+
+  const fetchSubmissions = async (silent = false) => {
     try {
-      setLoading(true);
-      const url = statusFilter === 'all' ? '/api/submissions/' : `/api/submissions/?status=${statusFilter}`;
+      if (!silent) setLoading(true);
+      let url = statusFilter === 'all' ? '/api/submissions/' : `/api/submissions/?status=${statusFilter}`;
+      if (typeFilter !== 'all') {
+        url += (url.includes('?') ? '&' : '?') + `type=${typeFilter}`;
+      }
       const res = await adminFetch(url);
       if (res.ok) {
         const data = await res.json();
-        setSubmissions(data.submissions || []);
+        const items: SubmissionItem[] = data.submissions || [];
+
+        // Real-time detection: check if new items arrived
+        if (knownIdsRef.current.size > 0) {
+          const freshItems = items.filter((it) => !knownIdsRef.current.has(it.id));
+          if (freshItems.length > 0) {
+            const first = freshItems[0];
+            const submitter = first.name || 'A customer';
+            const subject = first.subject || 'Quotation Request';
+            setLiveAlert(`🔔 Real-Time Alert: New inquiry received from ${submitter} (${subject})!`);
+            setTimeout(() => setLiveAlert(''), 7000);
+            refreshStats();
+          }
+        }
+
+        // Update known IDs
+        const ids = new Set(items.map((it) => it.id));
+        knownIdsRef.current = ids;
+        setSubmissions(items);
       }
     } catch (e) {
-      console.error(e);
+      console.error('Failed to fetch submissions', e);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
+  // Initial and reactive fetch
   useEffect(() => {
-    fetchSubmissions();
-  }, [statusFilter]);
+    fetchSubmissions(false);
+  }, [statusFilter, typeFilter]);
+
+  // Real-time polling every 4 seconds for instant CRM updates
+  useEffect(() => {
+    const pollInterval = setInterval(() => {
+      fetchSubmissions(true);
+    }, 4000);
+    return () => clearInterval(pollInterval);
+  }, [statusFilter, typeFilter]);
 
   const openDetailModal = (sub: SubmissionItem) => {
     setSelected(sub);
@@ -88,7 +133,7 @@ export default function AdminSubmissionsPage() {
 
       if (res.ok) {
         setSavedSuccess(true);
-        await fetchSubmissions();
+        await fetchSubmissions(true);
         await refreshStats();
         setTimeout(() => setSavedSuccess(false), 2500);
       } else {
@@ -110,7 +155,7 @@ export default function AdminSubmissionsPage() {
         body: JSON.stringify({ id, status: newStatus }),
       });
       if (res.ok) {
-        await fetchSubmissions();
+        await fetchSubmissions(true);
         await refreshStats();
       }
     } catch (e) {
@@ -119,13 +164,13 @@ export default function AdminSubmissionsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to permanently delete this submission?')) return;
+    if (!confirm('Are you sure you want to permanently delete this quotation inquiry?')) return;
 
     try {
       const res = await adminFetch(`/api/submissions/?id=${id}`, { method: 'DELETE' });
       if (res.ok) {
         if (selected?.id === id) setSelected(null);
-        await fetchSubmissions();
+        await fetchSubmissions(true);
         await refreshStats();
       } else {
         const d = await res.json();
@@ -136,7 +181,7 @@ export default function AdminSubmissionsPage() {
     }
   };
 
-  // Counts for top KPI pills
+  // KPI pill counts
   const counts = {
     all: submissions.length,
     pending: submissions.filter((s) => s.status === 'pending').length,
@@ -157,6 +202,132 @@ export default function AdminSubmissionsPage() {
 
   return (
     <div>
+      {/* Live Push Notification Toast */}
+      {liveAlert && (
+        <div style={{
+          backgroundColor: '#0F172A',
+          color: '#F8FAFC',
+          padding: '0.85rem 1.25rem',
+          borderRadius: '10px',
+          marginBottom: '1.25rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderLeft: '4px solid #10B981',
+          boxShadow: '0 4px 14px rgba(0,0,0,0.12)',
+          animation: 'slideDown 0.3s ease',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.88rem', fontWeight: 600 }}>
+            <span>⚡</span>
+            <span>{liveAlert}</span>
+          </div>
+          <button
+            onClick={() => setLiveAlert('')}
+            style={{ background: 'transparent', border: 'none', color: '#94A3B8', cursor: 'pointer', fontSize: '0.85rem' }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* Modern Header Banner */}
+      <div style={{
+        backgroundColor: '#FFFFFF',
+        backgroundImage: 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)',
+        border: '1px solid #E2E8F0',
+        borderRadius: '14px',
+        padding: '1.5rem 1.75rem',
+        marginBottom: '1.5rem',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '1rem',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+      }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
+            <span style={{ fontSize: '1.4rem' }}>{typeFilter === 'product-enquiry' ? '📦' : '💼'}</span>
+            <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+              {typeFilter === 'product-enquiry' ? 'Product Enquiry & Quotation Pipeline' : 'All Customer Leads & RFQs'}
+            </h2>
+            <span style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              backgroundColor: '#DCFCE7',
+              color: '#15803D',
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              padding: '0.15rem 0.55rem',
+              borderRadius: '9999px',
+              border: '1px solid #BBF7D0'
+            }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#16A34A', display: 'inline-block' }}></span>
+              Real-Time Active
+            </span>
+          </div>
+          <p style={{ fontSize: '0.84rem', color: '#64748B', margin: 0 }}>
+            Enterprise RFQ requests, quotation cart submissions, technical surveys, and direct client leads.
+          </p>
+        </div>
+
+        {/* Primary Type Switcher */}
+        <div style={{ display: 'flex', backgroundColor: '#F1F5F9', padding: '0.25rem', borderRadius: '10px', gap: '0.25rem' }}>
+          <button
+            onClick={() => setTypeFilter('product-enquiry')}
+            style={{
+              padding: '0.45rem 0.95rem',
+              borderRadius: '8px',
+              fontSize: '0.82rem',
+              fontWeight: typeFilter === 'product-enquiry' ? 700 : 500,
+              backgroundColor: typeFilter === 'product-enquiry' ? '#01358b' : 'transparent',
+              color: typeFilter === 'product-enquiry' ? '#FFFFFF' : '#475569',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <span>📦 Product Enquiry</span>
+          </button>
+          <button
+            onClick={() => setTypeFilter('all')}
+            style={{
+              padding: '0.45rem 0.95rem',
+              borderRadius: '8px',
+              fontSize: '0.82rem',
+              fontWeight: typeFilter === 'all' ? 700 : 500,
+              backgroundColor: typeFilter === 'all' ? '#01358b' : 'transparent',
+              color: typeFilter === 'all' ? '#FFFFFF' : '#475569',
+              border: 'none',
+              cursor: 'pointer',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            All Inquiries
+          </button>
+          <button
+            onClick={() => setTypeFilter('general')}
+            style={{
+              padding: '0.45rem 0.95rem',
+              borderRadius: '8px',
+              fontSize: '0.82rem',
+              fontWeight: typeFilter === 'general' ? 700 : 500,
+              backgroundColor: typeFilter === 'general' ? '#01358b' : 'transparent',
+              color: typeFilter === 'general' ? '#FFFFFF' : '#475569',
+              border: 'none',
+              cursor: 'pointer',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            General Contact
+          </button>
+        </div>
+      </div>
+
       {/* Top Banner & KPI Stat Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
         <div
@@ -172,7 +343,7 @@ export default function AdminSubmissionsPage() {
           }}
         >
           <div style={{ fontSize: '0.78rem', color: '#6B7280', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            Total Inquiries &amp; RFQs
+            {typeFilter === 'product-enquiry' ? 'Total Product RFQs' : 'Total Submissions'}
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#111827', margin: '0.35rem 0 0' }}>
             {counts.all}
@@ -193,7 +364,7 @@ export default function AdminSubmissionsPage() {
           }}
         >
           <div style={{ fontSize: '0.78rem', color: '#DC2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span>⏳ Pending Review</span>
+            <span>⏳ Pending Action</span>
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#D32628', margin: '0.35rem 0 0' }}>
             {counts.pending}
@@ -214,7 +385,7 @@ export default function AdminSubmissionsPage() {
           }}
         >
           <div style={{ fontSize: '0.78rem', color: '#0284C7', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            📞 In Touch / Contacted
+            📞 In Discussion / Contacted
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0369A1', margin: '0.35rem 0 0' }}>
             {counts.contacted}
@@ -235,7 +406,7 @@ export default function AdminSubmissionsPage() {
           }}
         >
           <div style={{ fontSize: '0.78rem', color: '#059669', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            ✓ Qualified &amp; Closed
+            ✓ Qualified / Converted
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#047857', margin: '0.35rem 0 0' }}>
             {counts.resolved}
@@ -248,8 +419,8 @@ export default function AdminSubmissionsPage() {
         backgroundColor: '#FFFFFF',
         border: '1px solid #E5E7EB',
         borderRadius: '12px',
-        padding: '1.25rem 1.5rem',
-        marginBottom: '1.25rem',
+        padding: '1rem 1.25rem',
+        marginBottom: '1rem',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -259,7 +430,7 @@ export default function AdminSubmissionsPage() {
         {/* Status Filter Tabs */}
         <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
           {[
-            { id: 'all', label: 'All Submissions' },
+            { id: 'all', label: 'All Status' },
             { id: 'pending', label: 'Pending' },
             { id: 'contacted', label: 'Contacted' },
             { id: 'resolved', label: 'Resolved' },
@@ -289,11 +460,11 @@ export default function AdminSubmissionsPage() {
           <div style={{ position: 'relative' }}>
             <input
               type="text"
-              placeholder="Search name, email, company..."
+              placeholder="Search product, company, name, city..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="admin-input"
-              style={{ width: '260px', paddingLeft: '2.1rem', fontSize: '0.82rem' }}
+              style={{ width: '270px', paddingLeft: '2.1rem', fontSize: '0.82rem' }}
             />
             <svg
               style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }}
@@ -310,7 +481,7 @@ export default function AdminSubmissionsPage() {
           </div>
 
           <a
-            href={`/api/submissions/export?status=${statusFilter}`}
+            href={`/api/submissions/export?status=${statusFilter}&type=${typeFilter}`}
             className="admin-btn admin-btn-secondary admin-btn-sm"
             style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}
           >
@@ -329,10 +500,10 @@ export default function AdminSubmissionsPage() {
         <table className="admin-table">
           <thead>
             <tr>
-              <th>Submitter &amp; Organization</th>
+              <th>Client &amp; Organization</th>
               <th>Contact Details</th>
-              <th>Subject / Form Type</th>
-              <th>Received Date</th>
+              <th>Enquiry &amp; Selected Products</th>
+              <th>Received</th>
               <th>Status</th>
               <th style={{ textAlign: 'right' }}>Actions</th>
             </tr>
@@ -341,16 +512,16 @@ export default function AdminSubmissionsPage() {
             {loading ? (
               <tr>
                 <td colSpan={6} style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
-                  Loading leads and inquiry submissions...
+                  Loading real-time product enquiries &amp; customer RFQs...
                 </td>
               </tr>
             ) : filtered.length === 0 ? (
               <tr>
                 <td colSpan={6} style={{ textAlign: 'center', padding: '3.5rem', color: '#9CA3AF' }}>
                   <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📭</div>
-                  <div style={{ fontWeight: 600, color: '#374151', fontSize: '0.95rem' }}>No inquiries found</div>
+                  <div style={{ fontWeight: 600, color: '#374151', fontSize: '0.95rem' }}>No quotation requests found</div>
                   <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem' }}>
-                    {search ? 'Try clearing your search query.' : 'New customer quotation requests will populate here automatically.'}
+                    {search ? 'Try clearing your search query.' : 'New customer quotations submitted from Quote Cart or Product pages will appear here in real time.'}
                   </p>
                 </td>
               </tr>
@@ -369,33 +540,43 @@ export default function AdminSubmissionsPage() {
                 const company = String(sub?.company || dataObj?.company || dataObj?.organization || '');
                 const email = String(sub?.email || dataObj?.email || '');
                 const phone = String(sub?.phone || dataObj?.phone || dataObj?.mobile || '');
-                const subject = String(sub?.subject || dataObj?.subject || dataObj?.interest || dataObj?.product || 'Website Enquiry');
-                const formTitle = sub?.form?.title || (sub.formSlug === 'rfq_cart' ? 'Cart RFQ Package' : sub.formSlug === 'rfq_drawer' ? 'Quick Drawer RFQ' : sub.formSlug === 'job_application' ? 'Career Application' : sub.formSlug === 'newsletter' ? 'Technical Newsletter' : 'Contact Form');
+                const subject = String(sub?.subject || dataObj?.subject || dataObj?.interest || dataObj?.product || 'Product Quotation Request');
+                const items: any[] = Array.isArray(dataObj?.items) ? dataObj.items : (dataObj?.product ? [{ name: dataObj.product, quantity: 1 }] : []);
+                const cityState = dataObj?.city || dataObj?.projectCity || '';
+                const application = dataObj?.application || dataObj?.sector || '';
+                const scope = dataObj?.installation || dataObj?.scope || '';
+                const rfqRef = dataObj?.ref || '';
 
                 return (
                   <tr key={sub.id}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                         <div style={{
-                          width: 34,
-                          height: 34,
+                          width: 36,
+                          height: 36,
                           borderRadius: '50%',
-                          backgroundColor: '#E0F2FE',
-                          color: '#0369A1',
-                          fontWeight: 700,
-                          fontSize: '0.82rem',
+                          backgroundColor: '#EFF6FF',
+                          color: '#1D4ED8',
+                          fontWeight: 800,
+                          fontSize: '0.85rem',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           flexShrink: 0,
+                          border: '1px solid #DBEAFE',
                         }}>
                           {name.charAt(0).toUpperCase()}
                         </div>
                         <div>
                           <div style={{ fontWeight: 700, color: '#111827', fontSize: '0.88rem' }}>{name}</div>
                           {company && (
-                            <div style={{ fontSize: '0.75rem', color: '#4B5563', fontWeight: 500 }}>
+                            <div style={{ fontSize: '0.76rem', color: '#4B5563', fontWeight: 600, marginTop: '1px' }}>
                               🏢 {company}
+                            </div>
+                          )}
+                          {cityState && (
+                            <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '1px' }}>
+                              📍 {cityState}
                             </div>
                           )}
                         </div>
@@ -413,7 +594,7 @@ export default function AdminSubmissionsPage() {
                         )}
                         {phone && (
                           <div style={{ marginTop: '2px' }}>
-                            <a href={`tel:${phone}`} style={{ color: '#4B5563', textDecoration: 'none', fontSize: '0.76rem' }}>
+                            <a href={`tel:${phone}`} style={{ color: '#4B5563', textDecoration: 'none', fontSize: '0.76rem', fontWeight: 500 }}>
                               📞 {phone}
                             </a>
                           </div>
@@ -422,15 +603,56 @@ export default function AdminSubmissionsPage() {
                     </td>
 
                     <td>
-                      <div style={{ fontWeight: 600, color: '#1E293B', fontSize: '0.82rem' }}>
-                        {subject}
-                      </div>
-                      <div style={{ display: 'inline-block', fontSize: '0.7rem', color: '#0284C7', backgroundColor: '#F0F9FF', padding: '0.1rem 0.45rem', borderRadius: 4, fontWeight: 600, marginTop: 2 }}>
-                        {formTitle}
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                          <span style={{ fontWeight: 700, color: '#1E293B', fontSize: '0.82rem' }}>
+                            {subject}
+                          </span>
+                          {rfqRef && (
+                            <span style={{ fontSize: '0.68rem', backgroundColor: '#F1F5F9', color: '#475569', padding: '0.1rem 0.4rem', borderRadius: 4, fontWeight: 700, border: '1px solid #E2E8F0' }}>
+                              {rfqRef}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Selected Products Breakdown */}
+                        {items && items.length > 0 && (
+                          <div style={{ marginTop: '0.35rem', display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                            {items.map((it: any, idx: number) => (
+                              <span
+                                key={idx}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.25rem',
+                                  padding: '0.15rem 0.5rem',
+                                  backgroundColor: '#EFF6FF',
+                                  color: '#1E40AF',
+                                  borderRadius: '4px',
+                                  fontSize: '0.72rem',
+                                  fontWeight: 600,
+                                  border: '1px solid #BFDBFE',
+                                }}
+                              >
+                                <span>📦</span>
+                                <span>{it.name}</span>
+                                <strong style={{ color: '#D32628' }}>&times;{it.quantity || 1}</strong>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Sector & Scope Tags */}
+                        {(application || scope) && (
+                          <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.3rem', fontSize: '0.7rem', color: '#64748B' }}>
+                            {application && <span style={{ backgroundColor: '#F8FAFC', padding: '0.1rem 0.35rem', borderRadius: 4, border: '1px solid #E2E8F0' }}>🏢 {application}</span>}
+                            {scope && <span style={{ backgroundColor: '#F8FAFC', padding: '0.1rem 0.35rem', borderRadius: 4, border: '1px solid #E2E8F0' }}>🔧 {scope}</span>}
+                          </div>
+                        )}
                       </div>
                     </td>
 
-                    <td style={{ fontSize: '0.78rem', color: '#6B7280' }}>
+                    <td style={{ fontSize: '0.78rem', color: '#6B7280', whiteSpace: 'nowrap' }}>
                       {new Date(sub.createdAt).toLocaleDateString()}
                       <div style={{ fontSize: '0.7rem', color: '#9CA3AF' }}>
                         {new Date(sub.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -449,8 +671,8 @@ export default function AdminSubmissionsPage() {
                           <button
                             onClick={() => handleQuickStatus(sub.id, 'contacted')}
                             className="admin-btn admin-btn-secondary admin-btn-sm"
+                            style={{ fontSize: '0.75rem', padding: '0.25rem 0.55rem' }}
                             title="Mark as contacted"
-                            style={{ fontSize: '0.75rem', padding: '0.3rem 0.55rem' }}
                           >
                             Mark Contacted
                           </button>
@@ -458,17 +680,23 @@ export default function AdminSubmissionsPage() {
                         <button
                           onClick={() => openDetailModal(sub)}
                           className="admin-btn admin-btn-primary admin-btn-sm"
-                          style={{ fontSize: '0.75rem', padding: '0.3rem 0.65rem' }}
+                          style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}
                         >
-                          View Details
+                          View RFQ
                         </button>
                         <button
                           onClick={() => handleDelete(sub.id)}
-                          className="admin-btn admin-btn-danger admin-btn-sm"
-                          style={{ fontSize: '0.75rem', padding: '0.3rem 0.5rem' }}
+                          style={{
+                            background: 'transparent',
+                            border: 'none',
+                            color: '#9CA3AF',
+                            cursor: 'pointer',
+                            padding: '4px',
+                            borderRadius: '4px',
+                          }}
                           title="Delete submission"
                         >
-                          ✕
+                          🗑️
                         </button>
                       </div>
                     </td>
@@ -480,22 +708,64 @@ export default function AdminSubmissionsPage() {
         </table>
       </div>
 
-      {/* Inquiry Detail Modal */}
+      {/* Slide-over Detailed RFQ & Lead Modal */}
       {selected && (
-        <div className="admin-modal-overlay">
-          <div className="admin-modal-card" style={{ maxWidth: '680px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.25rem 1.5rem', borderBottom: '1px solid #E5E7EB' }}>
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backdropFilter: 'blur(3px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1.5rem',
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelected(null);
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '16px',
+              maxWidth: '720px',
+              width: '100%',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+              border: '1px solid #E2E8F0',
+              overflow: 'hidden',
+              animation: 'modalSlideUp 0.2s ease',
+            }}
+          >
+            {/* Modal Header */}
+            <div style={{
+              padding: '1.25rem 1.5rem',
+              borderBottom: '1px solid #E2E8F0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              backgroundColor: '#F8FAFC',
+            }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#111827' }}>
-                  Inquiry &amp; Quotation Request Details
-                </h3>
-                <span style={{ fontSize: '0.76rem', color: '#6B7280' }}>
-                  Received {new Date(selected.createdAt).toLocaleString()} • Ref: #{selected.id.slice(0, 8)}
+                <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#01358b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  Product Quotation &amp; RFQ Details
                 </span>
+                <h3 style={{ margin: '2px 0 0', fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+                  {selected.subject || 'Quotation Request'}
+                </h3>
               </div>
               <button
                 onClick={() => setSelected(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.35rem', color: '#9CA3AF' }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '1.25rem',
+                  color: '#64748B',
+                  cursor: 'pointer',
+                  padding: '4px 8px',
+                  borderRadius: '6px',
+                }}
               >
                 ✕
               </button>
@@ -533,7 +803,7 @@ export default function AdminSubmissionsPage() {
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   {selected.email && (
                     <a
-                      href={`mailto:${selected.email}?subject=Re:%20${encodeURIComponent(selected.subject || 'Neptune Automatic Quotation')}`}
+                      href={`mailto:${selected.email}?subject=Re:%20${encodeURIComponent(selected.subject || 'Neptune Quotation')}`}
                       className="admin-btn admin-btn-primary admin-btn-sm"
                     >
                       Email Submitter
@@ -544,18 +814,77 @@ export default function AdminSubmissionsPage() {
                       href={`tel:${selected.phone}`}
                       className="admin-btn admin-btn-secondary admin-btn-sm"
                     >
-                      Call
+                      Call Phone
                     </a>
                   )}
                 </div>
               </div>
 
-              {/* All Submitted Form Fields */}
+              {/* Selected Items / Bill of Materials (BOM) */}
+              {(() => {
+                let dataObj: any = {};
+                if (selected?.data && typeof selected.data === 'object') {
+                  dataObj = selected.data;
+                } else if (selected?.dataJson) {
+                  try {
+                    dataObj = typeof selected.dataJson === 'string' ? JSON.parse(selected.dataJson) : selected.dataJson;
+                  } catch {}
+                }
+
+                const items: any[] = Array.isArray(dataObj?.items) ? dataObj.items : (dataObj?.product ? [{ name: dataObj.product, quantity: 1 }] : []);
+                if (!items || items.length === 0) return null;
+
+                return (
+                  <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #BFDBFE', borderRadius: 10, padding: '1.15rem', marginBottom: '1.25rem' }}>
+                    <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#1E40AF', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span>📦</span>
+                      <span>Itemized Selected Products / Systems Requested:</span>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                      {items.map((it: any, idx: number) => (
+                        <div key={idx} style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: '0.65rem 0.85rem',
+                          backgroundColor: '#F8FAFC',
+                          borderRadius: '8px',
+                          border: '1px solid #E2E8F0',
+                        }}>
+                          <div>
+                            <div style={{ fontWeight: 700, color: '#0F172A', fontSize: '0.88rem' }}>
+                              {it.name}
+                            </div>
+                            {it.modelCode && (
+                              <div style={{ fontSize: '0.72rem', color: '#64748B', fontFamily: 'monospace' }}>
+                                Model Code: {it.modelCode}
+                              </div>
+                            )}
+                          </div>
+                          <div style={{
+                            backgroundColor: '#01358b',
+                            color: '#FFFFFF',
+                            fontSize: '0.82rem',
+                            fontWeight: 800,
+                            padding: '0.2rem 0.65rem',
+                            borderRadius: '9999px',
+                          }}>
+                            Qty: {it.quantity || 1}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* All Submitted Form Key-Value Specifications */}
               <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 8, padding: '1.15rem', marginBottom: '1.25rem' }}>
                 <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#1E293B', marginBottom: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>📋 Complete Form Submission Data:</span>
+                  <span>📋 Complete RFQ Specifications:</span>
                   <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 500 }}>
-                    Origin: {selected.sourcePage || '/'}
+                    Origin: {selected.sourcePage || '/cart'}
                   </span>
                 </div>
 
@@ -582,7 +911,7 @@ export default function AdminSubmissionsPage() {
                   return (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.85rem' }}>
                       {Object.entries(mergedFields)
-                        .filter(([_, v]) => v != null && v !== '')
+                        .filter(([k, v]) => k !== 'items' && v != null && v !== '')
                         .map(([k, v]) => (
                           <div key={k} style={{ display: 'grid', gridTemplateColumns: '150px 1fr', borderBottom: '1px solid #F3F4F6', paddingBottom: '0.4rem' }}>
                             <span style={{ fontWeight: 600, color: '#4B5563', textTransform: 'capitalize' }}>
@@ -598,72 +927,53 @@ export default function AdminSubmissionsPage() {
                 })()}
               </div>
 
-              {/* Status Update & Follow-up Notes Form */}
-              <form onSubmit={handleUpdateStatusAndNotes}>
-                <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #CBD5E1', borderRadius: '8px', padding: '1rem', marginBottom: '1.25rem' }}>
-                  <div className="admin-form-group">
-                    <label className="admin-label" style={{ fontWeight: 700 }}>
-                      Lead Management Status
-                    </label>
+              {/* CRM Status & Notes Editor */}
+              <form onSubmit={handleUpdateStatusAndNotes} style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '1.25rem' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#1E293B', marginBottom: '0.75rem' }}>
+                  💼 Sales Qualification &amp; CRM Follow-Up:
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '1rem', marginBottom: '0.85rem' }}>
+                  <div>
+                    <label className="admin-label">Lead Status</label>
                     <select
                       value={modalStatus}
                       onChange={(e) => setModalStatus(e.target.value)}
                       className="admin-select"
-                      style={{ fontWeight: 600 }}
                     >
-                      <option value="pending">⏳ Pending (New Inquiry)</option>
-                      <option value="contacted">📞 Contacted (Quotation Sent / Discussing)</option>
-                      <option value="resolved">✓ Resolved / Closed / Order Placed</option>
-                      <option value="spam">🚫 Mark as Spam / Ignore</option>
+                      <option value="pending">⏳ Pending Review</option>
+                      <option value="contacted">📞 Contacted / Discussion</option>
+                      <option value="qualified">⭐ Qualified Pipeline</option>
+                      <option value="resolved">✓ Proposal Sent / Won</option>
+                      <option value="archived">📁 Archived</option>
                     </select>
                   </div>
-
-                  <div className="admin-form-group" style={{ marginBottom: 0 }}>
-                    <label className="admin-label" style={{ fontWeight: 700 }}>
-                      Internal Engineering Sales Follow-up Notes (Admin Only)
-                    </label>
+                  <div>
+                    <label className="admin-label">Internal Sales Notes</label>
                     <textarea
                       rows={3}
+                      placeholder="e.g. Sent official itemized BOQ, site survey scheduled with project engineer..."
                       value={modalNotes}
                       onChange={(e) => setModalNotes(e.target.value)}
                       className="admin-textarea"
-                      placeholder="Add notes: quotation sent on date, client phone call remarks, site survey scheduled..."
                     />
                   </div>
                 </div>
 
-                {savedSuccess && (
-                  <div style={{
-                    backgroundColor: '#DCFCE7',
-                    border: '1px solid #86EFAC',
-                    color: '#15803D',
-                    padding: '0.65rem 1rem',
-                    borderRadius: '6px',
-                    fontSize: '0.82rem',
-                    fontWeight: 600,
-                    marginBottom: '1rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px'
-                  }}>
-                    <span>✓</span> Lead status &amp; follow-up notes successfully updated!
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div>
+                    {savedSuccess && (
+                      <span style={{ color: '#059669', fontSize: '0.82rem', fontWeight: 600 }}>
+                        ✓ Lead status and notes updated in real time!
+                      </span>
+                    )}
                   </div>
-                )}
-
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-                  <button
-                    type="button"
-                    onClick={() => setSelected(null)}
-                    className="admin-btn admin-btn-secondary"
-                  >
-                    Close
-                  </button>
                   <button
                     type="submit"
                     disabled={savingNotes}
-                    className="admin-btn admin-btn-primary"
+                    className="admin-btn admin-btn-primary admin-btn-sm"
                   >
-                    {savingNotes ? 'Saving Changes...' : 'Save Status & Follow-up Notes'}
+                    {savingNotes ? 'Saving...' : 'Update Lead in CRM'}
                   </button>
                 </div>
               </form>
@@ -672,5 +982,13 @@ export default function AdminSubmissionsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function AdminSubmissionsPage() {
+  return (
+    <Suspense fallback={<div style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>Loading inquiries...</div>}>
+      <SubmissionsContent />
+    </Suspense>
   );
 }

@@ -41,7 +41,8 @@ export default function QuoteModal() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          formCode: 'rfq-quote-modal',
+          formSlug: 'product-enquiry',
+          formCode: 'product-enquiry',
           sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
           data: {
             name,
@@ -51,6 +52,7 @@ export default function QuoteModal() {
             product,
             facility,
             message,
+            items: product ? [{ name: product, quantity: 1 }] : [],
             subject: `Request for Quotation: ${product || 'Perimeter Automation'}`,
           },
         }),

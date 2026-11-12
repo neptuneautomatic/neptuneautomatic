@@ -13,26 +13,62 @@ export async function GET(request: NextRequest) {
   const status = searchParams.get('status') || '';
   const search = searchParams.get('search') || '';
   const formSlug = searchParams.get('form') || '';
+  const type = searchParams.get('type') || '';
   const limit = parseInt(searchParams.get('limit') || '50', 10);
   const page = parseInt(searchParams.get('page') || '1', 10);
   const skip = (page - 1) * limit;
 
   const where: any = {};
   if (status) where.status = status;
-  if (formSlug) where.formSlug = formSlug;
+
+  if (type === 'product-enquiry' || formSlug === 'product-enquiry') {
+    where.AND = where.AND || [];
+    where.AND.push({
+      OR: [
+        { formSlug: 'product-enquiry' },
+        { formSlug: 'rfq_drawer' },
+        { formSlug: 'rfq_cart' },
+        { formSlug: 'rfq-quote-modal' },
+        { subject: { contains: 'Quotation' } },
+        { subject: { contains: 'RFQ' } },
+      ],
+    });
+  } else if (type === 'general' || formSlug === 'contact-general') {
+    where.AND = where.AND || [];
+    where.AND.push({
+      formSlug: 'contact-general',
+      NOT: {
+        OR: [
+          { subject: { contains: 'Quotation' } },
+          { subject: { contains: 'RFQ' } },
+        ],
+      },
+    });
+  } else if (formSlug) {
+    where.formSlug = formSlug;
+  }
+
   if (search) {
-    where.OR = [
-      { name: { contains: search } },
-      { email: { contains: search } },
-      { company: { contains: search } },
-      { phone: { contains: search } },
-      { subject: { contains: search } },
-      { message: { contains: search } },
-    ];
+    where.AND = where.AND || [];
+    where.AND.push({
+      OR: [
+        { name: { contains: search } },
+        { email: { contains: search } },
+        { company: { contains: search } },
+        { phone: { contains: search } },
+        { subject: { contains: search } },
+        { message: { contains: search } },
+      ],
+    });
   }
 
   try {
-    const [submissions, total] = await Promise.all([
+    const [
+      submissions,
+      total,
+      productEnquiriesTotal,
+      productEnquiriesPending,
+    ] = await Promise.all([
       prisma.formSubmission.findMany({
         where,
         skip,
@@ -41,6 +77,31 @@ export async function GET(request: NextRequest) {
         include: { form: true },
       }),
       prisma.formSubmission.count({ where }),
+      prisma.formSubmission.count({
+        where: {
+          OR: [
+            { formSlug: 'product-enquiry' },
+            { formSlug: 'rfq_drawer' },
+            { formSlug: 'rfq_cart' },
+            { formSlug: 'rfq-quote-modal' },
+            { subject: { contains: 'Quotation' } },
+            { subject: { contains: 'RFQ' } },
+          ],
+        },
+      }),
+      prisma.formSubmission.count({
+        where: {
+          status: 'pending',
+          OR: [
+            { formSlug: 'product-enquiry' },
+            { formSlug: 'rfq_drawer' },
+            { formSlug: 'rfq_cart' },
+            { formSlug: 'rfq-quote-modal' },
+            { subject: { contains: 'Quotation' } },
+            { subject: { contains: 'RFQ' } },
+          ],
+        },
+      }),
     ]);
 
     const parsed = submissions.map((s) => {
@@ -62,6 +123,11 @@ export async function GET(request: NextRequest) {
         page,
         limit,
         totalPages: Math.ceil(total / limit),
+      },
+      counts: {
+        total,
+        productEnquiriesTotal,
+        productEnquiriesPending,
       },
     });
   } catch (error: any) {

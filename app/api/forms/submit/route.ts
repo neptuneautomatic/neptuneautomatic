@@ -5,7 +5,7 @@ export async function POST(request: NextRequest) {
   try {
     const rawBody = await request.json();
     const payload = rawBody.data || rawBody;
-    const formSlug = rawBody.formSlug || rawBody.formCode || payload.formSlug || payload.formCode || 'contact-general';
+    const incomingSlug = rawBody.formSlug || rawBody.formCode || payload.formSlug || payload.formCode || '';
     const name = payload.name || payload.fullName || 'Anonymous';
     const email = payload.email || payload.workEmail || '';
     const phone = payload.phone || payload.mobile || '';
@@ -31,13 +31,34 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Lookup form definition if exists
-    const form = await prisma.form.findFirst({
-      where: {
-        OR: [
-          { slug: formSlug },
-          { slug: 'contact-general' },
-        ],
+    // Determine whether this submission is a Product Enquiry / RFQ:
+    const isProductEnquiry =
+      incomingSlug === 'product-enquiry' ||
+      incomingSlug === 'rfq_drawer' ||
+      incomingSlug === 'rfq_cart' ||
+      incomingSlug === 'rfq-quote-modal' ||
+      Array.isArray(payload.items) ||
+      (typeof payload.subject === 'string' && (payload.subject.includes('Quotation') || payload.subject.includes('RFQ'))) ||
+      Boolean(payload.product) ||
+      Boolean(payload.ref && String(payload.ref).startsWith('RFQ-'));
+
+    const targetSlug = isProductEnquiry ? 'product-enquiry' : (incomingSlug || 'contact-general');
+
+    // Lookup or upsert form definition
+    const form = await prisma.form.upsert({
+      where: { slug: targetSlug },
+      update: {},
+      create: {
+        title: targetSlug === 'product-enquiry' ? 'Product Quotation & RFQ' : 'General Contact & Technical Enquiry',
+        slug: targetSlug,
+        description: targetSlug === 'product-enquiry'
+          ? 'Commercial price quotations, CAD layouts, and technical data sheets requests.'
+          : 'General technical and commercial inquiries.',
+        submitButtonText: targetSlug === 'product-enquiry' ? 'Raise Price Quotation Request' : 'Send Message',
+        successMessage: 'Thank you! Your quotation request has been routed to our systems engineering team.',
+        emailNotificationsJson: JSON.stringify(['sales@neptuneindia.com', 'rfq@neptuneindia.com']),
+        isSpamProtected: true,
+        status: 'active',
       },
     });
 
@@ -49,13 +70,14 @@ export async function POST(request: NextRequest) {
       subject,
       message,
       sourcePage,
+      formSlug: targetSlug,
       ...extraFields,
     };
 
     const submission = await prisma.formSubmission.create({
       data: {
-        formId: form?.id || null,
-        formSlug: form?.slug || formSlug,
+        formId: form.id,
+        formSlug: targetSlug,
         dataJson: JSON.stringify(fullData),
         name,
         email,
@@ -74,21 +96,22 @@ export async function POST(request: NextRequest) {
     // Create an in-app administrative notification
     await prisma.notification.create({
       data: {
-        title: `New Enquiry from ${name}`,
-        message: `${subject || 'Enquiry'} received from ${company || email}`,
+        title: isProductEnquiry ? `New Product RFQ from ${name}` : `New Enquiry from ${name}`,
+        message: `${subject || 'Product Quotation'} received from ${company || email}`,
         type: 'info',
-        link: '/admin/submissions',
+        link: isProductEnquiry ? '/admin/submissions?type=product-enquiry' : '/admin/submissions',
       },
     });
 
     const successMessage =
       form?.successMessage ||
-      'Thank you for contacting Neptune Automatic. Your enquiry has been received and our engineering sales team will reach out shortly.';
+      'Thank you for contacting Neptune. Your quotation request has been received and our engineering sales team will reach out shortly.';
 
     return NextResponse.json({
       success: true,
       message: successMessage,
       submissionId: submission.id,
+      formSlug: targetSlug,
     });
   } catch (error: any) {
     console.error('Submission error:', error);

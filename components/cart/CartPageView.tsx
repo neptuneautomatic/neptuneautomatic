@@ -58,13 +58,14 @@ export default function CartPageView() {
     setSubmittedData(orderData);
     setRfqSubmitted(true);
 
-    // Save directly to database
+    // Save directly to database under Product Enquiry
     try {
       await fetch('/api/forms/submit/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          formCode: 'rfq_cart',
+          formSlug: 'product-enquiry',
+          formCode: 'product-enquiry',
           sourcePage: '/cart',
           data: orderData,
         }),

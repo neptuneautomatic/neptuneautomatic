@@ -85,13 +85,14 @@ export default function CartDrawer() {
     setSubmittedData(orderData);
     setStep('success');
 
-    // Persist RFQ to database
+    // Persist RFQ to database under Product Enquiry
     try {
       await fetch('/api/forms/submit/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          formCode: 'rfq_drawer',
+          formSlug: 'product-enquiry',
+          formCode: 'product-enquiry',
           sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
           data: orderData,
         }),

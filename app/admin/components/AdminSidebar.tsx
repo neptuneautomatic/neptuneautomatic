@@ -20,7 +20,7 @@ interface NavGroup {
 
 export default function AdminSidebar() {
   const pathname = usePathname();
-  const { user, pendingCount, logout } = useAdmin();
+  const { user, pendingCount, productEnquiryPendingCount, logout } = useAdmin();
 
   const navGroups: NavGroup[] = [
     {
@@ -119,10 +119,23 @@ export default function AdminSidebar() {
       group: 'LEADS & CRM',
       items: [
         {
-          label: 'Inquiries & RFQ',
+          label: 'Product Enquiry',
+          href: '/admin/submissions?type=product-enquiry',
+          badge: productEnquiryPendingCount > 0 ? productEnquiryPendingCount : null,
+          badgeColor: '#D32628',
+          icon: (
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+          ),
+        },
+        {
+          label: 'All Inquiries & RFQ',
           href: '/admin/submissions',
           badge: pendingCount > 0 ? pendingCount : null,
-          badgeColor: '#D32628',
+          badgeColor: '#01358b',
           icon: (
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
