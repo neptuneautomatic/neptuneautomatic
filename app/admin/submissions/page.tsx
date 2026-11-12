@@ -34,7 +34,11 @@ function SubmissionsContent() {
   const searchParams = useSearchParams();
   const rawType = searchParams.get('type');
   const initialType: 'all' | 'product-enquiry' | 'general' =
-    rawType === 'product-enquiry' ? 'product-enquiry' : rawType === 'general' ? 'general' : 'all';
+    rawType === 'product-enquiry'
+      ? 'product-enquiry'
+      : (rawType === 'contact-us' || rawType === 'contact' || rawType === 'general')
+      ? 'general'
+      : 'all';
 
   const { refreshStats } = useAdmin();
   const [submissions, setSubmissions] = useState<SubmissionItem[]>([]);
@@ -61,7 +65,7 @@ function SubmissionsContent() {
     const t = searchParams.get('type');
     if (t === 'product-enquiry') {
       setTypeFilter('product-enquiry');
-    } else if (t === 'general') {
+    } else if (t === 'contact-us' || t === 'contact' || t === 'general') {
       setTypeFilter('general');
     } else {
       setTypeFilter('all');
@@ -322,13 +326,13 @@ function SubmissionsContent() {
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
-            <span style={{ fontSize: '1.4rem' }}>{typeFilter === 'product-enquiry' ? '📦' : typeFilter === 'general' ? '✉️' : '💼'}</span>
+            <span style={{ fontSize: '1.4rem' }}>{typeFilter === 'product-enquiry' ? '📦' : typeFilter === 'general' ? '✉️' : '📋'}</span>
             <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
               {typeFilter === 'product-enquiry'
                 ? 'Product Enquiry & Quotation Pipeline'
                 : typeFilter === 'general'
-                ? 'General Contact & Technical Inquiries'
-                : 'All Customer Leads & RFQs'}
+                ? 'Contact Us Submissions'
+                : 'All Customer Enquiries'}
             </h2>
             <span style={{
               display: 'inline-flex',
@@ -350,12 +354,12 @@ function SubmissionsContent() {
             {typeFilter === 'product-enquiry'
               ? 'Real-time BOM quotations, Quote Cart submissions, CAD layout requests, and itemized hardware RFQs.'
               : typeFilter === 'general'
-              ? 'Direct messages, corporate partnership inquiries, site surveys, and support requests from /contact.'
-              : 'Enterprise RFQ requests, quotation cart submissions, technical surveys, and direct client leads.'}
+              ? 'Real customer messages and technical inquiries submitted directly via the website /contact form.'
+              : 'All live customer enquiries received across Neptune India website.'}
           </p>
         </div>
 
-        {/* Primary Type Switcher */}
+        {/* Primary Type Switcher (1. Product Enquiry, 2. Contact Us, 3. All Enquiry) */}
         <div style={{ display: 'flex', backgroundColor: '#F1F5F9', padding: '0.25rem', borderRadius: '10px', gap: '0.25rem' }}>
           <button
             onClick={() => setTypeFilter('product-enquiry')}
@@ -377,22 +381,6 @@ function SubmissionsContent() {
             <span>📦 Product Enquiry</span>
           </button>
           <button
-            onClick={() => setTypeFilter('all')}
-            style={{
-              padding: '0.45rem 0.95rem',
-              borderRadius: '8px',
-              fontSize: '0.82rem',
-              fontWeight: typeFilter === 'all' ? 700 : 500,
-              backgroundColor: typeFilter === 'all' ? '#01358b' : 'transparent',
-              color: typeFilter === 'all' ? '#FFFFFF' : '#475569',
-              border: 'none',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-            }}
-          >
-            All Inquiries
-          </button>
-          <button
             onClick={() => setTypeFilter('general')}
             style={{
               padding: '0.45rem 0.95rem',
@@ -403,10 +391,32 @@ function SubmissionsContent() {
               color: typeFilter === 'general' ? '#FFFFFF' : '#475569',
               border: 'none',
               cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.35rem',
               transition: 'all 0.15s ease',
             }}
           >
-            General Contact
+            <span>✉️ Contact Us</span>
+          </button>
+          <button
+            onClick={() => setTypeFilter('all')}
+            style={{
+              padding: '0.45rem 0.95rem',
+              borderRadius: '8px',
+              fontSize: '0.82rem',
+              fontWeight: typeFilter === 'all' ? 700 : 500,
+              backgroundColor: typeFilter === 'all' ? '#01358b' : 'transparent',
+              color: typeFilter === 'all' ? '#FFFFFF' : '#475569',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <span>📋 All Enquiry</span>
           </button>
         </div>
       </div>
@@ -429,8 +439,8 @@ function SubmissionsContent() {
             {typeFilter === 'product-enquiry'
               ? 'Total Product RFQs'
               : typeFilter === 'general'
-              ? 'Total General Contacts'
-              : 'Total Submissions'}
+              ? 'Total Contact Us Messages'
+              : 'Total Enquiries'}
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#111827', margin: '0.35rem 0 0' }}>
             {counts.all}
@@ -712,8 +722,8 @@ function SubmissionsContent() {
                 {typeFilter === 'product-enquiry'
                   ? 'Product Enquiry & RFQ Worksheet'
                   : typeFilter === 'general'
-                  ? 'General Inquiries Worksheet'
-                  : 'All Inquiries & Customer RFQ Master Sheet'}
+                  ? 'Contact Us Inquiries Worksheet'
+                  : 'All Enquiry Master Sheet'}
               </span>
             </span>
             <span style={{ fontSize: '0.75rem', backgroundColor: '#E2E8F0', padding: '0.15rem 0.55rem', borderRadius: 4, fontWeight: 700, color: '#475569' }}>
@@ -835,21 +845,36 @@ function SubmissionsContent() {
               </tr>
             ) : filtered.length === 0 ? (
               <tr>
-                <td colSpan={14} style={{ textAlign: 'center', padding: '3.5rem', color: '#9CA3AF' }}>
-                  <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📭</div>
-                  <div style={{ fontWeight: 600, color: '#374151', fontSize: '0.95rem' }}>
-                    {typeFilter === 'product-enquiry'
-                      ? 'No product quotation requests found'
-                      : typeFilter === 'general'
-                      ? 'No general contact submissions found'
-                      : 'No inquiries found'}
+                <td colSpan={14} style={{ textAlign: 'center', padding: '4rem 2rem', color: '#9CA3AF' }}>
+                  <div style={{
+                    width: '64px',
+                    height: '64px',
+                    borderRadius: '50%',
+                    backgroundColor: '#F1F5F9',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    margin: '0 auto 1rem',
+                    fontSize: '1.8rem',
+                    border: '1px solid #E2E8F0',
+                  }}>
+                    {typeFilter === 'product-enquiry' ? '📦' : typeFilter === 'general' ? '✉️' : '📋'}
                   </div>
-                  <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem' }}>
+                  <div style={{ fontWeight: 700, color: '#1E293B', fontSize: '1.05rem', marginBottom: '0.35rem' }}>
+                    {typeFilter === 'product-enquiry'
+                      ? 'No Product Enquiries Yet'
+                      : typeFilter === 'general'
+                      ? 'No Contact Us Submissions Yet'
+                      : 'No Enquiries Yet'}
+                  </div>
+                  <p style={{ margin: '0 auto', fontSize: '0.85rem', color: '#64748B', maxWidth: '440px', lineHeight: 1.5 }}>
                     {search
-                      ? 'Try clearing your search query.'
+                      ? 'No results matched your search query. Try clearing the filter.'
                       : typeFilter === 'product-enquiry'
-                      ? 'New customer quotations submitted from Quote Cart or Product pages will appear here in real time.'
-                      : 'Submissions from the public website will appear here in real time.'}
+                      ? 'Real customer quotations submitted from Quote Cart or product quotation forms will appear here automatically in real time.'
+                      : typeFilter === 'general'
+                      ? 'Real customer inquiries and messages submitted via the website /contact form will appear here automatically in real time.'
+                      : 'Real inquiries submitted from across the website will appear here automatically in real time.'}
                   </p>
                 </td>
               </tr>

@@ -134,8 +134,8 @@ function AdminSidebarInner() {
           ),
         },
         {
-          label: 'General Contact',
-          href: '/admin/submissions?type=general',
+          label: 'Contact Us',
+          href: '/admin/submissions?type=contact-us',
           badge: generalContactPendingCount > 0 ? generalContactPendingCount : null,
           badgeColor: '#0284C7',
           icon: (
@@ -146,7 +146,7 @@ function AdminSidebarInner() {
           ),
         },
         {
-          label: 'All Inquiries & RFQ',
+          label: 'All Enquiry',
           href: '/admin/submissions',
           badge: pendingCount > 0 ? pendingCount : null,
           badgeColor: '#01358b',
@@ -276,10 +276,10 @@ function AdminSidebarInner() {
               let isActive = false;
               if (item.href === '/admin') {
                 isActive = pathname === '/admin' || pathname === '/admin/';
-              } else if (item.href === '/admin/submissions?type=product-enquiry') {
+              } else if (item.href.includes('type=product-enquiry')) {
                 isActive = (pathname === '/admin/submissions' || pathname === '/admin/enquiries') && currentType === 'product-enquiry';
-              } else if (item.href === '/admin/submissions?type=general') {
-                isActive = (pathname === '/admin/submissions' || pathname === '/admin/contacts') && currentType === 'general';
+              } else if (item.href.includes('type=contact-us') || item.href.includes('type=general')) {
+                isActive = (pathname === '/admin/submissions' || pathname === '/admin/contacts') && (currentType === 'contact-us' || currentType === 'contact' || currentType === 'general');
               } else if (item.href === '/admin/submissions') {
                 isActive = (pathname === '/admin/submissions' || pathname === '/admin/enquiries' || pathname === '/admin/contacts') && (!currentType || currentType === 'all');
               } else {

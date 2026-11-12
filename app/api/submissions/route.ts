@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
         { subject: { contains: 'RFQ' } },
       ],
     });
-  } else if (type === 'general' || formSlug === 'contact-general') {
+  } else if (type === 'contact-us' || type === 'contact' || type === 'general' || formSlug === 'contact-general') {
     where.AND = where.AND || [];
     where.AND.push({
       formSlug: 'contact-general',
