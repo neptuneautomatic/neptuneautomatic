@@ -51,7 +51,7 @@ export default function AdminPostsPage() {
   const [contentJson, setContentJson] = useState<EditorBlock[] | null>(null);
   const [featuredImage, setFeaturedImage] = useState('');
   const [status, setStatus] = useState('published');
-  const [authorName, setAuthorName] = useState('Neptune Editorial Team');
+  const [authorName, setAuthorName] = useState('Neptune Editorial');
   const [readingTime, setReadingTime] = useState(5);
   const [categoryId, setCategoryId] = useState('');
   const [tagsInput, setTagsInput] = useState('');
@@ -112,7 +112,7 @@ export default function AdminPostsPage() {
     setVisualSections([]);
     setFeaturedImage('/assets/images/blog/blog-1.jpg');
     setStatus('published');
-    setAuthorName('Neptune Editorial Team');
+    setAuthorName('Neptune Editorial');
     setReadingTime(5);
     setCategoryId(categories.length > 0 ? categories[0].id : '');
     setTagsInput('Automation, Washing Systems, Sustainability');
@@ -161,7 +161,7 @@ export default function AdminPostsPage() {
     }
     setFeaturedImage(post.featuredImage || '');
     setStatus(post.status);
-    setAuthorName(post.authorName || 'Neptune Editorial Team');
+    setAuthorName(post.authorName || 'Neptune Editorial');
     setReadingTime(post.readingTime || 5);
     setCategoryId(post.categories?.[0]?.category?.id || '');
     setTagsInput(post.tags?.map(t => t.tag.name).join(', ') || '');

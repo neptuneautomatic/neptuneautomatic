@@ -150,7 +150,7 @@ export function generateBlogArticleSchema(ctx: SchemaGeneratorContext): Record<s
   const published = ctx.datePublished || new Date().toISOString();
   const modified = ctx.dateModified || published;
   const headline = (ctx.headline || ctx.title || 'Technical Insights from Neptune Automatic').slice(0, 110);
-  const authorName = ctx.authorName || 'Neptune Technical Editorial';
+  const authorName = ctx.authorName || 'Neptune Editorial';
   const authorUrl = ctx.authorUrl ? toAbsoluteUrl(ctx.authorUrl) : `${BASE_URL}/leadership/`;
 
   return {

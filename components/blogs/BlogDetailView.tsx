@@ -499,7 +499,7 @@ export default function BlogDetailView({ post }: Props) {
               </div>
               <div>
                 <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1rem', fontWeight: 800, color: '#1E293B', margin: '0 0 0.35rem 0' }}>
-                  Written by Neptune Technical Editorial
+                  Written by {post.author || 'Neptune Editorial'}
                 </h4>
                 <p style={{ fontSize: '0.875rem', color: '#64748B', lineHeight: 1.6, margin: 0 }}>
                   Authored by Neptune Automatic&apos;s senior access control engineers and systems architects. NAPL has designed and deployed automated security perimeters and FASTag smart parking lanes for international airports, military installations, and top enterprise campuses across India.

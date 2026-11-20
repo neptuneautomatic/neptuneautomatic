@@ -29,7 +29,7 @@ export default function BlogPostLivePreview({
   contentHtml,
   contentJson,
   featuredImage,
-  authorName = 'Neptune Editorial Team',
+  authorName = 'Neptune Editorial',
   readingTime = 5,
   categoryName = 'Security & Access Automation',
   tags = [],
@@ -38,7 +38,7 @@ export default function BlogPostLivePreview({
 }: BlogPostLivePreviewProps) {
   const displayTitle = title || 'Untitled Blog Article';
   const displayImage = featuredImage || '/assets/images/blog/blog-1.jpg';
-  const displayAuthor = authorName || 'Neptune Editorial Team';
+  const displayAuthor = authorName || 'Neptune Editorial';
   const displayExcerpt = excerpt || 'Overview of perimeter automation engineering, standards, and practical deployment considerations.';
 
   // Check if we have blocks from BlockEditor

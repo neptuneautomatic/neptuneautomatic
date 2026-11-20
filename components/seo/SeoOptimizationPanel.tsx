@@ -173,7 +173,7 @@ export default function SeoOptimizationPanel({
       image: ogImage || featuredImage,
       price: price,
       sku: sku,
-      authorName: 'Neptune Automatic Technical Editorial',
+      authorName: 'Neptune Editorial',
     };
     const generated = generateMultiSchemaGraph(nextSchemas, ctx);
     const formatted = formatJsonLdScript(generated);
@@ -193,7 +193,7 @@ export default function SeoOptimizationPanel({
       image: ogImage || featuredImage,
       price: price,
       sku: sku,
-      authorName: 'Neptune Automatic Technical Editorial',
+      authorName: 'Neptune Editorial',
     };
     const generated = generateSchemaJsonLd(typeToGen, ctx);
     const formatted = formatJsonLdScript(generated);

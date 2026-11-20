@@ -124,7 +124,7 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
           readTime: dbPost.readTime || '5 min read',
           image: dbPost.featuredImage || '/assets/images/blog/blog-1.jpg',
           excerpt: dbPost.excerpt || '',
-          author: dbPost.authorName || 'Neptune Technical Team',
+          author: dbPost.authorName || 'Neptune Editorial',
           contentHtml: dbPost.contentHtml || '',
           tableOfContents: [],
         };

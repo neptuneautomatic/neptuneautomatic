@@ -68,7 +68,7 @@ export default async function BlogsPage() {
             readTime: dbp.readTime || '5 min read',
             image: dbp.featuredImage || '/assets/images/blog/blog-1.jpg',
             excerpt: dbp.excerpt || '',
-            author: dbp.authorName || 'Neptune Technical Team',
+            author: dbp.authorName || 'Neptune Editorial',
             contentHtml: dbp.contentHtml || '',
             tableOfContents: [],
           });
