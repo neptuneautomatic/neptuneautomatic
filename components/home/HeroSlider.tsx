@@ -21,7 +21,7 @@ interface SlideData {
 const slides: SlideData[] = [
   {
     id: 1,
-    label: '1 of 5: Automatic Boom Barriers for Smarter Vehicle Access',
+    label: '1 of 6: Automatic Boom Barriers for Smarter Vehicle Access',
     dotLabel: '01 Boom Barriers',
     title: 'Automatic Boom Barriers for Smarter Vehicle Access',
     bgImage: '/assets/images/slide2-boom-barrier-installed.jpg?v=3',
@@ -32,7 +32,7 @@ const slides: SlideData[] = [
   },
   {
     id: 2,
-    label: '2 of 5: High-Security Automatic Bollards for Vehicle Protection',
+    label: '2 of 6: High-Security Automatic Bollards for Vehicle Protection',
     dotLabel: '02 Bollards',
     title: 'High-Security Automatic Bollards for Vehicle Protection',
     bgImage: '/assets/images/slide3-bollards-installed.jpg?v=2',
@@ -43,8 +43,19 @@ const slides: SlideData[] = [
   },
   {
     id: 3,
-    label: '3 of 5: Intelligent Parking Management, From Entry to Exit',
-    dotLabel: '03 Parking Mgmt',
+    label: '3 of 6: High-Security Vehicular Access Control & Perimeter Defense',
+    dotLabel: '03 Vehicle Access',
+    title: 'High-Security Vehicular Access Control & Road Blockers',
+    bgImage: '/assets/images/slide-vehicular-access-control.jpg',
+    alt: 'Neptune Heavy Duty Vehicular Access Control Tyre Killer and Road Blocker System',
+    exploreHref: '/products/vehicular-access-control',
+    exploreText: 'Explore Vehicular Access',
+    quoteProduct: 'Vehicular Access Control Systems',
+  },
+  {
+    id: 4,
+    label: '4 of 6: Intelligent Parking Management, From Entry to Exit',
+    dotLabel: '04 Parking Mgmt',
     title: 'Intelligent Parking Management, From Entry to Exit',
     bgImage: '/assets/images/slide4-parking-management.webp',
     alt: 'Modern multi-level parking facility with digital occupancy guidance and space counters',
@@ -53,9 +64,9 @@ const slides: SlideData[] = [
     quoteProduct: 'Intelligent Parking Management (PMS)',
   },
   {
-    id: 4,
-    label: '4 of 5: One Partner. Complete Access & Parking Automation.',
-    dotLabel: '04 Full Portfolio',
+    id: 5,
+    label: '5 of 6: One Partner. Complete Access & Parking Automation.',
+    dotLabel: '05 Full Portfolio',
     title: 'One Partner. Complete Access & Parking Automation.',
     bgImage: '/assets/images/slide-one-partner-parking.jpg?v=2',
     alt: 'One Partner Complete Access and Parking Automation Facility Overview',
@@ -64,9 +75,9 @@ const slides: SlideData[] = [
     quoteProduct: 'Complete Enterprise Automation Portfolio',
   },
   {
-    id: 5,
-    label: '5 of 5: POWERnPARK Smart Parking & Digital Mobility Application',
-    dotLabel: '05 POWERnPARK App',
+    id: 6,
+    label: '6 of 6: POWERnPARK Smart Parking & Digital Mobility Application',
+    dotLabel: '06 POWERnPARK App',
     title: (
       <>
         POWERnPARK Application:<br />Frictionless Parking in Your Pocket
@@ -280,7 +291,7 @@ export default function HeroSlider() {
             </svg>
           </button>
 
-          {/* Center Group: 5 Interactive Dots + Play/Pause Toggle */}
+          {/* Center Group: Interactive Dots + Play/Pause Toggle */}
           <div className="slider-center-controls">
             <div className="slider-dots-nav" role="tablist" aria-label="Hero slider pagination">
               {slides.map((s, idx) => (
