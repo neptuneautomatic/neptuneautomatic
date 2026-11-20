@@ -268,33 +268,42 @@ function AdminSidebarInner() {
 
   return (
     <aside className="admin-sidebar">
-      <div className="admin-sidebar-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+      <div className="admin-sidebar-header" style={{ padding: '1.15rem 1rem 1rem 1rem', borderBottom: '1px solid #1E293B' }}>
+        <Link href="/admin" style={{ display: 'block', textDecoration: 'none' }}>
           <div style={{
-            width: 38,
-            height: 38,
-            borderRadius: 9,
-            backgroundColor: '#01358b',
+            backgroundColor: '#FFFFFF',
+            borderRadius: '10px',
+            padding: '8px 12px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontWeight: 800,
-            color: '#fff',
-            fontSize: '1.25rem',
-            letterSpacing: '-0.5px',
-            boxShadow: '0 4px 10px rgba(1, 53, 139, 0.4)'
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            marginBottom: '0.5rem',
+            transition: 'transform 0.15s ease',
           }}>
-            N
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/images/neptune-logo.png"
+              alt="Neptune Automatic Official Logo"
+              style={{
+                maxHeight: '36px',
+                width: 'auto',
+                maxWidth: '100%',
+                objectFit: 'contain',
+                display: 'block',
+              }}
+            />
           </div>
-          <div>
-            <div style={{ fontWeight: 800, color: '#FFFFFF', fontSize: '1.05rem', lineHeight: 1.2 }}>
-              NEPTUNE
-            </div>
-            <div style={{ fontSize: '0.7rem', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
+            <span style={{ fontSize: '0.68rem', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>
               Management Portal
-            </div>
+            </span>
+            <span style={{ fontSize: '0.65rem', backgroundColor: 'rgba(1, 53, 139, 0.4)', color: '#93C5FD', padding: '1px 6px', borderRadius: '4px', fontWeight: 700, border: '1px solid rgba(147, 197, 253, 0.2)' }}>
+              HQ Noida
+            </span>
           </div>
-        </div>
+        </Link>
       </div>
 
       <nav className="admin-sidebar-nav" style={{ padding: '0.75rem 0.5rem' }}>

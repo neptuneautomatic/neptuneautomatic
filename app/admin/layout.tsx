@@ -16,10 +16,27 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
       <div className="admin-body" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', backgroundColor: '#0F172A' }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{
-            width: 48,
-            height: 48,
+            backgroundColor: '#FFFFFF',
+            borderRadius: '10px',
+            padding: '8px 16px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+            marginBottom: '1.5rem',
+          }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/images/neptune-logo.png"
+              alt="Neptune Automatic Logo"
+              style={{ maxHeight: '38px', width: 'auto', display: 'block' }}
+            />
+          </div>
+          <div style={{
+            width: 40,
+            height: 40,
             borderRadius: '50%',
-            border: '4px solid #334155',
+            border: '3px solid #334155',
             borderTopColor: '#01358b',
             animation: 'spin 1s linear infinite',
             margin: '0 auto 1rem auto'

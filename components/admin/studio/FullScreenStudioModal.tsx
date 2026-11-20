@@ -327,8 +327,25 @@ export default function FullScreenStudioModal({
           zIndex: 50,
         }}
       >
-        {/* Left: Back Button, Entity Badge & Title */}
+        {/* Left: Official Logo, Back Button, Entity Badge & Title */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
+          <div style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '6px',
+            padding: '4px 8px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+          }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/images/neptune-logo.png"
+              alt="Neptune Official Logo"
+              style={{ maxHeight: '22px', width: 'auto', display: 'block' }}
+            />
+          </div>
+
           <button
             type="button"
             onClick={handleClose}

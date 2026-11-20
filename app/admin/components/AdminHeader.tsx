@@ -61,8 +61,17 @@ export default function AdminHeader() {
       borderBottom: '1px solid #E2E8F0',
       padding: '0 1.75rem',
     }}>
-      <div className="admin-topbar-left">
-        <h1 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#0F172A', letterSpacing: '-0.02em' }}>
+      <div className="admin-topbar-left" style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+        <Link href="/admin" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }} title="Neptune Admin Portal">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/images/neptune-logo.png"
+            alt="Neptune Automatic Logo"
+            style={{ height: '28px', width: 'auto', objectFit: 'contain', display: 'block' }}
+          />
+        </Link>
+        <div style={{ height: '18px', width: '1px', backgroundColor: '#CBD5E1' }} />
+        <h1 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: '#0F172A', letterSpacing: '-0.02em' }}>
           {getSectionTitle()}
         </h1>
 

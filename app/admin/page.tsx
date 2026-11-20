@@ -134,16 +134,30 @@ export default function AdminDashboardPage() {
         gap: '1rem',
         boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
       }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
-            <span style={{ fontSize: '1.4rem' }}>👋</span>
-            <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-              Welcome back, {user?.name || 'Administrator'}
-            </h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/images/neptune-logo.png"
+            alt="Neptune Automatic Official Logo"
+            style={{
+              height: '40px',
+              width: 'auto',
+              objectFit: 'contain',
+              display: 'block',
+            }}
+          />
+          <div style={{ height: '36px', width: '1px', backgroundColor: '#E2E8F0' }} />
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
+              <span style={{ fontSize: '1.4rem' }}>👋</span>
+              <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+                Welcome back, {user?.name || 'Administrator'}
+              </h2>
+            </div>
+            <p style={{ fontSize: '0.86rem', color: '#64748B', margin: 0 }}>
+              Real-time operations, product catalog, customer RFQ pipeline, and search presence.
+            </p>
           </div>
-          <p style={{ fontSize: '0.86rem', color: '#64748B', margin: 0 }}>
-            Real-time operations, product catalog, customer RFQ pipeline, and search presence.
-          </p>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem' }}>
           <Link href="/admin/products" className="admin-btn admin-btn-secondary admin-btn-sm" style={{ padding: '0.45rem 0.85rem' }}>
