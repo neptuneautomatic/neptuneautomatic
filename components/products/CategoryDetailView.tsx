@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ProductCategory, PRODUCT_CATEGORIES } from '@/data/productsData';
+import { getCategoryArticle } from '@/data/categoryArticlesData';
 import { useModal } from '@/context/ModalContext';
 import { useCart } from '@/context/CartContext';
 
@@ -14,6 +15,7 @@ interface Props {
 export default function CategoryDetailView({ category }: Props) {
   const { openQuote } = useModal();
   const { addToCart, isInWishlist, toggleWishlist, openCart } = useCart();
+  const article = getCategoryArticle(category.categorySlug);
 
   // Sibling categories in the same division
   const siblingCategories = PRODUCT_CATEGORIES.filter(
@@ -76,53 +78,56 @@ export default function CategoryDetailView({ category }: Props) {
               <span>{category.division} &bull; Enterprise Class</span>
             </div>
 
-            <h1 style={{
-              fontFamily: "'Lexend', sans-serif",
-              fontSize: 'clamp(2rem, 4vw, 2.75rem)',
-              fontWeight: 800,
-              lineHeight: 1.2,
-              marginBottom: '1rem',
-              color: '#FFFFFF'
-            }}>
+            <h1
+              className="force-white-heading"
+              style={{
+                fontFamily: "'Lexend', sans-serif",
+                fontSize: 'clamp(2rem, 4vw, 2.75rem)',
+                fontWeight: 800,
+                lineHeight: 1.2,
+                marginBottom: '1rem',
+                color: '#FFFFFF',
+                WebkitTextFillColor: '#FFFFFF',
+              }}
+            >
               {category.h1 || category.categoryName}
             </h1>
 
-            <p style={{
-              fontSize: '1.0625rem',
-              lineHeight: 1.6,
-              color: '#FFFFFF',
-              marginBottom: '2rem'
-            }}>
+            <p
+              style={{
+                fontSize: '1.0625rem',
+                lineHeight: 1.6,
+                color: '#FFFFFF',
+                marginBottom: '2rem',
+              }}
+            >
               {category.description || category.tagline}
             </p>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => openQuote(category.categoryName)}
-                style={{ padding: '0.85rem 1.75rem', fontSize: '0.9375rem', fontWeight: 700 }}
-              >
-                <span>Request Model Quote</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
-              </button>
-
               <a
-                href="#hardware-models"
+                href="#articles"
                 className="btn btn-outline"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  borderColor: 'rgba(255, 255, 255, 0.25)',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  borderColor: 'rgba(255, 255, 255, 0.35)',
                   color: '#FFFFFF',
-                  padding: '0.85rem 1.5rem',
+                  padding: '0.85rem 1.6rem',
                   fontSize: '0.9375rem',
-                  fontWeight: 600
+                  fontWeight: 600,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  borderRadius: '8px',
+                  textDecoration: 'none',
+                  transition: 'all 0.2s ease',
                 }}
               >
-                <span>Browse {category.products.length} Models &darr;</span>
+                <span>Browse Articles</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <polyline points="19 12 12 19 5 12" />
+                </svg>
               </a>
 
               <a
@@ -135,7 +140,7 @@ export default function CategoryDetailView({ category }: Props) {
                   fontWeight: 700,
                   fontSize: '0.9375rem',
                   marginLeft: '0.5rem',
-                  textDecoration: 'none'
+                  textDecoration: 'none',
                 }}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -146,6 +151,72 @@ export default function CategoryDetailView({ category }: Props) {
             </div>
           </div>
         </section>
+
+        {/* 3. SEO-Optimized Official Technical Article / Overview Section */}
+        {article && (
+          <section
+            id="articles"
+            style={{
+              scrollMarginTop: '120px',
+              background: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              borderRadius: 'var(--radius-lg)',
+              padding: '3rem 2.5rem',
+              marginBottom: '3.5rem',
+              boxShadow: '0 4px 20px rgba(10, 17, 40, 0.04)',
+            }}
+          >
+            <div style={{ maxWidth: '920px', marginBottom: '2rem' }}>
+              <span
+                style={{
+                  color: 'var(--color-logo-red)',
+                  fontWeight: 800,
+                  fontSize: '0.8125rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  marginBottom: '0.5rem',
+                }}
+              >
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-logo-red)' }}></span>
+                Technical Overview &amp; Specifications
+              </span>
+              <h2
+                style={{
+                  fontFamily: "'Lexend', sans-serif",
+                  fontSize: 'clamp(1.5rem, 2.5vw, 2.1rem)',
+                  fontWeight: 800,
+                  color: 'var(--color-logo-blue)',
+                  lineHeight: 1.3,
+                  marginBottom: '0.5rem',
+                }}
+              >
+                {article.title}
+              </h2>
+            </div>
+
+            <div
+              style={{
+                color: '#334155',
+                fontSize: '0.9625rem',
+                lineHeight: 1.75,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1.15rem',
+                borderTop: '1px solid #F1F5F9',
+                paddingTop: '1.75rem',
+              }}
+            >
+              {article.paragraphs.map((p, idx) => (
+                <p key={idx} style={{ margin: 0 }}>
+                  {p}
+                </p>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* 4. Hardware Models & Available Configurations Grid */}
         <section id="hardware-models" style={{ scrollMarginTop: '120px', marginBottom: '4rem' }}>
