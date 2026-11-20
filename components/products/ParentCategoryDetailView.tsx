@@ -430,22 +430,6 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
             }}
           >
             <div style={{ maxWidth: '920px', marginBottom: '2.5rem' }}>
-              <span
-                style={{
-                  color: 'var(--color-logo-red)',
-                  fontWeight: 800,
-                  fontSize: '0.8125rem',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                  marginBottom: '0.5rem',
-                }}
-              >
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-logo-red)' }}></span>
-                {activeContent.eyebrow}
-              </span>
               <h2
                 style={{
                   fontFamily: "'Lexend', sans-serif",

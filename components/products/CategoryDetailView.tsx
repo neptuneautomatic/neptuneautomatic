@@ -152,73 +152,7 @@ export default function CategoryDetailView({ category }: Props) {
           </div>
         </section>
 
-        {/* 3. SEO-Optimized Official Technical Article / Overview Section */}
-        {article && (
-          <section
-            id="articles"
-            style={{
-              scrollMarginTop: '120px',
-              background: '#FFFFFF',
-              border: '1px solid #E2E8F0',
-              borderRadius: 'var(--radius-lg)',
-              padding: '3rem 2.5rem',
-              marginBottom: '3.5rem',
-              boxShadow: '0 4px 20px rgba(10, 17, 40, 0.04)',
-            }}
-          >
-            <div style={{ maxWidth: '920px', marginBottom: '2rem' }}>
-              <span
-                style={{
-                  color: 'var(--color-logo-red)',
-                  fontWeight: 800,
-                  fontSize: '0.8125rem',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                  marginBottom: '0.5rem',
-                }}
-              >
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-logo-red)' }}></span>
-                Technical Overview &amp; Specifications
-              </span>
-              <h2
-                style={{
-                  fontFamily: "'Lexend', sans-serif",
-                  fontSize: 'clamp(1.5rem, 2.5vw, 2.1rem)',
-                  fontWeight: 800,
-                  color: 'var(--color-logo-blue)',
-                  lineHeight: 1.3,
-                  marginBottom: '0.5rem',
-                }}
-              >
-                {article.title}
-              </h2>
-            </div>
-
-            <div
-              style={{
-                color: '#334155',
-                fontSize: '0.9625rem',
-                lineHeight: 1.75,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '1.15rem',
-                borderTop: '1px solid #F1F5F9',
-                paddingTop: '1.75rem',
-              }}
-            >
-              {article.paragraphs.map((p, idx) => (
-                <p key={idx} style={{ margin: 0 }}>
-                  {p}
-                </p>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* 4. Hardware Models & Available Configurations Grid */}
+        {/* 3. Hardware Models & Available Configurations Grid */}
         <section id="hardware-models" style={{ scrollMarginTop: '120px', marginBottom: '4rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
             <div>
@@ -366,6 +300,56 @@ export default function CategoryDetailView({ category }: Props) {
             })}
           </div>
         </section>
+
+        {/* 4. SEO-Optimized Official Technical Article / Overview Section (Placed Below Hardware Models Grid) */}
+        {article && (
+          <section
+            id="articles"
+            style={{
+              scrollMarginTop: '120px',
+              background: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              borderRadius: 'var(--radius-lg)',
+              padding: '3rem 2.5rem',
+              marginBottom: '3.5rem',
+              boxShadow: '0 4px 20px rgba(10, 17, 40, 0.04)',
+            }}
+          >
+            <div style={{ maxWidth: '920px', marginBottom: '2rem' }}>
+              <h2
+                style={{
+                  fontFamily: "'Lexend', sans-serif",
+                  fontSize: 'clamp(1.5rem, 2.5vw, 2.1rem)',
+                  fontWeight: 800,
+                  color: 'var(--color-logo-blue)',
+                  lineHeight: 1.3,
+                  marginBottom: '0.5rem',
+                }}
+              >
+                {article.title}
+              </h2>
+            </div>
+
+            <div
+              style={{
+                color: '#334155',
+                fontSize: '0.9625rem',
+                lineHeight: 1.75,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1.15rem',
+                borderTop: '1px solid #F1F5F9',
+                paddingTop: '1.75rem',
+              }}
+            >
+              {article.paragraphs.map((p, idx) => (
+                <p key={idx} style={{ margin: 0 }}>
+                  {p}
+                </p>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* 5. Sibling Categories Navigator */}
         {siblingCategories.length > 0 && (
