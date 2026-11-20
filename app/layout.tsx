@@ -5,6 +5,8 @@ import { ModalProvider } from '@/context/ModalContext';
 import { CartProvider } from '@/context/CartContext';
 import SiteShell from '@/components/layout/SiteShell';
 import UniversalBreadcrumbs from '@/components/seo/UniversalBreadcrumbs';
+import WebsiteTracker from '@/components/tracking/WebsiteTracker';
+import { Suspense } from 'react';
 
 const lexend = Lexend({
   subsets: ['latin'],
@@ -49,6 +51,9 @@ export default function RootLayout({
         <meta name="theme-color" content="#D32628" />
       </head>
       <body>
+        <Suspense fallback={null}>
+          <WebsiteTracker />
+        </Suspense>
         <UniversalBreadcrumbs />
         <ModalProvider>
           <CartProvider>

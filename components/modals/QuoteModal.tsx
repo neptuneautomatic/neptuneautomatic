@@ -22,6 +22,16 @@ export default function QuoteModal() {
   }, [quoteProduct]);
 
   useEffect(() => {
+    if (isQuoteOpen && typeof window !== 'undefined' && window.naplTrack) {
+      window.naplTrack('form_view', {
+        formSlug: 'quote-modal',
+        product: quoteProduct || 'Automatic Boom Barriers',
+        featureKey: 'quote_modal',
+      });
+    }
+  }, [isQuoteOpen, quoteProduct]);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isQuoteOpen) {
         closeQuote();
@@ -60,6 +70,13 @@ export default function QuoteModal() {
     } catch (err) {
       console.error('Failed to submit quote request', err);
     } finally {
+      if (typeof window !== 'undefined' && window.naplTrack) {
+        window.naplTrack('form_submit', {
+          formSlug: 'quote-modal',
+          product,
+          featureKey: 'quote_modal',
+        });
+      }
       setSubmitting(false);
       setSubmitted(true);
       setTimeout(() => {

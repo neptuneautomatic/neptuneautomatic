@@ -346,6 +346,13 @@ export default function FloatingActions() {
         localStorage.setItem('neptune_ai_lead', JSON.stringify(leadForm));
       } catch {}
 
+      if (typeof window !== 'undefined' && window.naplTrack) {
+        window.naplTrack('ai_lead_capture', {
+          city: leadForm.city || '',
+          featureKey: 'ai_assistant_chat',
+        });
+      }
+
       // If there was a pending query, answer it immediately!
       if (pendingQuery) {
         setIsTyping(true);
@@ -422,6 +429,14 @@ export default function FloatingActions() {
     setInputValue('');
     setIsTyping(true);
 
+    if (typeof window !== 'undefined' && window.naplTrack) {
+      window.naplTrack('ai_chat_message', {
+        sender: 'user',
+        messageLength: text.length,
+        featureKey: 'ai_assistant_chat',
+      });
+    }
+
     // Save user's question to backend immediately!
     syncConversationToBackend(updated, text);
 
@@ -445,6 +460,15 @@ export default function FloatingActions() {
   };
 
   const handleLinkAction = (link: ChatLink) => {
+    if (typeof window !== 'undefined' && window.naplTrack) {
+      window.naplTrack('ai_recommendation_click', {
+        action: link.action,
+        productUrl: link.href,
+        recommendationLabel: link.label,
+        featureKey: 'ai_assistant_chat',
+      });
+    }
+
     if (link.action === 'cart') {
       setIsAiOpen(false);
       openCart();
@@ -1012,7 +1036,13 @@ export default function FloatingActions() {
           type="button"
           className="floating-action-btn floating-ai-btn"
           onClick={() => {
-            setIsAiOpen((prev) => !prev);
+            setIsAiOpen((prev) => {
+              const next = !prev;
+              if (next && typeof window !== 'undefined' && window.naplTrack) {
+                window.naplTrack('ai_chat_open', { featureKey: 'ai_assistant_chat' });
+              }
+              return next;
+            });
             if (isCallOpen) setIsCallOpen(false);
           }}
           aria-label={isAiOpen ? 'Close Neptune AI Chat' : 'Open Neptune AI Chat'}

@@ -49,7 +49,29 @@ export default function SearchModal() {
     );
   });
 
+  useEffect(() => {
+    if (!query.trim() || !isSearchOpen) return;
+    const timer = setTimeout(() => {
+      if (typeof window !== 'undefined' && window.naplTrack) {
+        window.naplTrack('search_query', {
+          queryText: query,
+          resultCount: filteredItems.length,
+          categoryFilter: category,
+          featureKey: 'search_modal',
+        });
+      }
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [query, category, isSearchOpen, filteredItems.length]);
+
   const handleItemSelect = (item: CatalogItem) => {
+    if (typeof window !== 'undefined' && window.naplTrack) {
+      window.naplTrack('search_result_click', {
+        queryText: query,
+        targetUrl: item.targetId,
+        featureKey: 'search_modal',
+      });
+    }
     closeSearch();
     if (item.targetId.startsWith('/')) {
       router.push(item.targetId);

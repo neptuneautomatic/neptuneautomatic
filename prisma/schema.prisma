@@ -517,3 +517,316 @@ model Backup {
   createdBy String?
   createdAt DateTime @default(now())
 }
+
+
+// ============================================================================
+// 12. WEBSITE ACTIVITY TRACKING & USER JOURNEY ANALYTICS
+// ============================================================================
+
+model Visitor {
+  id                 String              @id @default(uuid())
+  anonymousId        String              @unique // Pseudonymous client cookie/localStorage ID (e.g. napl_vid_...)
+  userId             String?             // Associated if authenticated or identified through form/AI enquiry
+  userEmail          String?             // Privacy-safe pseudonymized reference if consented
+  visitorType        String              @default("new") // new, returning
+  firstSeenAt        DateTime            @default(now())
+  lastSeenAt         DateTime            @default(now())
+  totalSessions      Int                 @default(1)
+  totalEvents        Int                 @default(0)
+  deviceType         String              @default("desktop") // desktop, mobile, tablet
+  browser            String?
+  os                 String?
+  screenWidth        Int?
+  screenHeight       Int?
+  country            String?
+  city               String?
+  initialReferrer    String?
+  initialLandingPage String?
+  utmSource          String?
+  utmMedium          String?
+  utmCampaign        String?
+  utmTerm            String?
+  utmContent         String?
+  consentGranted     Boolean             @default(true)
+  consentLevel       String              @default("analytics") // essential, analytics, marketing
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  sessions           Session[]
+  events             TrackingEvent[]
+  pageVisits         PageVisit[]
+  journeys           UserJourney[]
+  conversions        ConversionLog[]
+  formAnalytics      FormAnalytics[]
+  searchEvents       SearchAnalytics[]
+  heatmaps           ClickHeatmapPoint[]
+
+  @@index([anonymousId])
+  @@index([lastSeenAt])
+  @@index([visitorType])
+}
+
+model Session {
+  id              String              @id @default(uuid())
+  sessionId       String              @unique // Pseudonymous session ID (e.g. napl_sid_...)
+  visitorId       String
+  visitor         Visitor             @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  startedAt       DateTime            @default(now())
+  endedAt         DateTime?
+  lastActivityAt  DateTime            @default(now())
+  durationSeconds Int                 @default(0)
+  pageViewsCount  Int                 @default(0)
+  eventsCount     Int                 @default(0)
+  landingPage     String              @default("/")
+  exitPage        String?
+  referrer        String?
+  trafficSource   String              @default("direct") // direct, organic, referral, social, paid, whatsapp, email
+  utmSource       String?
+  utmMedium       String?
+  utmCampaign     String?
+  utmTerm         String?
+  utmContent      String?
+  deviceType      String              @default("desktop")
+  browser         String?
+  os              String?
+  screenWidth     Int?
+  screenHeight    Int?
+  ipHash          String?             // SHA256 hashed anonymized IP for fraud & unique geo analysis without storing raw IP
+  status          String              @default("active") // active, ended, bounced, converted
+  isBounce        Boolean             @default(true)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  events          TrackingEvent[]
+  pageVisits      PageVisit[]
+  journeys        UserJourney[]
+  conversions     ConversionLog[]
+  formAnalytics   FormAnalytics[]
+  searchEvents    SearchAnalytics[]
+  heatmaps        ClickHeatmapPoint[]
+
+  @@index([sessionId])
+  @@index([visitorId])
+  @@index([startedAt])
+  @@index([lastActivityAt])
+  @@index([status])
+  @@index([trafficSource])
+  @@index([landingPage])
+}
+
+model TrackingEvent {
+  id             String    @id @default(uuid())
+  eventId        String    @unique // Unique correlation/client ID
+  sessionId      String
+  session        Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  visitorId      String
+  visitor        Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  userId         String?
+  eventName      String    // e.g. page_view, button_click, cta_click, form_start, form_submit, search_query, product_view, file_download, ai_chat_open, ai_chat_message, error, conversion
+  eventCategory  String    // navigation, interaction, form, search, product, ai, download, error, conversion, system
+  eventAction    String    // click, view, scroll, submit, open, close, error, search, download
+  eventLabel     String?   // human-readable label
+  pageUrl        String
+  pageTitle      String?
+  referrer       String?
+  elementId      String?
+  elementType    String?   // button, a, form, input, modal, chat
+  elementText    String?
+  timestamp      DateTime  @default(now())
+  metadataJson   String?   // JSON object with validated contextual properties
+  deviceType     String?   @default("desktop")
+  status         String    @default("success") // success, warning, error
+
+  @@index([eventName])
+  @@index([eventCategory])
+  @@index([pageUrl])
+  @@index([timestamp])
+  @@index([sessionId])
+  @@index([visitorId])
+}
+
+model PageVisit {
+  id               String    @id @default(uuid())
+  sessionId        String
+  session          Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  visitorId        String
+  visitor          Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  pageUrl          String
+  pageTitle        String?
+  referrer         String?
+  enteredAt        DateTime  @default(now())
+  leftAt           DateTime?
+  dwellTimeSeconds Int       @default(0)
+  maxScrollDepth   Int       @default(0) // 0 - 100 percentage
+  isEntryPage      Boolean   @default(false)
+  isExitPage       Boolean   @default(false)
+  nextPageUrl      String?
+  previousPageUrl  String?
+
+  @@index([pageUrl])
+  @@index([sessionId])
+  @@index([visitorId])
+  @@index([enteredAt])
+}
+
+model UserJourney {
+  id                 String    @id @default(uuid())
+  sessionId          String    @unique
+  session            Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  visitorId          String
+  visitor            Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  startedAt          DateTime  @default(now())
+  endedAt            DateTime?
+  landingPage        String
+  exitPage           String?
+  totalSteps         Int       @default(1)
+  pagesVisitedJson   String    // JSON array of URLs: ["/", "/products", "/products/automatic-boom-barrier"]
+  eventsSequenceJson String    // JSON array of event milestones with timestamps
+  isConverted        Boolean   @default(false)
+  conversionType     String?
+  status             String    @default("active") // active, completed, abandoned, converted
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([visitorId])
+  @@index([startedAt])
+  @@index([landingPage])
+  @@index([isConverted])
+}
+
+model ConversionLog {
+  id              String    @id @default(uuid())
+  sessionId       String
+  session         Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  visitorId       String
+  visitor         Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  conversionKey   String    // enquiry_submitted, rfq_submitted, quote_requested, brochure_download, ai_lead_captured, whatsapp_click, phone_click
+  conversionLabel String
+  pageUrl         String
+  revenueEstimate Float?
+  metadataJson    String?
+  createdAt       DateTime  @default(now())
+
+  @@index([conversionKey])
+  @@index([createdAt])
+  @@index([pageUrl])
+  @@index([sessionId])
+}
+
+model FormAnalytics {
+  id                    String    @id @default(uuid())
+  formSlug              String
+  sessionId             String
+  session               Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  visitorId             String
+  visitor               Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  pageUrl               String
+  startedAt             DateTime  @default(now())
+  submittedAt           DateTime?
+  abandonedAt           DateTime?
+  timeToCompleteSeconds Int?
+  isSubmitted           Boolean   @default(false)
+  isAbandoned           Boolean   @default(false)
+  lastInteractedField   String?   // Field identifier only (e.g. "phone", "email")
+  validationErrorsCount Int       @default(0)
+  fieldsInteractedJson  String?   // Array of interacted field names: ["name", "email", "phone"]
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([formSlug])
+  @@index([pageUrl])
+  @@index([isSubmitted])
+  @@index([isAbandoned])
+  @@index([createdAt])
+}
+
+model SearchAnalytics {
+  id               String    @id @default(uuid())
+  sessionId        String
+  session          Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  visitorId        String
+  visitor          Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  queryText        String    // Normalized and privacy-sanitized search query
+  resultCount      Int       @default(0)
+  clickedTargetId  String?
+  clickedPosition  Int?
+  isZeroResult     Boolean   @default(false)
+  isConverted      Boolean   @default(false)
+  pageUrl          String    @default("/")
+  createdAt        DateTime  @default(now())
+
+  @@index([queryText])
+  @@index([isZeroResult])
+  @@index([createdAt])
+}
+
+model ClickHeatmapPoint {
+  id             String    @id @default(uuid())
+  sessionId      String
+  session        Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  visitorId      String
+  visitor        Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  pageUrl        String
+  deviceType     String    @default("desktop")
+  xPercent       Float     // 0.00 to 100.00 (responsive percentage from viewport/container width)
+  yPercent       Float     // 0.00 to 100.00 (responsive percentage from document scroll height)
+  viewportWidth  Int
+  viewportHeight Int
+  elementTag     String?   // button, a, div, h2, input
+  elementText    String?
+  isDeadClick    Boolean   @default(false) // Clicked non-interactive element
+  createdAt      DateTime  @default(now())
+
+  @@index([pageUrl])
+  @@index([deviceType])
+  @@index([createdAt])
+}
+
+model TechnicalErrorLog {
+  id                  String    @id @default(uuid())
+  errorType           String    // javascript, network, api, 404, 500, form, ai
+  severity            String    @default("medium") // low, medium, high, critical
+  message             String
+  stackTraceSanitized String?
+  pageUrl             String
+  sessionId           String?
+  visitorId           String?
+  statusCode          Int?
+  occurrenceCount     Int       @default(1)
+  resolved            Boolean   @default(false)
+  lastSeenAt          DateTime  @default(now())
+  createdAt           DateTime  @default(now())
+
+  @@index([errorType])
+  @@index([severity])
+  @@index([pageUrl])
+  @@index([createdAt])
+  @@index([resolved])
+}
+
+model RegisteredFeature {
+  id                  String    @id @default(uuid())
+  featureKey          String    @unique // e.g. "rfq_cart_drawer", "ai_assistant_chat", "search_modal", "quote_modal", "product_spec_tab", "brochure_download"
+  name                String
+  category            String    // navigation, lead_gen, discovery, hardware_specs, support, checkout
+  pageOrPattern       String    // e.g. "global", "/products/*", "/contact"
+  expectedEvent       String    // e.g. "cta_click", "ai_chat_open", "search_query"
+  description         String?
+  isEnabled           Boolean   @default(true)
+  totalInteractions   Int       @default(0)
+  lastUsedAt          DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([featureKey])
+  @@index([category])
+}
+
+model TrackingSetting {
+  id                 String   @id @default(uuid())
+  key                String   @unique // e.g. "tracking_enabled", "session_timeout_minutes", "excluded_paths", "anonymize_ip", "heatmap_sample_rate", "retention_days", "registered_conversions"
+  value              String   // JSON or scalar value
+  description        String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}

@@ -101,6 +101,13 @@ export default function CartDrawer() {
     } catch (err) {
       console.error('Failed to save cart drawer RFQ', err);
     } finally {
+      if (typeof window !== 'undefined' && window.naplTrack) {
+        window.naplTrack('form_submit', {
+          formSlug: 'rfq-cart-drawer',
+          itemsCount: orderData.items.length,
+          featureKey: 'rfq_cart_drawer',
+        });
+      }
       setIsSubmitting(false);
       setSubmittedData(orderData);
       setStep('success');
