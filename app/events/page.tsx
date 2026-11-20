@@ -7,33 +7,33 @@ import { generateEventSchema, generateBreadcrumbSchema } from '@/lib/seo/schemaG
 export const metadata: Metadata = {
   title: 'Industry Events, Exhibitions & Trade Summits | Neptune Automatic',
   description:
-    'Explore Neptune Automatic’s timeline of upcoming and past exhibitions, including the G20 Leaders’ Summit perimeter security, Elecrama, TrafficInfraTech, and IFSEC India.',
+    'Explore Neptune Automatic’s timeline of upcoming and past exhibitions, including IFSEC 2026, ELECRAMA 2027, Fire & Security India Expo (FSIE) 2026, and Elecrama 2025.',
   keywords: [
     'Neptune Automatic Events',
-    'Upcoming TrafficInfraTech Expo 2026',
     'IFSEC India 2026 Security',
+    'ELECRAMA 2027 Automation',
+    'Fire & Security India Expo FSIE 2026',
     'Elecrama 2025 Automation',
-    'G20 Leaders Summit Security Hardening',
-    'Homeland Security Trade Summits',
+    'Perimeter Security Trade Summits',
   ],
 };
 
 export default function EventsPage() {
-  // Google Official Event Schema (TrafficInfraTech 2026)
-  const trafficInfraTechEvent = generateEventSchema({
-    title: 'TrafficInfraTech Expo 2026 — Smart Mobility & FASTag Parking',
-    description: 'South Asia’s Largest Traffic Tech Summit showcasing turnkey FASTag multi-lane tolling, optical ANPR, and ultrasonic parking guidance systems.',
-    image: '/assets/images/slide4-parking-management.webp',
+  // Google Official Event Schema (IFSEC 2026)
+  const ifsecEvent = generateEventSchema({
+    title: 'IFSEC India 2026 — Homeland Security & Perimeter Protection Expo',
+    description: 'South Asia’s Premier Security Summit showcasing crash-tested hostile vehicle mitigation, deep-mount hydraulic road blockers, and optical speed gates.',
+    image: '/assets/images/slide3-bollards.webp',
     eventDetails: {
-      startDate: '2026-11-18T10:00:00+05:30',
-      endDate: '2026-11-20T18:00:00+05:30',
-      locationName: 'Bombay Exhibition Centre (NESCO)',
-      streetAddress: 'Western Express Highway, Goregaon East',
-      addressLocality: 'Mumbai',
-      addressRegion: 'Maharashtra',
-      postalCode: '400063',
+      startDate: '2026-12-10T10:00:00+05:30',
+      endDate: '2026-12-12T18:00:00+05:30',
+      locationName: 'Bharat Mandapam (ITPO Convention Complex)',
+      streetAddress: 'Pragati Maidan',
+      addressLocality: 'New Delhi',
+      addressRegion: 'Delhi NCR',
+      postalCode: '110001',
       addressCountry: 'IN',
-      ticketUrl: '/events/',
+      ticketUrl: '/events/ifsec-2026',
       price: 0,
       currency: 'INR',
       performerName: 'Neptune Automatic Engineering Delegation',
@@ -50,7 +50,7 @@ export default function EventsPage() {
 
   return (
     <>
-      <JsonLdHead schema={trafficInfraTechEvent} />
+      <JsonLdHead schema={ifsecEvent} />
       <JsonLdHead schema={breadcrumbSchema} />
       <EventsTimelineView />
     </>

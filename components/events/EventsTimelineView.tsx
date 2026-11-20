@@ -4,173 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useModal } from '@/context/ModalContext';
-
-interface TimelineEvent {
-  id: string;
-  year: string;
-  date: string;
-  title: string;
-  edition: string;
-  type: 'upcoming' | 'past';
-  statusLabel: string;
-  category: string;
-  location: string;
-  booth?: string;
-  image: string;
-  description: string;
-  achievements: string[];
-  ctaText?: string;
-}
-
-const EVENTS_TIMELINE: TimelineEvent[] = [
-  // Upcoming Events
-  {
-    id: 'trafficinfratech-2026',
-    year: '2026',
-    date: 'November 18–20, 2026',
-    title: 'TrafficInfraTech Expo 2026 — Smart Mobility & FASTag Parking',
-    edition: '13th Edition &bull; South Asia’s Largest Traffic Tech Summit',
-    type: 'upcoming',
-    statusLabel: 'Upcoming Flagship Expo',
-    category: 'Smart Mobility & Toll Automation',
-    location: 'Bombay Exhibition Centre (NESCO), Mumbai, Maharashtra',
-    booth: 'Hall 2 &bull; Stall B-14',
-    image: '/assets/images/slide4-parking-management.webp',
-    description:
-      'Showcasing turnkey FASTag multi-lane tolling, optical license plate recognition (ANPR), and ultrasonic parking guidance systems (PGS) designed for India’s high-density urban transit nodes and corporate tech corridors.',
-    achievements: [
-      'Live demonstration of Multi-Lane Free Flow (MLFF) FASTag barrier integration',
-      'Overhead ultrasonic space occupancy detector with dynamic 3-color LEDs',
-      'Unified QR ticketing & cloud payment reconciliation portal',
-      'Consultation with Metro Rail, Smart City, and NHAI project coordinators',
-    ],
-    ctaText: 'Register for VIP Booth Pass',
-  },
-  {
-    id: 'ifsec-india-2026',
-    year: '2026',
-    date: 'December 10–12, 2026',
-    title: 'IFSEC India — Homeland Security & Perimeter Protection Expo',
-    edition: '17th Annual Security & Counter-Terror Gathering',
-    type: 'upcoming',
-    statusLabel: 'Upcoming Defense Exhibition',
-    category: 'Homeland Security & Defense',
-    location: 'Bharat Mandapam (ITPO), Pragati Maidan, New Delhi',
-    booth: 'Hall 5 &bull; Pavilion H-22',
-    image: '/assets/images/slide3-bollards.webp',
-    description:
-      'Presenting India’s premier crash-tested hostile vehicle mitigation (HVM) defense line: deep-mount hydraulic road blockers, mobile anti-terror drop arms, and optical pedestrian speed gates certified to ASTM F2656 M50 and PAS 68 standards.',
-    achievements: [
-      'Live dynamic drop-arm hydraulic interceptor deployment (1.0s EFO)',
-      'High-throughput optical flap barriers with 24-zone infrared anti-tailgating',
-      'Architectural 316L stainless steel retractable bollards',
-      'Direct technical briefing for CPWD, CISF, and paramilitary consultants',
-    ],
-    ctaText: 'Book Private Engineering Session',
-  },
-  {
-    id: 'smart-mobility-2027',
-    year: '2027',
-    date: 'January 22–24, 2027',
-    title: 'Smart Mobility India Summit 2027 — Transit Hub Infrastructure',
-    edition: 'Annual Urban Infrastructure Conference',
-    type: 'upcoming',
-    statusLabel: 'Upcoming Trade Summit',
-    category: 'Transit Infrastructure',
-    location: 'India International Convention Centre (IICC Yashobhoomi), Dwarka, Delhi',
-    booth: 'Hall 1 &bull; Stall D-08',
-    image: '/assets/images/slide1-boom-barriers.webp',
-    description:
-      'Dedicated conference on high-frequency transit access, airport vehicular security gates, and multi-tenant commercial parking hubs powered by brushless motor kinematics and IoT telemetry.',
-    achievements: [
-      'Demonstrating 0.9s ultra-fast brushless DC boom barriers',
-      'Under-Vehicle Surveillance System (UVIS) automated plate cross-check',
-      'Green corridor emergency dispatch automation protocols',
-    ],
-    ctaText: 'Reserve Summit Consultation',
-  },
-
-  // Past Landmark Events
-  {
-    id: 'g20-summit-2023',
-    year: '2023',
-    date: 'September 2023',
-    title: 'G20 Leaders’ Summit — National Perimeter Hardening Milestone',
-    edition: 'Historic Diplomatic Security Deployment',
-    type: 'past',
-    statusLabel: 'Landmark National Deployment',
-    category: 'Diplomatic & National Security',
-    location: 'Bharat Mandapam, New Delhi, India',
-    image: '/assets/images/clients/itpo.png',
-    description:
-      'Neptune Automatic was entrusted with engineering, supplying, and commissioning mission-critical PAS68 crash bollards, automated hydraulic drop arms, and vehicular access control infrastructure securing all diplomatic entrances for the G20 Leaders’ Summit.',
-    achievements: [
-      'Zero-penetration perimeter security for 40+ Heads of State',
-      'Deployment of ASTM M50 / PAS68 Anti-Ram crash bollards across perimeter gates',
-      'Dual-loop fail-safe fast barrier interceptors with instant UPS backup',
-      'Appreciation by National Security Council and Ministry of External Affairs',
-    ],
-  },
-  {
-    id: 'elecrama-2025',
-    year: '2025',
-    date: 'February 22–26, 2025',
-    title: 'Elecrama 2025 — World’s Largest Electrical & Automation T&D Expo',
-    edition: '16th Edition &bull; 300,000+ Global Visitors',
-    type: 'past',
-    statusLabel: 'Successfully Concluded',
-    category: 'International Trade Expo',
-    location: 'India Expo Mart, Greater Noida, Delhi NCR',
-    booth: 'Hall 3 &bull; Stall C-10',
-    image: '/assets/images/video-thumb-elecrama.jpg',
-    description:
-      'Live kinetic demonstration of Brushless DC (BLDC) barrier gates and high-cycle hydraulic bollards. Neptune unveiled its expanded "Make in India" defense perimeter portfolio in partnership with FAAC Italy.',
-    achievements: [
-      'Live 10,000-cycle continuous endurance run of Power Fusion XD barrier',
-      'Direct technical meetings with 1,200+ EPC contractors and architects',
-      'Executive keynote on Smart Energy & Automation by Founder Mr. Deepak Kapoor',
-      'Launch of PowernPark AI parking cloud software ecosystem',
-    ],
-  },
-  {
-    id: 'fsie-mumbai-2024',
-    year: '2024',
-    date: 'September 19–21, 2024',
-    title: 'Fire & Security India Expo (FSIE) — Critical Infrastructure Forum',
-    edition: 'India’s Premier Fire, Safety & Security Trade Gathering',
-    type: 'past',
-    statusLabel: 'Successfully Concluded',
-    category: 'Homeland Security',
-    location: 'Jio World Convention Centre, BKC, Mumbai',
-    image: '/assets/images/video-thumb-fsie-mumbai.jpg',
-    description:
-      'Presented the comprehensive hostile vehicle mitigation (HVM) series, focusing on shallow-mount bollards and fast road blockers for high-water-table urban zones like Mumbai and coastal ports.',
-    achievements: [
-      'Demonstrated 400mm ultra-shallow mount crash foundation bollard design',
-      'Over 800+ security directors from BFSI and airport sectors attended workshops',
-      'Awarded "Excellence in Access Automation Innovation" by industry jury',
-    ],
-  },
-  {
-    id: 'secutech-india-2023',
-    year: '2023',
-    date: 'May 18–20, 2023',
-    title: 'Secutech India — Enterprise Perimeter Security Conference',
-    edition: '10th International Security Exhibition',
-    type: 'past',
-    statusLabel: 'Successfully Concluded',
-    category: 'Commercial Security',
-    location: 'Bombay Exhibition Centre, Mumbai',
-    image: '/assets/images/video-thumb-security-access.jpg',
-    description:
-      'Highlighted integration of contactless RFID cards, biometric turnstiles, and license plate recognition barriers for IT parks and Fortune 500 corporate campuses across India.',
-    achievements: [
-      'Demonstrated high-speed optical flap barriers handling 45 pedestrians per minute',
-      'Live API telemetry sync with Honeywell, Johnson Controls, and Siemens BMS platforms',
-      'Secured major procurement partnerships for 14 commercial IT parks',
-    ],
-  },
-];
+import { ALL_EVENTS, EventDetail } from '@/data/eventsData';
 
 export default function EventsTimelineView() {
   const [filter, setFilter] = useState<'all' | 'upcoming' | 'past'>('all');
@@ -178,8 +12,11 @@ export default function EventsTimelineView() {
 
   const filteredEvents =
     filter === 'all'
-      ? EVENTS_TIMELINE
-      : EVENTS_TIMELINE.filter((evt) => evt.type === filter);
+      ? ALL_EVENTS
+      : ALL_EVENTS.filter((evt) => evt.type === filter);
+
+  const upcomingCount = ALL_EVENTS.filter((e) => e.type === 'upcoming').length;
+  const pastCount = ALL_EVENTS.filter((e) => e.type === 'past').length;
 
   return (
     <div className="events-timeline-page" style={{ paddingTop: '140px', paddingBottom: '90px' }}>
@@ -193,6 +30,7 @@ export default function EventsTimelineView() {
 
         {/* Hero Section */}
         <section
+          className="category-hero-banner"
           style={{
             background: 'linear-gradient(135deg, #0A1128 0%, #101F42 60%, #1A2E5A 100%)',
             color: '#FFFFFF',
@@ -240,6 +78,7 @@ export default function EventsTimelineView() {
             </div>
 
             <h1
+              className="force-white-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
                 fontSize: 'clamp(2rem, 4vw, 2.75rem)',
@@ -247,6 +86,7 @@ export default function EventsTimelineView() {
                 lineHeight: 1.2,
                 marginBottom: '1rem',
                 color: '#FFFFFF',
+                WebkitTextFillColor: '#FFFFFF',
               }}
             >
               Industry Events &amp; Engineering Timeline
@@ -261,14 +101,14 @@ export default function EventsTimelineView() {
                 maxWidth: '740px',
               }}
             >
-              Follow Neptune Automatic on the global and national stage. From securing high-threat diplomatic entrances at the G20 Leaders’ Summit to live kinetic crash demonstrations at Elecrama and TrafficInfraTech, explore our journey.
+              Follow Neptune Automatic on the global and national stage. From high-threat defense and homeland security expos at IFSEC and ELECRAMA to critical infrastructure demonstrations at FSIE, explore our milestones.
             </p>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => openQuote('Expo Booth Meeting Request')}
+                onClick={() => openQuote('Expo Stall Meeting Request: IFSEC 2026 & ELECRAMA 2027')}
                 style={{ padding: '0.85rem 1.75rem', fontWeight: 700 }}
               >
                 <span>Schedule a Meeting at Our Next Expo</span>
@@ -303,6 +143,7 @@ export default function EventsTimelineView() {
             borderBottom: '2px solid var(--theme-border)',
             marginBottom: '3rem',
             paddingBottom: '0.5rem',
+            flexWrap: 'wrap',
           }}
         >
           <button
@@ -322,7 +163,7 @@ export default function EventsTimelineView() {
               gap: '6px',
             }}
           >
-            <span>All Milestones ({EVENTS_TIMELINE.length})</span>
+            <span>All Events ({ALL_EVENTS.length})</span>
           </button>
 
           <button
@@ -343,7 +184,7 @@ export default function EventsTimelineView() {
             }}
           >
             <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#3B82F6' }}></span>
-            <span>Upcoming Events ({EVENTS_TIMELINE.filter((e) => e.type === 'upcoming').length})</span>
+            <span>Upcoming Events ({upcomingCount})</span>
           </button>
 
           <button
@@ -364,7 +205,7 @@ export default function EventsTimelineView() {
             }}
           >
             <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10B981' }}></span>
-            <span>Past Landmark Events ({EVENTS_TIMELINE.filter((e) => e.type === 'past').length})</span>
+            <span>Past Events ({pastCount})</span>
           </button>
         </div>
 
@@ -384,7 +225,7 @@ export default function EventsTimelineView() {
           />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
-            {filteredEvents.map((evt, idx) => (
+            {filteredEvents.map((evt) => (
               <div
                 key={evt.id}
                 style={{
@@ -449,15 +290,11 @@ export default function EventsTimelineView() {
                             padding: '0.25rem 0.65rem',
                             borderRadius: '4px',
                             background:
-                              evt.statusLabel.includes('Landmark')
-                                ? 'rgba(211, 38, 40, 0.12)'
-                                : evt.type === 'upcoming'
+                              evt.type === 'upcoming'
                                 ? 'rgba(1, 53, 139, 0.12)'
                                 : 'rgba(16, 185, 129, 0.12)',
                             color:
-                              evt.statusLabel.includes('Landmark')
-                                ? '#D32628'
-                                : evt.type === 'upcoming'
+                              evt.type === 'upcoming'
                                 ? 'var(--color-logo-blue)'
                                 : '#059669',
                           }}
@@ -480,7 +317,9 @@ export default function EventsTimelineView() {
                           marginBottom: '0.5rem',
                         }}
                       >
-                        {evt.title}
+                        <Link href={`/events/${evt.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                          {evt.title}
+                        </Link>
                       </h2>
 
                       {/* Date & Location Pill */}
@@ -540,23 +379,34 @@ export default function EventsTimelineView() {
                       </div>
                     </div>
 
-                    {/* Action */}
-                    <div>
+                    {/* Action Buttons */}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+                      <Link
+                        href={`/events/${evt.slug}`}
+                        className="btn btn-primary btn-sm"
+                        style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+                      >
+                        <span>{evt.type === 'upcoming' ? 'View Event & Reserve VIP Pass' : 'View Event & Case Study'}</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                      </Link>
+
                       {evt.type === 'upcoming' ? (
                         <button
                           type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() => openQuote(`Registration for Expo: ${evt.title} (${evt.date})`)}
+                          className="btn btn-outline btn-sm"
+                          onClick={() => openQuote(`VIP Booth Meeting Registration: ${evt.shortName} (${evt.date})`)}
                         >
-                          <span>{evt.ctaText || 'Connect at Expo'} &rarr;</span>
+                          <span>Fast Stall RSVP</span>
                         </button>
                       ) : (
                         <button
                           type="button"
                           className="btn btn-outline btn-sm"
-                          onClick={() => openQuote(`Inquiry regarding past deployment: ${evt.title}`)}
+                          onClick={() => openQuote(`Technical Inquiry Regarding Past Event: ${evt.shortName}`)}
                         >
-                          <span>Request Case Study &amp; Technical Specs</span>
+                          <span>Request Case Study</span>
                         </button>
                       )}
                     </div>
@@ -583,7 +433,7 @@ export default function EventsTimelineView() {
                       style={{
                         position: 'absolute',
                         inset: 0,
-                        background: 'linear-gradient(to top, rgba(10, 17, 40, 0.7) 0%, transparent 60%)',
+                        background: 'linear-gradient(to top, rgba(10, 17, 40, 0.75) 0%, transparent 60%)',
                       }}
                     />
                     <div
@@ -592,16 +442,25 @@ export default function EventsTimelineView() {
                         bottom: '12px',
                         left: '12px',
                         right: '12px',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
                         color: '#FFFFFF',
                         fontSize: '0.75rem',
                         fontWeight: 600,
-                        background: 'rgba(0, 0, 0, 0.65)',
+                        background: 'rgba(0, 0, 0, 0.7)',
                         backdropFilter: 'blur(4px)',
                         padding: '0.4rem 0.75rem',
                         borderRadius: '4px',
                       }}
                     >
-                      {evt.edition}
+                      <span>{evt.edition}</span>
+                      <Link
+                        href={`/events/${evt.slug}`}
+                        style={{ color: '#56ACDD', textDecoration: 'none', fontWeight: 700, fontSize: '0.72rem' }}
+                      >
+                        Explore &rarr;
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -610,7 +469,7 @@ export default function EventsTimelineView() {
           </div>
         </div>
 
-        {/* Bottom CTA */}
+        {/* Bottom Consultation CTA */}
         <section
           style={{
             marginTop: '4rem',
