@@ -204,7 +204,7 @@ export default function VideoShowcaseView() {
             <h1
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(2rem, 4vw, 2.75rem)',
+                fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.2,
                 marginBottom: '1rem',
@@ -422,7 +422,7 @@ export default function VideoShowcaseView() {
                   <h3
                     style={{
                       fontFamily: "'Lexend', sans-serif",
-                      fontSize: '1.125rem',
+                      fontSize: 'var(--site-h3-size)',
                       fontWeight: 700,
                       lineHeight: 1.35,
                       marginBottom: '0.75rem',

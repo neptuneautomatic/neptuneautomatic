@@ -122,7 +122,7 @@ export default function LeadershipView() {
             <h1
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(2.25rem, 4.5vw, 3.25rem)',
+                fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.15,
                 marginBottom: '1rem',
@@ -274,7 +274,7 @@ export default function LeadershipView() {
                 <h2
                   style={{
                     fontFamily: "'Lexend', sans-serif",
-                    fontSize: '2rem',
+                    fontSize: 'var(--site-h2-size)',
                     fontWeight: 800,
                     color: 'var(--theme-text-primary)',
                     marginBottom: '0.35rem',
@@ -364,7 +364,7 @@ export default function LeadershipView() {
             textAlign: 'center',
           }}
         >
-          <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.85rem', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+          <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
             Corporate Governance &amp; ISO 9001:2015 Quality Commitment
           </h2>
           <p style={{ color: 'var(--theme-text-secondary)', maxWidth: '750px', margin: '0 auto 1.5rem auto', lineHeight: 1.6 }}>

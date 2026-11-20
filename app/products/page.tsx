@@ -57,7 +57,7 @@ export default function ProductsIndexPage() {
             </span>
             <h1 style={{
               fontFamily: "'Lexend', sans-serif",
-              fontSize: 'clamp(2rem, 3.5vw, 2.75rem)',
+              fontSize: 'var(--site-h1-size)',
               fontWeight: 800,
               color: '#FFFFFF',
               lineHeight: 1.2,
@@ -94,7 +94,7 @@ export default function ProductsIndexPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                   <h2 style={{
                     fontFamily: "'Lexend', sans-serif",
-                    fontSize: '1.5rem',
+                    fontSize: 'var(--site-h2-size)',
                     fontWeight: 800,
                     color: 'var(--color-logo-blue)',
                     margin: 0
@@ -193,7 +193,7 @@ export default function ProductsIndexPage() {
                       <div>
                         <h3 style={{
                           fontFamily: "'Lexend', sans-serif",
-                          fontSize: '1.0625rem',
+                          fontSize: 'var(--site-h3-size)',
                           fontWeight: 700,
                           color: 'var(--color-logo-blue)',
                           lineHeight: 1.3,

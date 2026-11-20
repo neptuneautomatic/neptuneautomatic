@@ -82,7 +82,7 @@ export default function CategoryDetailView({ category }: Props) {
               className="force-white-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(2rem, 4vw, 2.75rem)',
+                fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.2,
                 marginBottom: '1rem',
@@ -161,7 +161,7 @@ export default function CategoryDetailView({ category }: Props) {
               </span>
               <h2 style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: '1.75rem',
+                fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue)',
                 margin: 0
@@ -319,7 +319,7 @@ export default function CategoryDetailView({ category }: Props) {
               <h2
                 style={{
                   fontFamily: "'Lexend', sans-serif",
-                  fontSize: 'clamp(1.5rem, 2.5vw, 2.1rem)',
+                  fontSize: 'var(--site-h2-size)',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue)',
                   lineHeight: 1.3,

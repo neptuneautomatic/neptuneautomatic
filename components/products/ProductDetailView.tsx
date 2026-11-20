@@ -520,7 +520,7 @@ export default function ProductDetailView({ category, product }: Props) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
               <div>
                 <span className="prod-eyebrow">Category Models</span>
-                <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-logo-blue)', margin: 0 }}>
+                <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--color-logo-blue)', margin: 0 }}>
                   Other Models in {category.categoryName}
                 </h2>
               </div>
@@ -573,7 +573,7 @@ export default function ProductDetailView({ category, product }: Props) {
                         </svg>
                       </button>
                     </div>
-                    <h4 className="hardware-card-title" style={{ fontSize: '0.9375rem' }}>
+                    <h4 className="hardware-card-title" style={{ fontSize: 'var(--site-h4-size)' }}>
                       <Link href={`/products/${category.categorySlug}/${rel.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                         {rel.name}
                       </Link>

@@ -30,7 +30,7 @@ export default function PrivacyPolicyPage() {
           <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.5rem' }}>
             Corporate Governance &amp; Data Security
           </span>
-          <h1 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+          <h1 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h1-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
             Privacy Policy
           </h1>
           <p style={{ fontSize: '0.95rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6 }}>
@@ -41,7 +41,7 @@ export default function PrivacyPolicyPage() {
         {/* Policy Body */}
         <div className="legal-content" style={{ fontSize: '1rem', lineHeight: 1.8, color: 'var(--theme-text-secondary)' }}>
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.45rem', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               1. Introduction &amp; Commitment
             </h2>
             <p>
@@ -50,7 +50,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.45rem', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               2. Information We Collect
             </h2>
             <p>
@@ -66,7 +66,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.45rem', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               3. Purpose and Legal Basis of Data Processing
             </h2>
             <p>We process your organizational and personal information strictly for legitimate commercial and engineering purposes:</p>
@@ -80,7 +80,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.45rem', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               4. Non-Disclosure &amp; Information Sharing
             </h2>
             <p>
@@ -94,7 +94,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.45rem', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               5. Data Security &amp; Encryption Architecture
             </h2>
             <p>
@@ -103,7 +103,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.45rem', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               6. Cookie Policy &amp; Tracking Preferences
             </h2>
             <p>
@@ -112,7 +112,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.45rem', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               7. Data Retention &amp; Rights of Data Principals
             </h2>
             <p>
@@ -121,7 +121,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem', background: '#F8FAFC', padding: '1.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--theme-border)' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.3rem', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.5rem' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.5rem' }}>
               8. Contact Our Data Governance Team
             </h2>
             <p style={{ margin: 0 }}>

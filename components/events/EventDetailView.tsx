@@ -141,7 +141,7 @@ export default function EventDetailView({ event }: Props) {
               className="force-white-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(2rem, 3.8vw, 2.85rem)',
+                fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.2,
                 marginBottom: '1rem',
@@ -276,7 +276,7 @@ export default function EventDetailView({ event }: Props) {
               <h2
                 style={{
                   fontFamily: "'Lexend', sans-serif",
-                  fontSize: '1.5rem',
+                  fontSize: 'var(--site-h2-size)',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue)',
                   marginBottom: '1rem',
@@ -349,7 +349,7 @@ export default function EventDetailView({ event }: Props) {
               <h2
                 style={{
                   fontFamily: "'Lexend', sans-serif",
-                  fontSize: '1.5rem',
+                  fontSize: 'var(--site-h2-size)',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue)',
                   marginBottom: '1.25rem',
@@ -405,7 +405,7 @@ export default function EventDetailView({ event }: Props) {
                 <h3
                   style={{
                     fontFamily: "'Lexend', sans-serif",
-                    fontSize: '1.15rem',
+                    fontSize: 'var(--site-h3-size)',
                     fontWeight: 700,
                     color: '#01358B',
                     marginBottom: '1rem',
@@ -457,7 +457,7 @@ export default function EventDetailView({ event }: Props) {
                 <h2
                   style={{
                     fontFamily: "'Lexend', sans-serif",
-                    fontSize: '1.4rem',
+                    fontSize: 'var(--site-h2-size)',
                     fontWeight: 800,
                     color: '#0F172A',
                     lineHeight: 1.3,
@@ -486,7 +486,7 @@ export default function EventDetailView({ event }: Props) {
                   }}
                 >
                   <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>✅</div>
-                  <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.25rem', fontWeight: 800, color: '#065F46', marginBottom: '0.5rem' }}>
+                  <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 800, color: '#065F46', marginBottom: '0.5rem' }}>
                     Registration Successfully Logged!
                   </h3>
                   <p style={{ fontSize: '0.9rem', color: '#047857', lineHeight: 1.6, marginBottom: '1.5rem' }}>
@@ -731,7 +731,7 @@ export default function EventDetailView({ event }: Props) {
             <span style={{ color: 'var(--color-logo-red)', fontWeight: 800, fontSize: '0.8125rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               Equipment Showcase
             </span>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-logo-blue)', margin: 0 }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--color-logo-blue)', margin: 0 }}>
               Hardware &amp; Systems Exhibited at {event.shortName}
             </h2>
           </div>
@@ -765,7 +765,7 @@ export default function EventDetailView({ event }: Props) {
                     <span style={{ fontSize: '0.72rem', color: '#01358B', fontWeight: 700, textTransform: 'uppercase', display: 'block', marginBottom: '0.25rem' }}>
                       {prod.categoryName}
                     </span>
-                    <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', marginBottom: '0.5rem' }}>
+                    <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, color: '#0F172A', marginBottom: '0.5rem' }}>
                       {prod.name}
                     </h3>
                     <p style={{ fontSize: '0.85rem', color: '#64748B', lineHeight: 1.5, margin: 0 }}>
@@ -811,7 +811,7 @@ export default function EventDetailView({ event }: Props) {
               <span style={{ color: 'var(--color-logo-blue)', fontWeight: 800, fontSize: '0.8125rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                 Timeline Portfolio
               </span>
-              <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.4rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+              <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                 Explore Other Trade Events &amp; Summits
               </h2>
             </div>
@@ -870,7 +870,7 @@ export default function EventDetailView({ event }: Props) {
                     </span>
                     <span style={{ fontSize: '0.8rem', color: '#64748B', fontWeight: 600 }}>{oe.year}</span>
                   </div>
-                  <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1rem', fontWeight: 700, color: 'var(--color-logo-blue)', marginBottom: '0.35rem' }}>
+                  <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--color-logo-blue)', marginBottom: '0.35rem' }}>
                     {oe.shortName}
                   </h4>
                   <p style={{ fontSize: '0.8rem', color: '#64748B', lineHeight: 1.45, margin: 0 }}>

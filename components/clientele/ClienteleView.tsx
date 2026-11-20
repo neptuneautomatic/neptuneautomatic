@@ -111,7 +111,7 @@ export default function ClienteleView() {
             <h1
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(2.2rem, 4.2vw, 3.25rem)',
+                fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.18,
                 letterSpacing: '-0.025em',
@@ -285,7 +285,7 @@ export default function ClienteleView() {
             <h2
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(1.8rem, 2.5vw, 2.25rem)',
+                fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--theme-text-primary)',
                 letterSpacing: '-0.02em',
@@ -360,7 +360,7 @@ export default function ClienteleView() {
                   <h3
                     style={{
                       fontFamily: "'Lexend', sans-serif",
-                      fontSize: '1.25rem',
+                      fontSize: 'var(--site-h3-size)',
                       fontWeight: 700,
                       color: 'var(--theme-text-primary)',
                       marginBottom: '0.35rem',
@@ -447,7 +447,7 @@ export default function ClienteleView() {
                 <h2
                   style={{
                     fontFamily: "'Lexend', sans-serif",
-                    fontSize: 'clamp(1.8rem, 2.5vw, 2.25rem)',
+                    fontSize: 'var(--site-h2-size)',
                     fontWeight: 800,
                     color: 'var(--theme-text-primary)',
                     letterSpacing: '-0.02em',
@@ -739,7 +739,7 @@ export default function ClienteleView() {
             <h2
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(1.75rem, 2.5vw, 2.25rem)',
+                fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--theme-text-primary)',
               }}
@@ -784,7 +784,7 @@ export default function ClienteleView() {
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, marginBottom: '0.5rem' }}>
                 Crash-Rated Certifications
               </h3>
               <p style={{ fontSize: '0.875rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6 }}>
@@ -819,7 +819,7 @@ export default function ClienteleView() {
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, marginBottom: '0.5rem' }}>
                 100% Continuous Duty Motors
               </h3>
               <p style={{ fontSize: '0.875rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6 }}>
@@ -855,7 +855,7 @@ export default function ClienteleView() {
                   <path d="M2 12h20" />
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, marginBottom: '0.5rem' }}>
                 Pan-India SLA Support
               </h3>
               <p style={{ fontSize: '0.875rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6 }}>
@@ -894,7 +894,7 @@ export default function ClienteleView() {
           <h2
             style={{
               fontFamily: "'Lexend', sans-serif",
-              fontSize: 'clamp(1.8rem, 3vw, 2.4rem)',
+              fontSize: 'var(--site-h2-size)',
               fontWeight: 800,
               maxWidth: '700px',
               marginBottom: '1rem',

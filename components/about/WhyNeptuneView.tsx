@@ -134,7 +134,7 @@ export default function WhyNeptuneView() {
             <h1
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(2.25rem, 4.5vw, 3.25rem)',
+                fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.15,
                 marginBottom: '1rem',
@@ -193,7 +193,7 @@ export default function WhyNeptuneView() {
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.35rem' }}>
               Core Engineering Pillars
             </span>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '2.25rem', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
               The Neptune Engineering Advantage
             </h2>
           </div>
@@ -236,7 +236,7 @@ export default function WhyNeptuneView() {
                 <h3
                   style={{
                     fontFamily: "'Lexend', sans-serif",
-                    fontSize: '1.2rem',
+                    fontSize: 'var(--site-h3-size)',
                     fontWeight: 700,
                     color: 'var(--theme-text-primary)',
                     marginBottom: '0.75rem',
@@ -271,7 +271,7 @@ export default function WhyNeptuneView() {
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.35rem' }}>
               Indigenous Manufacturing
             </span>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '2rem', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '1rem' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '1rem' }}>
               Greater Noida Manufacturing &amp; R&amp;D Facility
             </h2>
             <p style={{ color: 'var(--theme-text-secondary)', lineHeight: 1.65, fontSize: '0.95rem', marginBottom: '1.5rem' }}>
@@ -347,7 +347,7 @@ export default function WhyNeptuneView() {
             textAlign: 'center',
           }}
         >
-          <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '2rem', fontWeight: 800, marginBottom: '0.75rem', color: '#FFFFFF' }}>
+          <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, marginBottom: '0.75rem', color: '#FFFFFF' }}>
             Trusted by India’s Premier Infrastructure Developers
           </h2>
           <p style={{ color: '#CBD5E1', maxWidth: '700px', margin: '0 auto 2rem auto', lineHeight: 1.6 }}>

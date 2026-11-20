@@ -212,7 +212,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
               className="force-white-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(2.25rem, 4.5vw, 3.25rem)',
+                fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.15,
                 marginBottom: '1.25rem',
@@ -281,7 +281,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
               <h2
                 style={{
                   fontFamily: "'Lexend', sans-serif",
-                  fontSize: 'clamp(1.5rem, 2.8vw, 2rem)',
+                  fontSize: 'var(--site-h2-size)',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue)',
                   margin: 0,
@@ -433,7 +433,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
               <h2
                 style={{
                   fontFamily: "'Lexend', sans-serif",
-                  fontSize: 'clamp(1.6rem, 2.5vw, 2.2rem)',
+                  fontSize: 'var(--site-h2-size)',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue)',
                   lineHeight: 1.3,
@@ -543,7 +543,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
             <h2
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(1.5rem, 2.5vw, 2rem)',
+                fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue)',
                 lineHeight: 1.25,
@@ -619,7 +619,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
             <h2
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(1.5rem, 2.5vw, 2rem)',
+                fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue)',
                 lineHeight: 1.25,
@@ -695,7 +695,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
             <h2
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: '1.5rem',
+                fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue)',
                 margin: 0,
@@ -832,7 +832,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
               className="force-white-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(1.5rem, 3vw, 2.25rem)',
+                fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 lineHeight: 1.25,
                 marginBottom: '0.75rem',

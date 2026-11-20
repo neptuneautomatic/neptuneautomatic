@@ -214,7 +214,7 @@ export default function BlogDetailView({ post }: Props) {
             <h1
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(2rem, 3.6vw, 2.75rem)',
+                fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.25,
                 color: 'var(--color-logo-blue, #01358b)',
@@ -744,7 +744,7 @@ export default function BlogDetailView({ post }: Props) {
               className="force-white-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(1.5rem, 3vw, 2.2rem)',
+                fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 lineHeight: 1.25,
                 marginBottom: '0.75rem',

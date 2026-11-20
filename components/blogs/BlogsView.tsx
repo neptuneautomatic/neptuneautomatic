@@ -83,7 +83,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
               className="force-white-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(2.2rem, 4vw, 3rem)',
+                fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.2,
                 marginBottom: '1.25rem',
@@ -446,7 +446,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
                     <h2
                       style={{
                         fontFamily: "'Lexend', sans-serif",
-                        fontSize: '1.18rem',
+                        fontSize: 'var(--site-h3-size)',
                         fontWeight: 800,
                         lineHeight: 1.35,
                         marginBottom: '0.75rem',
@@ -605,7 +605,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
               className="force-white-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(1.5rem, 3vw, 2.2rem)',
+                fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 lineHeight: 1.25,
                 marginBottom: '0.75rem',

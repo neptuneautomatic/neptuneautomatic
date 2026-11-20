@@ -171,7 +171,7 @@ export default function CareersView() {
             <h1
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(2.25rem, 4.5vw, 3.25rem)',
+                fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.15,
                 marginBottom: '1rem',
@@ -210,7 +210,7 @@ export default function CareersView() {
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.35rem' }}>
               Why Work With Us
             </span>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '2.25rem', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
               Growth, Autonomy &amp; Impact
             </h2>
           </div>
@@ -253,7 +253,7 @@ export default function CareersView() {
                 <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#EFF6FF', color: 'var(--color-logo-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, marginBottom: '1rem' }}>
                   {i + 1}
                 </div>
-                <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.5rem' }}>
+                <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.5rem' }}>
                   {card.title}
                 </h3>
                 <p style={{ fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--theme-text-secondary)', margin: 0 }}>
@@ -271,7 +271,7 @@ export default function CareersView() {
               <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.25rem' }}>
                 Job Opportunities
               </span>
-              <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '2rem', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
+              <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
                 Current Openings Across India
               </h2>
             </div>
@@ -297,7 +297,7 @@ export default function CareersView() {
                     <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-logo-blue)', background: '#EFF6FF', padding: '0.2rem 0.6rem', borderRadius: '4px' }}>
                       {job.department}
                     </span>
-                    <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.35rem', fontWeight: 800, color: 'var(--theme-text-primary)', marginTop: '0.5rem', marginBottom: '0.25rem' }}>
+                    <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginTop: '0.5rem', marginBottom: '0.25rem' }}>
                       {job.title}
                     </h3>
                   </div>
@@ -366,7 +366,7 @@ export default function CareersView() {
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.25rem' }}>
               Direct Application
             </span>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '2rem', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
               Submit Your Resume
             </h2>
             <p style={{ color: 'var(--theme-text-secondary)', fontSize: '0.9rem', marginTop: '0.5rem' }}>
@@ -385,7 +385,7 @@ export default function CareersView() {
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               </div>
-              <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#065F46', marginBottom: '0.5rem' }}>
+              <h3 style={{ fontSize: 'var(--site-h3-size)', fontWeight: 800, color: '#065F46', marginBottom: '0.5rem' }}>
                 Application Submitted Successfully!
               </h3>
               <p style={{ fontSize: '0.9rem', color: '#047857', maxWidth: '500px', margin: '0 auto 1.5rem auto' }}>

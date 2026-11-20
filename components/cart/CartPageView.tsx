@@ -111,7 +111,7 @@ export default function CartPageView() {
           <h1
             style={{
               fontFamily: "'Lexend', sans-serif",
-              fontSize: 'clamp(2rem, 3.2vw, 2.75rem)',
+              fontSize: 'var(--site-h1-size)',
               fontWeight: 800,
               color: 'var(--theme-text-primary)',
               letterSpacing: '-0.025em',
@@ -220,7 +220,7 @@ export default function CartPageView() {
                   </svg>
                 </div>
 
-                <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '2rem', fontWeight: 800, marginBottom: '0.75rem' }}>
+                <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, marginBottom: '0.75rem' }}>
                   Quotation Request Raised Successfully!
                 </h2>
 
@@ -303,7 +303,7 @@ export default function CartPageView() {
                     <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
                   </svg>
                 </div>
-                <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.75rem', fontWeight: 800, marginBottom: '0.75rem' }}>
+                <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, marginBottom: '0.75rem' }}>
                   Your Quotation Basket is Empty
                 </h2>
                 <p style={{ color: 'var(--theme-text-secondary)', fontSize: '1rem', maxWidth: '500px', margin: '0 auto 2rem' }}>
@@ -328,7 +328,7 @@ export default function CartPageView() {
                 {/* Left Col: Cart Items */}
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                    <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.35rem', fontWeight: 700, margin: 0 }}>
+                    <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, margin: 0 }}>
                       Selected Hardware Systems ({totalCartCount})
                     </h2>
                     <button
@@ -389,7 +389,7 @@ export default function CartPageView() {
                           <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--color-logo-blue)', fontWeight: 700 }}>
                             {item.division}
                           </span>
-                          <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.05rem', fontWeight: 700, margin: '2px 0 4px' }}>
+                          <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, margin: '2px 0 4px' }}>
                             <Link href={`/products/${item.categorySlug}/${item.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                               {item.name}
                             </Link>
@@ -493,7 +493,7 @@ export default function CartPageView() {
                   >
                     Step 2 of 2
                   </span>
-                  <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.35rem', fontWeight: 800, margin: '0 0 0.5rem' }}>
+                  <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, margin: '0 0 0.5rem' }}>
                     Request Official Price Quotation
                   </h2>
                   <p style={{ fontSize: '0.875rem', color: 'var(--theme-text-secondary)', marginBottom: '1.5rem' }}>
@@ -654,7 +654,7 @@ export default function CartPageView() {
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                   </svg>
                 </div>
-                <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+                <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, marginBottom: '0.5rem' }}>
                   Your Wishlist is Empty
                 </h2>
                 <p style={{ color: 'var(--theme-text-secondary)', marginBottom: '1.5rem' }}>
@@ -705,7 +705,7 @@ export default function CartPageView() {
                       <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--color-logo-blue)', fontWeight: 700 }}>
                         {item.division}
                       </span>
-                      <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.05rem', fontWeight: 700, margin: '2px 0 4px' }}>
+                      <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, margin: '2px 0 4px' }}>
                         <Link href={`/products/${item.categorySlug}/${item.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                           {item.name}
                         </Link>

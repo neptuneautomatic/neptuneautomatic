@@ -177,7 +177,7 @@ export default function ContactView() {
             <h1
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(2.25rem, 4.5vw, 3.25rem)',
+                fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.15,
                 marginBottom: '1rem',
@@ -225,7 +225,7 @@ export default function ContactView() {
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.25rem' }}>
               Direct Inquiry
             </span>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.75rem', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               Send an Engineering Message
             </h2>
             <p style={{ color: 'var(--theme-text-secondary)', fontSize: '0.88rem', marginBottom: '1.5rem' }}>
@@ -239,7 +239,7 @@ export default function ContactView() {
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </div>
-                <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#065F46', marginBottom: '0.5rem' }}>
+                <h3 style={{ fontSize: 'var(--site-h3-size)', fontWeight: 800, color: '#065F46', marginBottom: '0.5rem' }}>
                   Inquiry Dispatched!
                 </h3>
                 <p style={{ fontSize: '0.9rem', color: '#047857', marginBottom: '1.25rem' }}>
@@ -382,7 +382,7 @@ export default function ContactView() {
               <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#56ACDD', display: 'block', marginBottom: '0.5rem' }}>
                 Central Inquiries &amp; Support
               </span>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.5rem', fontWeight: 800, marginBottom: '1rem', color: '#FFFFFF' }}>
+              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 800, marginBottom: '1rem', color: '#FFFFFF' }}>
                 National Engineering Desk
               </h3>
               <p style={{ color: '#CBD5E1', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '1.5rem' }}>
@@ -445,7 +445,7 @@ export default function ContactView() {
                 boxShadow: '0 4px 14px rgba(10, 17, 40, 0.04)',
               }}
             >
-              <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+              <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
                 Operational Hours
               </h4>
               <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1.25rem 0', fontSize: '0.88rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6 }}>
@@ -454,7 +454,7 @@ export default function ContactView() {
                 <li><strong>Turnkey Dispatch:</strong> 24&ndash;48 Hours from Greater Noida Plant</li>
               </ul>
 
-              <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+              <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
                 Corporate Headquarters
               </h4>
               <p style={{ fontSize: '0.88rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6, margin: 0 }}>
@@ -470,7 +470,7 @@ export default function ContactView() {
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.35rem' }}>
               Regional Network
             </span>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '2.25rem', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
+            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
               PAN-India Regional Offices
             </h2>
             <p style={{ color: 'var(--theme-text-secondary)', fontSize: '0.95rem', marginTop: '0.5rem' }}>
@@ -507,7 +507,7 @@ export default function ContactView() {
                   )}
                 </div>
 
-                <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.65rem' }}>
+                <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.65rem' }}>
                   {b.city}
                 </h3>
 

@@ -81,7 +81,7 @@ export default function EventsTimelineView() {
               className="force-white-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
-                fontSize: 'clamp(2rem, 4vw, 2.75rem)',
+                fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.2,
                 marginBottom: '1rem',
@@ -310,7 +310,7 @@ export default function EventsTimelineView() {
                       <h2
                         style={{
                           fontFamily: "'Lexend', sans-serif",
-                          fontSize: '1.35rem',
+                          fontSize: 'var(--site-h2-size)',
                           fontWeight: 800,
                           color: 'var(--theme-text-primary)',
                           lineHeight: 1.3,
@@ -480,7 +480,7 @@ export default function EventsTimelineView() {
             textAlign: 'center',
           }}
         >
-          <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.75rem', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+          <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
             Planning an Infrastructure Summit or High-Security Project?
           </h2>
           <p style={{ color: 'var(--theme-text-secondary)', maxWidth: '650px', margin: '0 auto 1.5rem auto', lineHeight: 1.6 }}>
