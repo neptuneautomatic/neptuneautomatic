@@ -375,7 +375,7 @@ export default function AdminSettingsPage() {
             <label className="admin-label">Headquarters Address</label>
             <textarea
               rows={3}
-              value={settings['contact_address'] || 'Neptune Automatic Pvt. Ltd., Plot No. 12, Okhla Industrial Area, Phase-III, New Delhi - 110020, India'}
+              value={settings['contact_address'] || 'Head Quarter : Sector 156, Noida, Uttar Pradesh 201304\nOffice : A-11, A Block, Sector 59, Noida, Uttar Pradesh 201309'}
               onChange={(e) => handleChange('contact_address', e.target.value)}
               className="admin-textarea"
             />

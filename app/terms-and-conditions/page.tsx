@@ -130,8 +130,9 @@ export default function TermsAndConditionsPage() {
             </p>
             <div style={{ marginTop: '0.75rem', fontWeight: 600, color: 'var(--theme-text-primary)' }}>
               Neptune Automatic Pvt. Ltd. &bull; Corporate Legal Directorate<br />
-              Plot No. 8, Okhla Industrial Area, Phase-III, New Delhi - 110020, India<br />
-              Email: <a href="mailto:info@neptuneautomatic.com" style={{ color: 'var(--color-logo-blue)' }}>info@neptuneautomatic.com</a> &bull; Phone: +91 8010 807 000
+              Head Quarter: Sector 156, Noida, Uttar Pradesh 201304<br />
+              Office: A-11, A Block, Sector 59, Noida, Uttar Pradesh 201309<br />
+              Email: <a href="mailto:connect@neptuneautomatic.com" style={{ color: 'var(--color-logo-blue)' }}>connect@neptuneautomatic.com</a> / <a href="mailto:info@neptuneautomatic.com" style={{ color: 'var(--color-logo-blue)' }}>info@neptuneautomatic.com</a> &bull; Phone: +91 8010 807 000
             </div>
           </section>
         </div>

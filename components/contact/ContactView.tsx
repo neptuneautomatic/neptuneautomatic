@@ -14,10 +14,18 @@ interface OfficeBranch {
 
 const BRANCHES: OfficeBranch[] = [
   {
-    city: 'New Delhi (Corporate HQ)',
+    city: 'Noida (Head Quarter)',
     region: 'North India',
-    badge: 'National Headquarters',
-    address: 'Neptune House, Plot No. 8, Okhla Industrial Area, Phase-III, New Delhi - 110020, India',
+    badge: 'Head Quarter',
+    address: 'Sector 156, Noida, Uttar Pradesh 201304',
+    phone: '+91 8010 807 000',
+    email: 'connect@neptuneautomatic.com',
+  },
+  {
+    city: 'Noida (Office)',
+    region: 'North India',
+    badge: 'Office',
+    address: 'A-11, A Block, Sector 59, Noida, Uttar Pradesh 201309',
     phone: '+91 8010 807 000',
     email: 'info@neptuneautomatic.com',
   },
@@ -454,11 +462,18 @@ export default function ContactView() {
                 <li><strong>Turnkey Dispatch:</strong> 24&ndash;48 Hours from Greater Noida Plant</li>
               </ul>
 
-              <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
-                Corporate Headquarters
+              <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.4rem' }}>
+                Head Quarter
+              </h4>
+              <p style={{ fontSize: '0.88rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6, margin: '0 0 1rem 0' }}>
+                Sector 156, Noida, Uttar Pradesh 201304
+              </p>
+
+              <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.4rem' }}>
+                Office
               </h4>
               <p style={{ fontSize: '0.88rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6, margin: 0 }}>
-                Neptune House, Plot No. 8, Okhla Industrial Area, Phase-III, New Delhi - 110020, India
+                A-11, A Block, Sector 59, Noida, Uttar Pradesh 201309
               </p>
             </div>
           </div>

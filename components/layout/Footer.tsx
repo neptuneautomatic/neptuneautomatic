@@ -22,12 +22,12 @@ export default function Footer() {
           sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
           data: {
             email: email.trim(),
-            subject: 'Newsletter & Technical Brief Subscription',
-            message: 'User opted in to quarterly technical briefs and product bulletins.',
+            subject: 'Newsletter Subscription',
+            message: 'User opted in to quarterly newsletter and product updates.',
           },
         }),
       }).catch((err) => console.error('Failed to subscribe', err));
-      alert('Thank you for subscribing to Neptune Automatic Technical Briefs.');
+      alert('Thank you for subscribing to the Neptune Automatic newsletter.');
       setEmail('');
     }
   };
@@ -119,8 +119,8 @@ export default function Footer() {
 
           {/* Col 4: Newsletter & Contact */}
           <div className="footer-col footer-newsletter">
-            <h5 className="footer-col-title">Technical Briefs</h5>
-            <p>Subscribe for our quarterly technical whitepapers on smart parking, ANPR algorithms, and perimeter engineering.</p>
+            <h5 className="footer-col-title">Subscribe to Newsletter</h5>
+            <p>Subscribe for our latest news, product updates, and smart automation bulletins straight to your inbox.</p>
             <form className="newsletter-form" onSubmit={handleSubscribe}>
               <input
                 type="email"
@@ -132,9 +132,11 @@ export default function Footer() {
               />
               <button type="submit" className="btn btn-primary btn-sm">Join</button>
             </form>
-            <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '1rem', lineHeight: '1.5' }}>
-              <strong>Headquarters:</strong><br />
-              Neptune House, Plot No. 8, Okhla Industrial Area, Phase-III, New Delhi - 110020, India
+            <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '1rem', lineHeight: '1.6' }}>
+              <strong>Head Quarter :</strong><br />
+              Sector 156, Noida, Uttar Pradesh 201304<br />
+              <strong style={{ display: 'inline-block', marginTop: '0.5rem' }}>Office :</strong><br />
+              A-11, A Block, Sector 59, Noida, Uttar Pradesh 201309
             </div>
           </div>
         </div>

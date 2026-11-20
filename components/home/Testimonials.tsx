@@ -155,7 +155,7 @@ export default function Testimonials() {
                 <span className="google-reviews-count">307 Google Reviews</span>
               </div>
               <div className="google-business-meta">
-                <strong>Neptune Automatic Pvt. Ltd.</strong> · A-11, Sector-59, Noida, Uttar Pradesh
+                <strong>Neptune Automatic Pvt. Ltd.</strong> · A-11, A Block, Sector 59, Noida, Uttar Pradesh 201309
               </div>
             </div>
           </div>
