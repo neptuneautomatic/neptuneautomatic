@@ -3,7 +3,6 @@ import ClientsMarquee from '@/components/home/ClientsMarquee';
 import ReferenceSolutions from '@/components/home/ReferenceSolutions';
 import ProductMatrix from '@/components/home/ProductMatrix';
 import PowernPark from '@/components/home/PowernPark';
-import SectorsShowcase from '@/components/home/SectorsShowcase';
 import WhyChooseUs from '@/components/home/WhyChooseUs';
 import Testimonials from '@/components/home/Testimonials';
 import VideoShowcase from '@/components/home/VideoShowcase';
@@ -63,7 +62,6 @@ export default function HomePage() {
       <ReferenceSolutions />
       <ProductMatrix />
       <PowernPark />
-      <SectorsShowcase />
       <WhyChooseUs />
       <Testimonials />
       <VideoShowcase />

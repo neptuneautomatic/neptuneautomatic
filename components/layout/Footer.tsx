@@ -102,20 +102,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 3: Sectors */}
-          <div className="footer-col">
-            <h5 className="footer-col-title">Sectors</h5>
-            <ul className="footer-menu">
-              <li><Link href="/#sectors">Corporate Tech Parks</Link></li>
-              <li><Link href="/#sectors">Airports &amp; Transit</Link></li>
-              <li><Link href="/#sectors">Manufacturing &amp; Logistics</Link></li>
-              <li><Link href="/#sectors">Government &amp; Defense</Link></li>
-              <li><Link href="/#sectors">Gated Communities</Link></li>
-              <li><Link href="/#sectors">Shopping Malls &amp; Retail</Link></li>
-            </ul>
-          </div>
-
-          {/* Col 4: Quick Links */}
+          {/* Col 3: Company */}
           <div className="footer-col">
             <h5 className="footer-col-title">Company</h5>
             <ul className="footer-menu">
@@ -130,7 +117,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 5: Newsletter & Contact */}
+          {/* Col 4: Newsletter & Contact */}
           <div className="footer-col footer-newsletter">
             <h5 className="footer-col-title">Technical Briefs</h5>
             <p>Subscribe for our quarterly technical whitepapers on smart parking, ANPR algorithms, and perimeter engineering.</p>
