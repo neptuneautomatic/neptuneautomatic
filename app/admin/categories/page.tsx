@@ -314,6 +314,24 @@ export default function AdminCategoriesPage() {
                       >
                         Edit &amp; SEO
                       </button>
+                      <a
+                        href={activeTab === 'product' ? `/products/${cat.slug}/` : `/blogs/`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="admin-btn admin-btn-secondary admin-btn-sm"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                          backgroundColor: '#EFF6FF',
+                          color: '#1D4ED8',
+                          borderColor: '#BFDBFE',
+                          fontWeight: 600,
+                        }}
+                        title="Open exact live category page in a different window"
+                      >
+                        <span>👁️ Preview ↗</span>
+                      </a>
                       <button
                         onClick={() => handleDelete(cat.id, cat.name)}
                         className="admin-btn admin-btn-danger admin-btn-sm"
@@ -336,7 +354,7 @@ export default function AdminCategoriesPage() {
         title={name || (modalMode === 'create' ? `Add ${activeTab === 'product' ? 'Product' : 'Blog'} Category` : 'Edit Category')}
         slug={slug}
         entityType="category"
-        liveUrl={activeTab === 'product' ? `/products/${slug}` : `/blog/category/${slug}`}
+        liveUrl={activeTab === 'product' ? `/products/${slug}/` : `/blogs/`}
         onSave={() => handleSave()}
         saving={submitting}
         saveMessage={feedbackMsg}

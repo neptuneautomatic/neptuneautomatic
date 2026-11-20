@@ -633,12 +633,21 @@ export default function AdminPostsPage() {
                         Edit
                       </button>
                       <Link
-                        href={`/blogs/${post.slug}`}
+                        href={`/blogs/${post.slug}/`}
                         target="_blank"
                         className="admin-btn admin-btn-secondary admin-btn-sm"
-                        title="View Live Article"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                          backgroundColor: '#EFF6FF',
+                          color: '#1D4ED8',
+                          borderColor: '#BFDBFE',
+                          fontWeight: 600,
+                        }}
+                        title="Open exact live blog article in a different window"
                       >
-                        View
+                        <span>👁️ Preview ↗</span>
                       </Link>
                       <button
                         onClick={() => handleDelete(post.id, post.title)}
@@ -665,7 +674,7 @@ export default function AdminPostsPage() {
         slug={slug}
         entityType="post"
         status={status}
-        liveUrl={`/blogs/${slug}`}
+        liveUrl={`/blogs/${slug}/`}
         onSave={() => handleSavePost()}
         saving={submitting}
         saveMessage={feedbackMsg}

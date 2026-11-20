@@ -40,6 +40,9 @@ export default function FullScreenStudioModal({
 }: FullScreenStudioModalProps) {
   const [activeMode, setActiveMode] = useState<StudioMode>('split');
   const [viewport, setViewport] = useState<StudioViewport>('desktop');
+  const [previewEngine, setPreviewEngine] = useState<'live-website' | 'form-canvas'>('live-website');
+  const [iframeKey, setIframeKey] = useState(1);
+  const [iframeLoading, setIframeLoading] = useState(false);
   const [dirty, setDirty] = useState(false);
 
   if (!isOpen) return null;
@@ -66,6 +69,232 @@ export default function FullScreenStudioModal({
 
   const handleClose = () => {
     onClose();
+  };
+
+  const handleSaveAndRefresh = async () => {
+    await onSave();
+    // Auto-refresh the live website frame after save
+    setTimeout(() => {
+      setIframeKey((k) => k + 1);
+    }, 400);
+  };
+
+  const openInNewWindow = () => {
+    if (!liveUrl) return;
+    window.open(liveUrl, '_blank');
+  };
+
+  const refreshIframe = () => {
+    setIframeLoading(true);
+    setIframeKey((k) => k + 1);
+  };
+
+  const previewFrameUrl = liveUrl
+    ? liveUrl.includes('?')
+      ? `${liveUrl}&preview=true`
+      : `${liveUrl}?preview=true`
+    : '';
+
+  const renderPreviewCanvas = (isSplit: boolean) => {
+    return (
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          backgroundColor: '#0A0F1D',
+          padding: isSplit ? '12px 16px 20px 16px' : '20px',
+          boxSizing: 'border-box',
+          overflowY: 'auto',
+        }}
+      >
+        {/* Browser Top Controls / Address Bar */}
+        <div
+          style={{
+            width: getViewportWidth(),
+            maxWidth: '100%',
+            marginBottom: '10px',
+            backgroundColor: '#1E293B',
+            borderRadius: '8px',
+            border: '1px solid #334155',
+            padding: '6px 12px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+          }}
+        >
+          {/* Engine Selector */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <button
+              type="button"
+              onClick={() => setPreviewEngine('live-website')}
+              style={{
+                backgroundColor: previewEngine === 'live-website' ? '#01358B' : 'transparent',
+                color: previewEngine === 'live-website' ? '#FFFFFF' : '#94A3B8',
+                border: 'none',
+                borderRadius: '4px',
+                padding: '4px 8px',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+              title="Render actual live website inside browser frame"
+            >
+              🌐 Live Website Frame
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewEngine('form-canvas')}
+              style={{
+                backgroundColor: previewEngine === 'form-canvas' ? '#01358B' : 'transparent',
+                color: previewEngine === 'form-canvas' ? '#FFFFFF' : '#94A3B8',
+                border: 'none',
+                borderRadius: '4px',
+                padding: '4px 8px',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+              title="Instant visual preview from unsaved form state"
+            >
+              ⚡ Instant Form Preview
+            </button>
+          </div>
+
+          {/* Browser Address & Refresh */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, flex: 1, maxWidth: '420px', margin: '0 8px' }}>
+            <div
+              style={{
+                backgroundColor: '#0F172A',
+                border: '1px solid #334155',
+                borderRadius: '4px',
+                padding: '3px 10px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                width: '100%',
+                fontSize: '0.72rem',
+                color: '#CBD5E1',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span style={{ color: '#10B981' }}>🔒</span>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{liveUrl || `/${slug || ''}`}</span>
+            </div>
+
+            {previewEngine === 'live-website' && (
+              <button
+                type="button"
+                onClick={refreshIframe}
+                style={{
+                  backgroundColor: '#334155',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  borderRadius: '4px',
+                  padding: '4px 8px',
+                  fontSize: '0.72rem',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+                title="Reload live page in frame"
+              >
+                🔄 Refresh
+              </button>
+            )}
+          </div>
+
+          {/* Open In New Tab Button */}
+          {liveUrl && (
+            <button
+              type="button"
+              onClick={openInNewWindow}
+              style={{
+                backgroundColor: '#2563EB',
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: '4px',
+                padding: '4px 10px',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                flexShrink: 0,
+              }}
+              title="Open the exact live webpage in a new browser tab/window"
+            >
+              <span>👁️ Different Window ↗</span>
+            </button>
+          )}
+        </div>
+
+        {/* The Frame Canvas */}
+        <div
+          style={{
+            width: getViewportWidth(),
+            maxWidth: '100%',
+            transition: 'width 0.25s ease',
+            backgroundColor: '#FFFFFF',
+            borderRadius: viewport !== 'desktop' ? '12px' : '6px',
+            boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
+            overflow: 'hidden',
+            flex: 1,
+            minHeight: '850px',
+            position: 'relative',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {previewEngine === 'live-website' && liveUrl ? (
+            <div style={{ position: 'relative', width: '100%', height: '100%', flex: 1, minHeight: '850px' }}>
+              {iframeLoading && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    backgroundColor: 'rgba(15, 23, 42, 0.4)',
+                    backdropFilter: 'blur(2px)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#FFFFFF',
+                    zIndex: 10,
+                    fontSize: '0.85rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  ⏳ Loading Exact Live Website...
+                </div>
+              )}
+              <iframe
+                key={iframeKey}
+                src={previewFrameUrl}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  minHeight: '850px',
+                  border: 'none',
+                  backgroundColor: '#FFFFFF',
+                }}
+                onLoad={() => setIframeLoading(false)}
+                title="Live Website Preview"
+              />
+            </div>
+          ) : (
+            <div style={{ width: '100%', height: '100%', overflowY: 'auto' }}>
+              {livePreviewContent}
+            </div>
+          )}
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -294,30 +523,34 @@ export default function FullScreenStudioModal({
           )}
 
           {liveUrl && (
-            <a
-              href={liveUrl}
-              target="_blank"
-              rel="noreferrer"
+            <button
+              type="button"
+              onClick={openInNewWindow}
               style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                color: '#CBD5E1',
-                padding: '7px 12px',
+                backgroundColor: '#1E293B',
+                color: '#38BDF8',
+                border: '1px solid #0284C7',
+                padding: '7px 14px',
                 borderRadius: '6px',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                textDecoration: 'none',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '4px',
+                gap: '6px',
+                boxShadow: '0 2px 8px rgba(2, 132, 199, 0.25)',
+                transition: 'all 0.15s ease',
               }}
+              title="Open the exact live webpage in a new browser window or tab"
             >
-              <span>Live Site ↗</span>
-            </a>
+              <span>👁️</span>
+              <span>Preview in Different Window ↗</span>
+            </button>
           )}
 
           <button
             type="button"
-            onClick={onSave}
+            onClick={handleSaveAndRefresh}
             disabled={saving}
             style={{
               backgroundColor: '#01358B',
@@ -362,20 +595,8 @@ export default function FullScreenStudioModal({
 
         {/* 3. PURE FULL PREVIEW MODE */}
         {activeMode === 'preview' && (
-          <div style={{ flex: 1, height: '100%', overflowY: 'auto', backgroundColor: '#0A0F1D', padding: '24px', display: 'flex', justifyContent: 'center' }}>
-            <div
-              style={{
-                width: getViewportWidth(),
-                transition: 'width 0.3s ease',
-                backgroundColor: '#FFFFFF',
-                borderRadius: viewport !== 'desktop' ? '16px' : '0',
-                boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
-                overflow: 'hidden',
-                minHeight: '100%',
-              }}
-            >
-              {livePreviewContent}
-            </div>
+          <div style={{ flex: 1, height: '100%', display: 'flex', overflow: 'hidden' }}>
+            {renderPreviewCanvas(false)}
           </div>
         )}
 
@@ -411,32 +632,11 @@ export default function FullScreenStudioModal({
               style={{
                 width: '55%',
                 height: '100%',
-                overflowY: 'auto',
-                backgroundColor: '#0F172A',
-                padding: '20px',
                 display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
+                overflow: 'hidden',
               }}
             >
-              <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', color: '#94A3B8', fontSize: '0.75rem', fontWeight: 600 }}>
-                <span>Real-time Live Canvas ({viewport.toUpperCase()})</span>
-                <span>Updates synchronously with every edit</span>
-              </div>
-
-              <div
-                style={{
-                  width: getViewportWidth(),
-                  transition: 'width 0.3s ease',
-                  backgroundColor: '#FFFFFF',
-                  borderRadius: viewport !== 'desktop' ? '16px' : '8px',
-                  boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
-                  overflow: 'hidden',
-                  minHeight: '800px',
-                }}
-              >
-                {livePreviewContent}
-              </div>
+              {renderPreviewCanvas(true)}
             </div>
           </div>
         )}

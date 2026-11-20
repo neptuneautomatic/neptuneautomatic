@@ -13,6 +13,9 @@ interface PageProps {
   params: {
     slug: string;
   };
+  searchParams?: {
+    preview?: string;
+  };
 }
 
 export function generateStaticParams() {
@@ -21,7 +24,7 @@ export function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   let post = getBlogPostBySlug(params.slug);
 
   try {
@@ -31,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         categories: { include: { category: true } },
       },
     });
-    if (dbPost && dbPost.status === 'published') {
+    if (dbPost && (dbPost.status === 'published' || searchParams?.preview === 'true' || process.env.NODE_ENV !== 'production')) {
       return {
         title: `${dbPost.title} | Neptune Automatic Blog`,
         description: dbPost.excerpt || 'Technical insights and access automation whitepapers from Neptune Automatic.',
@@ -83,7 +86,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function BlogPostPage({ params }: PageProps) {
+export default async function BlogPostPage({ params, searchParams }: PageProps) {
   let post: BlogPost | undefined = getBlogPostBySlug(params.slug);
 
   try {
@@ -94,7 +97,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       },
     });
 
-    if (dbPost && dbPost.status === 'published') {
+    if (dbPost && (dbPost.status === 'published' || searchParams?.preview === 'true' || process.env.NODE_ENV !== 'production' || !post)) {
       const catName = dbPost.categories[0]?.category.name || (post ? post.category : 'Access Automation');
       const formattedDate = dbPost.publishedAt
         ? new Date(dbPost.publishedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })

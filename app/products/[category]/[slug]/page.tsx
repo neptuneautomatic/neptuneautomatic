@@ -14,6 +14,9 @@ interface PageProps {
     category: string;
     slug: string;
   };
+  searchParams?: {
+    preview?: string;
+  };
 }
 
 export function generateStaticParams() {
@@ -29,9 +32,38 @@ export function generateStaticParams() {
   return params;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const result = getProductBySlugs(params.category, params.slug);
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  let result = getProductBySlugs(params.category, params.slug);
+
   if (!result) {
+    for (const c of PRODUCT_CATEGORIES) {
+      const found = c.products.find((p) => p.slug === params.slug);
+      if (found) {
+        result = { category: c, product: found };
+        break;
+      }
+    }
+  }
+
+  if (!result) {
+    try {
+      const dbProduct = await prisma.product.findUnique({
+        where: { slug: params.slug },
+        include: { category: true },
+      });
+      if (dbProduct) {
+        return {
+          title: `${dbProduct.name} (${dbProduct.modelCode || 'Specs'}) — Technical Specifications | Neptune Automatic`,
+          description: dbProduct.shortDesc || dbProduct.description || '',
+          openGraph: {
+            title: `${dbProduct.name} | Neptune Automatic`,
+            description: dbProduct.shortDesc || '',
+            images: dbProduct.imagesJson ? JSON.parse(dbProduct.imagesJson).slice(0, 1) : [],
+          },
+        };
+      }
+    } catch {}
+
     return {
       title: 'Product Not Found | Neptune Automatic',
     };
@@ -59,8 +91,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function ProductDetailPage({ params }: PageProps) {
+export default async function ProductDetailPage({ params, searchParams }: PageProps) {
   let result = getProductBySlugs(params.category, params.slug);
+
+  if (!result) {
+    for (const c of PRODUCT_CATEGORIES) {
+      const found = c.products.find((p) => p.slug === params.slug);
+      if (found) {
+        result = { category: c, product: found };
+        break;
+      }
+    }
+  }
 
   try {
     const dbProduct = await prisma.product.findUnique({
@@ -68,7 +110,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
       include: { category: true },
     });
 
-    if (dbProduct && dbProduct.status === 'published') {
+    if (dbProduct && (dbProduct.status === 'published' || searchParams?.preview === 'true' || process.env.NODE_ENV !== 'production' || !result)) {
       let productImages: string[] = [];
       if (dbProduct.imagesJson) {
         try { productImages = JSON.parse(dbProduct.imagesJson); } catch {}

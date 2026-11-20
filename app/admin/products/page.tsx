@@ -638,6 +638,24 @@ export default function AdminProductsPage() {
                       >
                         Edit
                       </button>
+                      <a
+                        href={`/products/${prod.category?.slug || 'access-automation'}/${prod.slug}/`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="admin-btn admin-btn-secondary admin-btn-sm"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                          backgroundColor: '#EFF6FF',
+                          color: '#1D4ED8',
+                          borderColor: '#BFDBFE',
+                          fontWeight: 600,
+                        }}
+                        title="Open exact live product page in a different window"
+                      >
+                        <span>👁️ Preview ↗</span>
+                      </a>
                       <button
                         onClick={() => handleDelete(prod.id, prod.name)}
                         className="admin-btn admin-btn-danger admin-btn-sm"
@@ -662,7 +680,7 @@ export default function AdminProductsPage() {
         title={name || (modalMode === 'create' ? 'Add New Product to Catalog' : 'Edit Product')}
         slug={slug}
         entityType="product"
-        liveUrl={`/products/${categories.find(c => c.id === categoryId)?.slug || 'products'}/${slug}`}
+        liveUrl={`/products/${categories.find(c => c.id === categoryId)?.slug || 'access-automation'}/${slug}/`}
         onSave={() => handleSaveProduct()}
         saving={submitting}
         saveMessage={feedbackMsg}

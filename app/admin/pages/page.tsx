@@ -20,6 +20,20 @@ interface PageItem {
   updatedAt: string;
 }
 
+function getPageLiveUrl(slug: string): string {
+  if (!slug || slug === 'home') return '/';
+  const knownStatic = [
+    'why-neptune', 'why-us', 'leadership', 'clientele', 'clients', 'careers',
+    'videos', 'video-showcase', 'contact', 'contact-us', 'privacy-policy',
+    'terms', 'terms-and-conditions', 'access-automation', 'access-control',
+    'accessories', 'parking', 'parking-management-systems'
+  ];
+  if (knownStatic.includes(slug)) {
+    return `/${slug}/`;
+  }
+  return `/p/${slug}/`;
+}
+
 export default function AdminPagesPage() {
   const [pages, setPages] = useState<PageItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -553,12 +567,21 @@ export default function AdminPagesPage() {
                         Edit
                       </button>
                       <Link
-                        href={`/${page.slug === 'home' ? '' : page.slug}`}
+                        href={getPageLiveUrl(page.slug)}
                         target="_blank"
                         className="admin-btn admin-btn-secondary admin-btn-sm"
-                        title="View Live Page"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                          backgroundColor: '#EFF6FF',
+                          color: '#1D4ED8',
+                          borderColor: '#BFDBFE',
+                          fontWeight: 600,
+                        }}
+                        title="Open exact live page in a different window"
                       >
-                        View
+                        <span>👁️ Preview ↗</span>
                       </Link>
                       <button
                         onClick={() => handleDelete(page.id, page.title)}
@@ -584,7 +607,7 @@ export default function AdminPagesPage() {
         title={title || (modalMode === 'create' ? 'Create New Page' : 'Edit Page')}
         slug={slug}
         entityType="page"
-        liveUrl={`/${slug === 'home' ? '' : slug}`}
+        liveUrl={getPageLiveUrl(slug)}
         onSave={() => handleSavePage()}
         saving={submitting}
         saveMessage={feedbackMsg}

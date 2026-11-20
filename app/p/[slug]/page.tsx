@@ -35,6 +35,36 @@ export default async function DynamicVisualPage({ params }: PageProps) {
     notFound();
   }
 
+  // If page has custom HTML from editor
+  if (page.contentHtml && page.contentHtml.trim().length > 0) {
+    return (
+      <main className="dynamic-page-main" style={{ minHeight: '60vh', backgroundColor: '#F8FAFC', padding: '40px 0 80px 0' }}>
+        {page.customCss && <style dangerouslySetInnerHTML={{ __html: page.customCss }} />}
+        <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 20px' }}>
+          <header style={{ marginBottom: '32px', borderBottom: '1px solid #E2E8F0', paddingBottom: '20px' }}>
+            <div style={{ fontSize: '0.85rem', color: '#64748B', marginBottom: '8px' }}>
+              <a href="/" style={{ color: '#01358B', textDecoration: 'none' }}>Home</a> &nbsp;/&nbsp; <span>{page.title}</span>
+            </div>
+            <h1 style={{ fontSize: '2.5rem', fontWeight: 800, color: '#0A1128', margin: '0 0 12px 0', lineHeight: 1.2 }}>
+              {page.title}
+            </h1>
+          </header>
+
+          <article
+            className="prose prose-slate max-w-none"
+            style={{
+              fontSize: '1.05rem',
+              lineHeight: 1.75,
+              color: '#334155',
+            }}
+            dangerouslySetInnerHTML={{ __html: page.contentHtml }}
+          />
+        </div>
+        {page.customJs && <script dangerouslySetInnerHTML={{ __html: page.customJs }} />}
+      </main>
+    );
+  }
+
   let parsedSections: PageSection[] = [];
   if (page.contentJson) {
     try {
