@@ -6,7 +6,6 @@ import { adminFetch } from '@/lib/adminApi';
 import SeoOptimizationPanel, { SeoFormData } from '@/components/seo/SeoOptimizationPanel';
 import FullScreenStudioModal from '@/components/admin/studio/FullScreenStudioModal';
 import ProductLivePreview from '@/components/admin/studio/ProductLivePreview';
-import VisualPageBuilder from '@/components/admin/visual-builder/VisualPageBuilder';
 import { PageSection } from '@/components/admin/visual-builder/builderTypes';
 
 interface ProductItem {
@@ -656,7 +655,7 @@ export default function AdminProductsPage() {
         </table>
       </div>
 
-      {/* Full-Screen Live Studio Modal (Product Specs/Overview + Visual Page Builder + Realtime Live Sync) */}
+      {/* Full-Screen Live Studio Modal (Product Specs/Overview + Realtime Live Sync) */}
       <FullScreenStudioModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -869,19 +868,6 @@ export default function AdminProductsPage() {
               </div>
             )}
           </div>
-        }
-        visualBuilderContent={
-          <VisualPageBuilder
-            embedded={true}
-            entityType="product"
-            initialSections={visualSections}
-            onChangeSections={(secs) => setVisualSections(secs)}
-            onSave={async (d) => {
-              setVisualSections(d.sections);
-              await handleSaveProduct();
-            }}
-            onClose={() => setIsModalOpen(false)}
-          />
         }
         livePreviewContent={
           <ProductLivePreview

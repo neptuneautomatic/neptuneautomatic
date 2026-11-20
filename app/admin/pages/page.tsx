@@ -6,7 +6,6 @@ import { adminFetch } from '@/lib/adminApi';
 import SeoOptimizationPanel, { SeoFormData } from '@/components/seo/SeoOptimizationPanel';
 import FullScreenStudioModal from '@/components/admin/studio/FullScreenStudioModal';
 import PageLivePreview from '@/components/admin/studio/PageLivePreview';
-import VisualPageBuilder from '@/components/admin/visual-builder/VisualPageBuilder';
 import { PageSection } from '@/components/admin/visual-builder/builderTypes';
 
 interface PageItem {
@@ -317,13 +316,6 @@ export default function AdminPagesPage() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <Link
-            href="/admin/builder"
-            className="admin-btn admin-btn-secondary"
-            style={{ backgroundColor: '#0F172A', color: '#F8FAFC', border: '1px solid #1E293B', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-          >
-            <span>🎨</span> Launch Visual Studio
-          </Link>
           <button onClick={openCreateModal} className="admin-btn admin-btn-primary">
             + Create New Page
           </button>
@@ -553,14 +545,6 @@ export default function AdminPagesPage() {
                   </td>
                   <td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
-                      <Link
-                        href={`/admin/builder?id=${page.id}`}
-                        className="admin-btn admin-btn-sm"
-                        style={{ backgroundColor: '#2563EB', color: '#FFFFFF', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                        title="Edit with Elementor Visual Studio"
-                      >
-                        <span>🎨</span> Visual Studio
-                      </Link>
                       <button
                         onClick={() => openEditModal(page)}
                         className="admin-btn admin-btn-secondary admin-btn-sm"
@@ -593,7 +577,7 @@ export default function AdminPagesPage() {
         </table>
       </div>
 
-      {/* Full-Screen Live Studio Modal (Page Details + Visual Page Builder + Live Realtime Sync) */}
+      {/* Full-Screen Live Studio Modal (Page Details + Live Realtime Sync) */}
       <FullScreenStudioModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -748,19 +732,6 @@ export default function AdminPagesPage() {
               </div>
             )}
           </div>
-        }
-        visualBuilderContent={
-          <VisualPageBuilder
-            embedded={true}
-            entityType="page"
-            initialSections={visualSections}
-            onChangeSections={(secs) => setVisualSections(secs)}
-            onSave={async (d) => {
-              setVisualSections(d.sections);
-              await handleSavePage();
-            }}
-            onClose={() => setIsModalOpen(false)}
-          />
         }
         livePreviewContent={
           <PageLivePreview

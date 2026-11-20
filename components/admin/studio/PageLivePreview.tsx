@@ -75,7 +75,7 @@ export default function PageLivePreview({
         </div>
       </section>
 
-      {/* Visual Sections (if constructed with Visual Page Builder) */}
+      {/* Dynamic Content Sections */}
       {visualSections && visualSections.length > 0 && (
         <div style={{ maxWidth: '1160px', margin: '32px auto', padding: '0 20px' }}>
           {visualSections.map((sec) => (
@@ -104,7 +104,7 @@ export default function PageLivePreview({
           <div style={{ fontSize: '2rem', marginBottom: '12px' }}>🎨</div>
           <div style={{ fontWeight: 700, color: '#0F172A', marginBottom: '6px' }}>Empty Page Content</div>
           <div style={{ fontSize: '0.85rem', color: '#64748B' }}>
-            Switch to the <strong>Visual Page Builder</strong> or <strong>Page Editor</strong> to add content blocks, sections, or typography.
+            Use the <strong>Page Editor</strong> to add content blocks, text, or typography.
           </div>
         </div>
       ) : null}

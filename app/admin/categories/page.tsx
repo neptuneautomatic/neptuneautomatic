@@ -5,7 +5,6 @@ import { adminFetch } from '@/lib/adminApi';
 import SeoOptimizationPanel, { SeoFormData } from '@/components/seo/SeoOptimizationPanel';
 import FullScreenStudioModal from '@/components/admin/studio/FullScreenStudioModal';
 import CategoryLivePreview from '@/components/admin/studio/CategoryLivePreview';
-import VisualPageBuilder from '@/components/admin/visual-builder/VisualPageBuilder';
 import { PageSection } from '@/components/admin/visual-builder/builderTypes';
 
 export default function AdminCategoriesPage() {
@@ -330,7 +329,7 @@ export default function AdminCategoriesPage() {
         </table>
       </div>
 
-      {/* Full-Screen Live Studio Modal (Category Editor + Visual Page Builder + Live Realtime Sync) */}
+      {/* Full-Screen Live Studio Modal (Category Editor + Live Realtime Sync) */}
       <FullScreenStudioModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -493,21 +492,6 @@ export default function AdminCategoriesPage() {
             heroImage={heroImage}
             seoContent={seoContent}
             visualSections={visualSections}
-          />
-        }
-        visualBuilderContent={
-          <VisualPageBuilder
-            embedded={true}
-            entityType="category"
-            initialTitle={name}
-            initialSlug={slug}
-            initialSections={visualSections}
-            onChangeSections={(s) => setVisualSections(s)}
-            onSave={async (d) => {
-              setVisualSections(d.sections);
-              await handleSave(undefined, d.sections);
-            }}
-            onClose={() => {}}
           />
         }
       />

@@ -789,7 +789,7 @@ export default function ElementRenderer({
     return renderWidgetContent();
   }
 
-  // If in Visual Studio Builder Mode: Add Elementor Hover / Selected Box & Toolbar
+  // Interactive Hover / Selection Toolbar
   return (
     <div
       onClick={(e) => {

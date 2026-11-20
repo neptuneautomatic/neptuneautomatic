@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 
-export type StudioMode = 'editor' | 'builder' | 'split' | 'preview';
+export type StudioMode = 'editor' | 'split' | 'preview';
 export type StudioViewport = 'desktop' | 'tablet' | 'mobile';
 
 interface FullScreenStudioModalProps {
@@ -19,7 +19,7 @@ interface FullScreenStudioModalProps {
   saveMessage?: string;
   editorContent: React.ReactNode;
   livePreviewContent: React.ReactNode;
-  visualBuilderContent: React.ReactNode;
+  visualBuilderContent?: React.ReactNode;
 }
 
 export default function FullScreenStudioModal({
@@ -216,29 +216,6 @@ export default function FullScreenStudioModal({
 
           <button
             type="button"
-            onClick={() => setActiveMode('builder')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 14px',
-              borderRadius: '6px',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              border: 'none',
-              cursor: 'pointer',
-              backgroundColor: activeMode === 'builder' ? '#01358B' : 'transparent',
-              color: activeMode === 'builder' ? '#FFFFFF' : '#94A3B8',
-              boxShadow: activeMode === 'builder' ? '0 2px 6px rgba(1, 53, 139, 0.4)' : 'none',
-              transition: 'all 0.15s ease',
-            }}
-          >
-            <span>🎨</span>
-            <span>Visual Page Builder</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => setActiveMode('preview')}
             style={{
               display: 'flex',
@@ -374,14 +351,7 @@ export default function FullScreenStudioModal({
           WORKSPACE CONTENT AREA
           ========================================================================= */}
       <div style={{ flex: 1, display: 'flex', minHeight: 0, overflow: 'hidden' }}>
-        {/* 1. VISUAL PAGE BUILDER FULL CANVAS MODE */}
-        {activeMode === 'builder' && (
-          <div style={{ flex: 1, height: '100%', overflow: 'hidden' }}>
-            {visualBuilderContent}
-          </div>
-        )}
-
-        {/* 2. PURE EDITOR / FORM MODE */}
+        {/* 1. PURE EDITOR / FORM MODE */}
         {activeMode === 'editor' && (
           <div style={{ flex: 1, height: '100%', overflowY: 'auto', backgroundColor: '#FFFFFF', color: '#111827', padding: '2rem' }}>
             <div style={{ maxWidth: '1000px', margin: '0 auto' }}>

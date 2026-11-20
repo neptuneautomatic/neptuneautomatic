@@ -7,7 +7,6 @@ import BlockEditor, { EditorBlock } from '@/components/seo/BlockEditor';
 import SeoOptimizationPanel, { SeoFormData } from '@/components/seo/SeoOptimizationPanel';
 import FullScreenStudioModal from '@/components/admin/studio/FullScreenStudioModal';
 import BlogPostLivePreview from '@/components/admin/studio/BlogPostLivePreview';
-import VisualPageBuilder from '@/components/admin/visual-builder/VisualPageBuilder';
 import { PageSection } from '@/components/admin/visual-builder/builderTypes';
 
 interface PostItem {
@@ -658,7 +657,7 @@ export default function AdminPostsPage() {
         </table>
       </div>
 
-      {/* Full-Screen Live Studio Modal (Blog Editor + Visual Page Builder + Live Realtime Sync) */}
+      {/* Full-Screen Live Studio Modal (Blog Editor + Live Realtime Sync) */}
       <FullScreenStudioModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -875,21 +874,6 @@ export default function AdminPostsPage() {
             tags={tagsInput.split(',').map((t) => t.trim()).filter(Boolean)}
             status={status}
             visualSections={visualSections}
-          />
-        }
-        visualBuilderContent={
-          <VisualPageBuilder
-            embedded={true}
-            entityType="post"
-            initialTitle={title}
-            initialSlug={slug}
-            initialSections={visualSections}
-            onChangeSections={(newSecs) => setVisualSections(newSecs)}
-            onSave={async (d) => {
-              setVisualSections(d.sections);
-              await handleSavePost(undefined, d.sections);
-            }}
-            onClose={() => {}}
           />
         }
       />
