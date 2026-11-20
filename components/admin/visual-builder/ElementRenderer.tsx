@@ -240,7 +240,7 @@ export default function ElementRenderer({
               alignItems: 'center',
               justifyContent: 'center',
               padding: `${style.paddingTop || '60px'} ${style.paddingRight || '24px'} ${style.paddingBottom || '60px'} ${style.paddingLeft || '24px'}`,
-              backgroundImage: `url(${content.backgroundImage || 'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=1600&q=80'})`,
+              backgroundImage: `url(${content.backgroundImage || '/assets/images/hero-builder-default.jpg'})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
               color: style.textColor || '#FFFFFF',

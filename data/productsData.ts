@@ -1728,7 +1728,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "140 °C"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/390-AC.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "412-electro-mechanical-operator",
@@ -1819,7 +1819,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "140 °C"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/FAAC_412.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "413-electro-mechanical-operator",
@@ -1922,7 +1922,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "140° C"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/FAAC_413.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "415-electro-mechanical-operator",
@@ -2025,7 +2025,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "140° C"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/FAAC_415.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "s-418-electro-mechanical-operator",
@@ -2128,7 +2128,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "IP 44"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/FAAC_S418_GB.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "770-electro-mechanical-operator",
@@ -2235,7 +2235,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "140 °C"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/770.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-400-hydraulic-operator",
@@ -2326,7 +2326,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "120 °C"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/FAAC_400.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-402-hydraulic-operator",
@@ -2421,7 +2421,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "120 °C"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/FAAC_402.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-s-450h-hydraulic-operator",
@@ -2520,7 +2520,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "IP 55"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/FAAC_450H.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-422-hydraulic-operator",
@@ -2617,7 +2617,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "120 °C"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/422.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-750-cp-underground-hydraulic-operator",
@@ -2706,7 +2706,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "120 °C"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/750.pdf"
+        "brochureUrl": ""
       }
     ]
   },
@@ -2869,7 +2869,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "IP 44"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/C720-721_catalog_nopz.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-740-741-electro-mechanical-operator",
@@ -2976,7 +2976,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "140° C"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/740_741_gb_worldwide.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-746-er-gearmotor",
@@ -3079,7 +3079,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "120 °C"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/746-Sliding-Gate-Operator.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-844-er-gearmotor",
@@ -3191,7 +3191,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "120 °C"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/844ER_rev10_GB.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-844-r-3ph-gearmotor",
@@ -3298,7 +3298,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "IP 44"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/844R_3PH_REV10_GB_COOPIT.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-884-mc-3phase-gearmotor",
@@ -3402,7 +3402,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "IP 55"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/884_MC_3PH_CATGEN_REV_10_GB.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-c850-gearmotor",
@@ -3510,7 +3510,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "IP 54"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/C-850.pdf"
+        "brochureUrl": ""
       }
     ]
   },
@@ -3661,7 +3661,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "IP 44"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/T-MODE-catalogue.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-r180-r280-gearmotor",
@@ -3757,7 +3757,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "IP55 / IP65"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/R180_280_Rev.10_GB.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-tm58-tubular-motor",
@@ -3849,7 +3849,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "IP 44"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/T-MODE-catalogue.pdf"
+        "brochureUrl": ""
       },
       {
         "slug": "faac-tm-35-tubular-motor",
@@ -3937,7 +3937,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "IP 44"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/T-MODE-catalogue.pdf"
+        "brochureUrl": ""
       }
     ]
   },
@@ -7152,7 +7152,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "IP55 / IP65"
           }
         ],
-        "brochureUrl": "https://neptuneautomatic.com/wp-content/uploads/files/JMS-parking-soft.pdf"
+        "brochureUrl": ""
       }
     ]
   },

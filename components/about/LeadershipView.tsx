@@ -20,7 +20,7 @@ const LEADERS: LeaderProfile[] = [
     name: 'Mr. Deepak Kapoor',
     role: 'Founder, Chairman & Managing Director — Neptune Group',
     tenure: '30+ Years Industry Leadership',
-    image: 'https://www.neptuneautomatic.com/wp-content/uploads/Untitled-design-55.png.webp',
+    image: '/assets/images/untitled-design-55.webp',
     bio: [
       'Mr. Deepak Kapoor is the visionary Founder, Chairman & Managing Director of the NEPTUNE GROUP, the driving force behind Neptune’s distinction in Smart Energy Management, Power Quality, and Industrial Automation across India.',
       'With over three decades of experience, he established the Group of Companies as a trusted name in intelligent electrical switchboards, power-factor correction devices, and energy-saving systems, guided by the enduring ethos of "I Love Energy."',
@@ -39,7 +39,7 @@ const LEADERS: LeaderProfile[] = [
     name: 'Mr. Rahul Kumar',
     role: 'Director of Marketing & Sales — Neptune Automatic',
     tenure: '20+ Years Fire & Security Expertise',
-    image: 'https://www.neptuneautomatic.com/wp-content/uploads/Untitled-design-56.png.webp',
+    image: '/assets/images/untitled-design-56.webp',
     bio: [
       'Mr. Rahul Kumar is the Director of Marketing & Sales at NEPTUNE AUTOMATIC, bringing over two decades of deep commercial and technical expertise across the Fire, Life Safety, and Electronic Security landscape.',
       'A strategic visionary, Mr. Kumar has spearheaded key product launches under Neptune’s "Make in India" charter, including ASTM M50 crash-rated bollards, high-speed BLDC boom barriers, and cloud-connected telemetry road blockers.',

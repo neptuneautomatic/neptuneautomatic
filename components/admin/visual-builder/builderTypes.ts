@@ -198,7 +198,7 @@ export function createDefaultWidget(type: WidgetType): PageElement {
           primaryBtnUrl: '/products/access-automation',
           secondaryBtnText: 'Contact Engineering Team',
           secondaryBtnUrl: '/contact',
-          backgroundImage: 'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=1600&q=80',
+          backgroundImage: '/assets/images/hero-builder-default.jpg',
           overlayOpacity: 0.75,
         },
         style: {

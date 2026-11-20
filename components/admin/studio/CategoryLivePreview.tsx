@@ -36,7 +36,7 @@ export default function CategoryLivePreview({
     'High-throughput perimeter security, crash-tested barrier engineering, and intelligent access management hardware engineered for continuous 24/7 duty.';
   const displayHero =
     heroImage ||
-    'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=1600&q=80';
+    '/assets/images/hero-builder-default.jpg';
 
   // Sample placeholder products if none provided
   const displayProducts =

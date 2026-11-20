@@ -888,7 +888,7 @@ export default function SeoOptimizationPanel({
                     setOgImage(e.target.value);
                     notifyChange({ ogImage: e.target.value });
                   }}
-                  placeholder="https://www.neptuneautomatic.com/assets/images/og-banner.jpg"
+                  placeholder="/assets/images/og-banner.jpg"
                   style={{ width: '100%', padding: '0.65rem', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.88rem' }}
                 />
               </div>
