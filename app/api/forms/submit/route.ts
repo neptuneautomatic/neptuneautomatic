@@ -76,32 +76,54 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Determine whether this submission is a Product Enquiry / RFQ:
-    const isProductEnquiry =
-      incomingSlug === 'product-enquiry' ||
-      incomingSlug === 'rfq_drawer' ||
-      incomingSlug === 'rfq_cart' ||
-      incomingSlug === 'rfq-quote-modal' ||
-      Array.isArray(payload.items) ||
-      (typeof payload.subject === 'string' && (payload.subject.includes('Quotation') || payload.subject.includes('RFQ'))) ||
-      Boolean(payload.product) ||
-      Boolean(payload.ref && String(payload.ref).startsWith('RFQ-'));
+    // Determine whether this submission is a Datasheet Download, Product Enquiry / RFQ, or General:
+    const isDatasheet =
+      incomingSlug === 'datasheet-download' ||
+      Boolean(payload.isDatasheet) ||
+      (typeof payload.subject === 'string' && payload.subject.toLowerCase().includes('datasheet'));
 
-    const targetSlug = isProductEnquiry ? 'product-enquiry' : (incomingSlug || 'contact-general');
+    const isProductEnquiry =
+      !isDatasheet &&
+      (incomingSlug === 'product-enquiry' ||
+        incomingSlug === 'rfq_drawer' ||
+        incomingSlug === 'rfq_cart' ||
+        incomingSlug === 'rfq-quote-modal' ||
+        Array.isArray(payload.items) ||
+        (typeof payload.subject === 'string' && (payload.subject.includes('Quotation') || payload.subject.includes('RFQ'))) ||
+        Boolean(payload.product) ||
+        Boolean(payload.ref && String(payload.ref).startsWith('RFQ-')));
+
+    const targetSlug = isDatasheet
+      ? 'datasheet-download'
+      : isProductEnquiry
+      ? 'product-enquiry'
+      : (incomingSlug || 'contact-general');
 
     // Lookup or upsert form definition
     const form = await prisma.form.upsert({
       where: { slug: targetSlug },
       update: {},
       create: {
-        title: targetSlug === 'product-enquiry' ? 'Product Quotation & RFQ' : 'General Contact & Technical Enquiry',
+        title: isDatasheet
+          ? 'Technical Datasheet Downloads'
+          : targetSlug === 'product-enquiry'
+          ? 'Product Quotation & RFQ'
+          : 'General Contact & Technical Enquiry',
         slug: targetSlug,
-        description: targetSlug === 'product-enquiry'
+        description: isDatasheet
+          ? 'Technical datasheets, CAD schematics, and engineering specification downloads.'
+          : targetSlug === 'product-enquiry'
           ? 'Commercial price quotations, CAD layouts, and technical data sheets requests.'
           : 'General technical and commercial inquiries.',
-        submitButtonText: targetSlug === 'product-enquiry' ? 'Raise Price Quotation Request' : 'Send Message',
-        successMessage: 'Thank you! Your quotation request has been routed to our systems engineering team.',
-        emailNotificationsJson: JSON.stringify(['sales@neptuneindia.com', 'rfq@neptuneindia.com']),
+        submitButtonText: isDatasheet
+          ? 'Download Datasheet (PDF)'
+          : targetSlug === 'product-enquiry'
+          ? 'Raise Price Quotation Request'
+          : 'Send Message',
+        successMessage: isDatasheet
+          ? 'Datasheet unlocked. Your download is starting and a copy has been sent to your email.'
+          : 'Thank you! Your quotation request has been routed to our systems engineering team.',
+        emailNotificationsJson: JSON.stringify(['sales@neptuneindia.com', 'connect@neptuneautomatic.com']),
         isSpamProtected: true,
         status: 'active',
       },
@@ -156,10 +178,16 @@ export async function POST(request: NextRequest) {
     // Create an in-app administrative notification
     await prisma.notification.create({
       data: {
-        title: isProductEnquiry ? `New Product RFQ from ${name}` : `New Enquiry from ${name}`,
-        message: `${subject || 'Product Quotation'} received from ${company || email}`,
+        title: isDatasheet
+          ? `Datasheet Download by ${name}`
+          : isProductEnquiry
+          ? `New Product RFQ from ${name}`
+          : `New Enquiry from ${name}`,
+        message: isDatasheet
+          ? `Datasheet for ${payload.product || 'Product'} requested by ${company || email}`
+          : `${subject || 'Product Quotation'} received from ${company || email}`,
         type: 'info',
-        link: isProductEnquiry ? '/admin/submissions?type=product-enquiry' : '/admin/submissions',
+        link: isDatasheet ? '/admin/submissions?type=datasheet' : isProductEnquiry ? '/admin/submissions?type=product-enquiry' : '/admin/submissions',
       },
     });
 

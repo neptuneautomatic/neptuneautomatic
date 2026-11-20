@@ -72,6 +72,14 @@ export const EVENT_REGISTRY: Record<string, EventDefinition> = {
     expectedParams: ['fileName', 'fileUrl', 'productSlug'],
     isConversion: true,
   },
+  datasheet_download: {
+    name: 'datasheet_download',
+    category: 'download',
+    action: 'download',
+    description: 'Official engineering datasheet or technical specification download after verified lead form',
+    expectedParams: ['product', 'modelCode', 'fileName', 'url'],
+    isConversion: true,
+  },
   video_play: {
     name: 'video_play',
     category: 'interaction',

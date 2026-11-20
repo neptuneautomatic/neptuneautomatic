@@ -160,19 +160,25 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
     const product = extraData.product || extraData.eventName || '';
     const facility = extraData.facility || '';
     const interest = extraData.interest || '';
+    const isDatasheet =
+      submission.formSlug === 'datasheet-download' ||
+      Boolean(extraData.isDatasheet) ||
+      (typeof subject === 'string' && subject.toLowerCase().includes('datasheet'));
 
     // =========================================================================
     // 1. Internal Notification Email (to Neptune Internal Team)
     // =========================================================================
     if (settings.notificationsEnabled) {
-      const internalSubject = `[New Website Lead] ${subject} — From ${submitterName} (${submitterCompany})`;
+      const internalSubject = isDatasheet
+        ? `[Datasheet Download] ${product || subject} — From ${submitterName} (${submitterCompany})`
+        : `[New Website Lead] ${subject} — From ${submitterName} (${submitterCompany})`;
 
       const internalHtml = `
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
-  <title>New Website Lead</title>
+  <title>${isDatasheet ? 'Technical Datasheet Download' : 'New Website Lead'}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
     .card { background-color: #ffffff; max-width: 650px; margin: 0 auto; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
@@ -268,14 +274,16 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
     // 2. Auto-Confirmation Email (to Submitter)
     // =========================================================================
     if (settings.userConfirmationEnabled && submitterEmail) {
-      const userSubject = `Enquiry Received — Neptune Automatic [Ref #${refId}]`;
+      const userSubject = isDatasheet
+        ? `Technical Datasheet: Neptune Automatic [${product || 'Solution Specs'}] (Ref #${refId})`
+        : `Enquiry Received — Neptune Automatic [Ref #${refId}]`;
 
       const userHtml = `
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Enquiry Confirmation</title>
+  <title>${isDatasheet ? 'Datasheet Access Confirmation' : 'Enquiry Confirmation'}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 20px; color: #0f172a; }
     .card { background-color: #ffffff; max-width: 620px; margin: 0 auto; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
@@ -304,10 +312,16 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
     <div class="content">
       <div class="greeting">Dear ${submitterName},</div>
       <p class="intro">
-        Thank you for contacting <strong>Neptune Automatic</strong>. We have successfully logged your inquiry under Reference <strong>#${refId}</strong>.
+        ${isDatasheet
+          ? `Thank you for requesting the official engineering datasheet for <strong>${product || 'Neptune Automatic Solutions'}</strong>. Your download request has been logged under Reference <strong>#${refId}</strong>.`
+          : `Thank you for contacting <strong>Neptune Automatic</strong>. We have successfully logged your inquiry under Reference <strong>#${refId}</strong>.`
+        }
       </p>
       <p class="intro">
-        Our certified systems engineering team is currently reviewing your project layout, duty requirements, and technical specifications. A dedicated systems specialist will connect with you within <strong>1 business day</strong>.
+        ${isDatasheet
+          ? `Our engineering support division has verified documentation access for <strong>${submitterCompany}</strong>. If you require CAD architectural drawings, custom BOQ sizing, or tender specification assistance, our application engineers are standing by.`
+          : `Our certified systems engineering team is currently reviewing your project layout, duty requirements, and technical specifications. A dedicated systems specialist will connect with you within <strong>1 business day</strong>.`
+        }
       </p>
 
       <div class="summary-card">

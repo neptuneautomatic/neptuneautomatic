@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function ProductDetailView({ category, product }: Props) {
-  const { openQuote } = useModal();
+  const { openQuote, openDatasheet } = useModal();
   const { addToCart, isInWishlist, toggleWishlist, openCart } = useCart();
   const [selectedImg, setSelectedImg] = useState<string>(product.images[0] || category.heroImage);
   const [quantity, setQuantity] = useState<number>(1);
@@ -219,22 +219,22 @@ export default function ProductDetailView({ category, product }: Props) {
                 </button>
               </div>
 
-              {/* Secondary Instant Sizing & Technical Datasheet */}
+              {/* Technical Datasheet Download Action */}
               <div className="prod-secondary-actions-row">
                 <button
                   type="button"
-                  className="btn btn-secondary-quote"
-                  onClick={() => openQuote(`${product.name} (${product.modelCode})`)}
-                >
-                  <span>Instant Technical Proposal</span>
-                </button>
-
-                <button
-                  type="button"
                   className="btn btn-datasheet-download"
-                  onClick={() => openQuote(`Datasheet Download: ${product.name}`)}
+                  onClick={() => openDatasheet({
+                    productName: product.name,
+                    modelCode: product.modelCode,
+                    categoryName: category.categoryName,
+                    datasheetUrl: product.brochureUrl,
+                    slug: product.slug,
+                    categorySlug: category.categorySlug,
+                  })}
+                  title={`Download ${product.name} Official Technical Datasheet`}
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" y1="15" x2="12" y2="3" />

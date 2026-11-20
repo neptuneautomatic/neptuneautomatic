@@ -6653,6 +6653,42 @@ body,
   padding-top: 1rem;
   border-top: 1px solid var(--theme-border-subtle);
 }
+.prod-secondary-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+.btn-datasheet-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--theme-bg-surface-2, #F8FAFC);
+  color: var(--color-logo-blue, #0A1128);
+  border: 1.5px solid var(--theme-border, #CBD5E1);
+  padding: 0.75rem 1.4rem;
+  border-radius: var(--radius-md, 8px);
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: all var(--transition-fast, 0.2s ease);
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-datasheet-download:hover {
+  background: #0A1128;
+  color: #FFFFFF;
+  border-color: #0A1128;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(10, 17, 40, 0.15);
+}
+.btn-datasheet-download svg {
+  color: #D32628;
+  transition: color 0.2s ease;
+}
+.btn-datasheet-download:hover svg {
+  color: #FFFFFF;
+}
 .prod-support-strip {
   display: flex;
   align-items: center;
