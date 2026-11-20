@@ -294,9 +294,18 @@ export default function AdminPagesPage() {
             Create and edit structural pages, layout templates, on-page SEO metadata, and Google JSON-LD rich snippets.
           </p>
         </div>
-        <button onClick={openCreateModal} className="admin-btn admin-btn-primary">
-          + Create New Page
-        </button>
+        <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <Link
+            href="/admin/builder"
+            className="admin-btn admin-btn-secondary"
+            style={{ backgroundColor: '#0F172A', color: '#F8FAFC', border: '1px solid #1E293B', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+          >
+            <span>🎨</span> Launch Visual Studio
+          </Link>
+          <button onClick={openCreateModal} className="admin-btn admin-btn-primary">
+            + Create New Page
+          </button>
+        </div>
       </div>
 
       {/* Filter / Search Bar */}
@@ -522,6 +531,14 @@ export default function AdminPagesPage() {
                   </td>
                   <td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
+                      <Link
+                        href={`/admin/builder?id=${page.id}`}
+                        className="admin-btn admin-btn-sm"
+                        style={{ backgroundColor: '#2563EB', color: '#FFFFFF', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        title="Edit with Elementor Visual Studio"
+                      >
+                        <span>🎨</span> Visual Studio
+                      </Link>
                       <button
                         onClick={() => openEditModal(page)}
                         className="admin-btn admin-btn-secondary admin-btn-sm"

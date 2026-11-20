@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { authenticateRequest } from '@/lib/auth';
 import { createAuditLog } from '@/lib/audit';
+import { sendFormSubmissionEmails } from '@/lib/mailer';
 
 export async function GET(request: NextRequest) {
   const user = await authenticateRequest(request);
@@ -266,6 +267,21 @@ export async function POST(request: NextRequest) {
       },
       include: { form: true },
     });
+
+    // Dispatch automated emails (internal notification from connect@neptuneautomatic.com + user confirmation)
+    sendFormSubmissionEmails({
+      id: submission.id,
+      name,
+      email,
+      phone,
+      company,
+      subject,
+      message,
+      sourcePage,
+      formSlug,
+      data: fullData,
+      createdAt: submission.createdAt,
+    }).catch((err) => console.error('[Mailer] Background email dispatch error:', err));
 
     await prisma.notification.create({
       data: {
