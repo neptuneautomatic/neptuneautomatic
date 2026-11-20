@@ -16,15 +16,33 @@ import {
 import ElementRenderer, { compileInlineStyles } from './ElementRenderer';
 import { adminFetch } from '@/lib/adminApi';
 
-interface VisualPageBuilderProps {
+export interface VisualPageBuilderProps {
   initialPageId?: string | null;
+  embedded?: boolean;
+  entityType?: 'page' | 'post' | 'category' | 'product';
+  initialTitle?: string;
+  initialSlug?: string;
+  initialSections?: PageSection[];
+  onChangeSections?: (sections: PageSection[]) => void;
+  onSave?: (data: { sections: PageSection[]; customCss?: string; customJs?: string }) => Promise<void>;
+  onClose?: () => void;
 }
 
-export default function VisualPageBuilder({ initialPageId }: VisualPageBuilderProps) {
+export default function VisualPageBuilder({
+  initialPageId,
+  embedded = false,
+  entityType = 'page',
+  initialTitle,
+  initialSlug,
+  initialSections,
+  onChangeSections,
+  onSave,
+  onClose,
+}: VisualPageBuilderProps) {
   // Page list & Current page selection
   const [pagesList, setPagesList] = useState<{ id: string; title: string; slug: string }[]>([]);
   const [selectedPageId, setSelectedPageId] = useState<string>(initialPageId || '');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!embedded);
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<{ success?: boolean; message?: string } | null>(null);
 
@@ -36,16 +54,23 @@ export default function VisualPageBuilder({ initialPageId }: VisualPageBuilderPr
   const [inspectorSubTab, setInspectorSubTab] = useState<'content' | 'style' | 'advanced'>('content');
 
   // Page Data
-  const [pageData, setPageData] = useState<BuilderPageData>({
-    id: '',
-    title: 'New Landing Page',
-    slug: 'new-landing-page',
+  const [pageData, setPageData] = useState<BuilderPageData>(() => ({
+    id: initialPageId || '',
+    title: initialTitle || 'New Landing Page',
+    slug: initialSlug || 'new-landing-page',
     template: 'landing',
     status: 'published',
-    sections: getDefaultStarterSections(),
+    sections: initialSections && initialSections.length > 0 ? initialSections : getDefaultStarterSections(),
     customCss: '',
     customJs: '',
-  });
+  }));
+
+  // Notify parent on sections change helper
+  const notifySectionsChange = (secs: PageSection[]) => {
+    if (onChangeSections) {
+      onChangeSections(secs);
+    }
+  };
 
   // Selected Entity for Editing: element or section
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
@@ -136,8 +161,23 @@ export default function VisualPageBuilder({ initialPageId }: VisualPageBuilderPr
   };
 
   useEffect(() => {
-    fetchPagesList();
-  }, []);
+    if (!embedded) {
+      fetchPagesList();
+    } else {
+      setLoading(false);
+    }
+  }, [embedded]);
+
+  useEffect(() => {
+    if (embedded && initialSections) {
+      setPageData((prev) => ({
+        ...prev,
+        title: initialTitle || prev.title,
+        slug: initialSlug || prev.slug,
+        sections: initialSections.length > 0 ? initialSections : prev.sections,
+      }));
+    }
+  }, [embedded, initialSections, initialTitle, initialSlug]);
 
   const handlePageChange = (newPageId: string) => {
     setSelectedPageId(newPageId);
@@ -442,6 +482,23 @@ export default function VisualPageBuilder({ initialPageId }: VisualPageBuilderPr
     setSaving(true);
     setSaveStatus(null);
 
+    if (onSave) {
+      try {
+        await onSave({
+          sections: pageData.sections,
+          customCss: pageData.customCss,
+          customJs: pageData.customJs,
+        });
+        setSaveStatus({ success: true, message: 'Visual design successfully synchronized and saved!' });
+      } catch (err: any) {
+        setSaveStatus({ success: false, message: err.message || 'Failed to save visual layout' });
+      } finally {
+        setSaving(false);
+        setTimeout(() => setSaveStatus(null), 4000);
+      }
+      return;
+    }
+
     try {
       const payload = {
         title: pageData.title,
@@ -518,23 +575,45 @@ export default function VisualPageBuilder({ initialPageId }: VisualPageBuilderPr
       >
         {/* Brand & Page Selector */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <Link
-            href="/admin/pages"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              color: '#94A3B8',
-              textDecoration: 'none',
-              fontSize: '0.82rem',
-              fontWeight: 600,
-              padding: '6px 10px',
-              borderRadius: '6px',
-              backgroundColor: 'rgba(255,255,255,0.05)',
-            }}
-          >
-            &larr; Exit Admin
-          </Link>
+          {embedded ? (
+            <button
+              type="button"
+              onClick={onClose}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                color: '#94A3B8',
+                backgroundColor: 'rgba(255,255,255,0.08)',
+                border: 'none',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                padding: '6px 12px',
+                borderRadius: '6px',
+                cursor: 'pointer',
+              }}
+            >
+              &larr; Return to Studio
+            </button>
+          ) : (
+            <Link
+              href="/admin/pages"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                color: '#94A3B8',
+                textDecoration: 'none',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                padding: '6px 10px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(255,255,255,0.05)',
+              }}
+            >
+              &larr; Exit Admin
+            </Link>
+          )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '1.1rem' }}>🎨</span>
@@ -545,45 +624,58 @@ export default function VisualPageBuilder({ initialPageId }: VisualPageBuilderPr
 
           <div style={{ height: '24px', width: '1px', backgroundColor: '#334155' }} />
 
-          {/* Page Dropdown */}
-          <select
-            value={selectedPageId}
-            onChange={(e) => handlePageChange(e.target.value)}
-            style={{
-              backgroundColor: '#1E293B',
-              color: '#F8FAFC',
-              border: '1px solid #334155',
-              borderRadius: '6px',
-              padding: '6px 12px',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              maxWidth: '220px',
-            }}
-          >
-            {pagesList.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title} (/{p.slug})
-              </option>
-            ))}
-          </select>
+          {/* Page Dropdown or Embedded Entity Badge */}
+          {embedded ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ background: '#01358B', color: '#FFFFFF', padding: '3px 8px', borderRadius: 4, fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase' }}>
+                {entityType}
+              </span>
+              <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#F8FAFC', maxWidth: '240px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {pageData.title}
+              </span>
+            </div>
+          ) : (
+            <>
+              <select
+                value={selectedPageId}
+                onChange={(e) => handlePageChange(e.target.value)}
+                style={{
+                  backgroundColor: '#1E293B',
+                  color: '#F8FAFC',
+                  border: '1px solid #334155',
+                  borderRadius: '6px',
+                  padding: '6px 12px',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  maxWidth: '220px',
+                }}
+              >
+                {pagesList.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title} (/{p.slug})
+                  </option>
+                ))}
+              </select>
 
-          <button
-            type="button"
-            onClick={handleCreateNewPage}
-            style={{
-              backgroundColor: '#2563EB',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: '6px',
-              padding: '6px 12px',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            + New Page
-          </button>
+              <button
+                type="button"
+                onClick={handleCreateNewPage}
+                style={{
+                  backgroundColor: '#2563EB',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  borderRadius: '6px',
+                  padding: '6px 12px',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                + New Page
+              </button>
+            </>
+          )}
         </div>
 
         {/* Center: Device Viewport Switcher */}

@@ -2,6 +2,12 @@ import nodemailer from 'nodemailer';
 import { prisma } from '@/lib/prisma';
 
 export interface EmailSettings {
+  mailerType: 'smtp' | 'google_oauth2' | 'google_app_password';
+  googleClientId: string;
+  googleClientSecret: string;
+  googleRedirectUri: string;
+  googleRefreshToken: string;
+  googleAccessToken: string;
   smtpHost: string;
   smtpPort: number;
   smtpSecure: boolean;
@@ -18,12 +24,22 @@ export async function getEmailSettings(): Promise<EmailSettings> {
   // Read from WebsiteSetting in database with environment variable fallbacks
   const settingsRows = await prisma.websiteSetting.findMany({
     where: {
-      group: { in: ['email', 'general', 'contact'] },
+      group: { in: ['email', 'general', 'contact', 'integrations'] },
     },
   });
 
   const map = new Map<string, string>();
   settingsRows.forEach((row) => map.set(row.key, row.value));
+
+  const mailerType = (map.get('mailer_type') as any) || 'smtp';
+  const googleClientId = map.get('google_client_id') || process.env.GOOGLE_CLIENT_ID || '';
+  const googleClientSecret = map.get('google_client_secret') || process.env.GOOGLE_CLIENT_SECRET || '';
+  const googleRedirectUri =
+    map.get('google_redirect_uri') ||
+    process.env.GOOGLE_REDIRECT_URI ||
+    'http://localhost:8080/api/auth/google/callback';
+  const googleRefreshToken = map.get('google_refresh_token') || process.env.GOOGLE_REFRESH_TOKEN || '';
+  const googleAccessToken = map.get('google_access_token') || process.env.GOOGLE_ACCESS_TOKEN || '';
 
   const smtpHost = map.get('smtp_host') || process.env.SMTP_HOST || '';
   const smtpPort = parseInt(map.get('smtp_port') || process.env.SMTP_PORT || '587', 10);
@@ -43,6 +59,12 @@ export async function getEmailSettings(): Promise<EmailSettings> {
   const userConfirmationEnabled = map.get('email_user_confirmation_enabled') !== 'false';
 
   return {
+    mailerType,
+    googleClientId,
+    googleClientSecret,
+    googleRedirectUri,
+    googleRefreshToken,
+    googleAccessToken,
     smtpHost,
     smtpPort,
     smtpSecure,
@@ -57,17 +79,45 @@ export async function getEmailSettings(): Promise<EmailSettings> {
 }
 
 function createTransporter(settings: EmailSettings) {
-  if (!settings.smtpHost || !settings.smtpUser || !settings.smtpPass) {
+  // 1. Google OAuth2 Transport
+  if (
+    (settings.mailerType === 'google_oauth2' || (!settings.smtpPass && settings.googleClientId)) &&
+    settings.googleClientId &&
+    settings.googleClientSecret &&
+    settings.googleRefreshToken
+  ) {
+    return nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        type: 'OAuth2',
+        user: settings.fromEmail || settings.smtpUser,
+        clientId: settings.googleClientId,
+        clientSecret: settings.googleClientSecret,
+        refreshToken: settings.googleRefreshToken,
+        accessToken: settings.googleAccessToken || undefined,
+      },
+      tls: {
+        rejectUnauthorized: false,
+      },
+    });
+  }
+
+  // 2. Direct SMTP or Google App Password (smtp.gmail.com)
+  const host = settings.smtpHost || (settings.mailerType === 'google_app_password' ? 'smtp.gmail.com' : '');
+  const user = settings.smtpUser || settings.fromEmail;
+  const pass = settings.smtpPass;
+
+  if (!host || !user || !pass) {
     return null;
   }
 
   return nodemailer.createTransport({
-    host: settings.smtpHost,
-    port: settings.smtpPort,
+    host,
+    port: settings.smtpPort || (settings.smtpSecure ? 465 : 587),
     secure: settings.smtpSecure,
     auth: {
-      user: settings.smtpUser,
-      pass: settings.smtpPass,
+      user,
+      pass,
     },
     tls: {
       rejectUnauthorized: false,
@@ -323,18 +373,41 @@ export async function sendTestEmail(targetEmail: string) {
   const transporter = createTransporter(settings);
 
   if (!transporter) {
-    throw new Error('SMTP credentials are not configured in settings. Please enter SMTP Host and Username.');
+    if (settings.mailerType === 'google_oauth2' || settings.googleClientId) {
+      throw new Error(
+        'Google Mailer is missing required OAuth2 tokens. Please ensure Google Client ID, Client Secret, and Refresh Token are configured, or click "Authorize Google Account".'
+      );
+    }
+    throw new Error(
+      'Mailer credentials are not configured. Please enter your Google Mailer credentials (OAuth2 / App Password) or SMTP Host & Password in Admin Settings.'
+    );
   }
+
+  const isOAuth = !!(settings.googleClientId && settings.googleRefreshToken);
+  const providerLabel = isOAuth ? 'Google Mailer (OAuth2 API)' : 'SMTP Dispatcher';
 
   const res = await transporter.sendMail({
     from: `"${settings.fromName}" <${settings.fromEmail}>`,
     to: targetEmail,
-    subject: `[Neptune SMTP Test] Verification Successful`,
+    subject: `[Neptune ${providerLabel}] Verification Successful`,
     html: `
-      <div style="font-family: sans-serif; padding: 24px; color: #0f172a;">
-        <h2 style="color: #01358B;">SMTP Verification Successful!</h2>
-        <p>This test email confirms that Neptune Automatic email notifications are functioning properly from <strong>${settings.fromEmail}</strong>.</p>
-        <p>Timestamp: <strong>${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</strong></p>
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 28px; background: #f8fafc; color: #0f172a; max-width: 600px; margin: 0 auto; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="background: linear-gradient(135deg, #0A1128 0%, #01358B 100%); color: #ffffff; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+          <h2 style="margin: 0; color: #ffffff; font-size: 20px;">Mailer Verification Successful!</h2>
+          <p style="margin: 6px 0 0; color: #94a3b8; font-size: 13px;">Neptune Automatic Outbound System</p>
+        </div>
+        <p style="font-size: 14.5px; line-height: 1.6; color: #334155;">
+          This test message confirms that outbound notifications are working smoothly via <strong>${providerLabel}</strong> from <code>${settings.fromEmail}</code>.
+        </p>
+        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px 18px; margin: 18px 0; font-size: 13px;">
+          <div><strong>Provider:</strong> ${providerLabel}</div>
+          <div><strong>Sender:</strong> ${settings.fromName} &lt;${settings.fromEmail}&gt;</div>
+          <div><strong>Recipient:</strong> ${targetEmail}</div>
+          <div><strong>Timestamp:</strong> ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</div>
+        </div>
+        <p style="font-size: 13px; color: #64748b; margin: 0;">
+          All website lead submissions (Contact Form, RFQ Basket, Event RSVPs, Technical Inquiries) will automatically be dispatched through this pipeline.
+        </p>
       </div>
     `,
   });

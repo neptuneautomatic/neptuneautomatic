@@ -3,6 +3,10 @@
 import React, { useEffect, useState } from 'react';
 import { adminFetch } from '@/lib/adminApi';
 import SeoOptimizationPanel, { SeoFormData } from '@/components/seo/SeoOptimizationPanel';
+import FullScreenStudioModal from '@/components/admin/studio/FullScreenStudioModal';
+import CategoryLivePreview from '@/components/admin/studio/CategoryLivePreview';
+import VisualPageBuilder from '@/components/admin/visual-builder/VisualPageBuilder';
+import { PageSection } from '@/components/admin/visual-builder/builderTypes';
 
 export default function AdminCategoriesPage() {
   const [activeTab, setActiveTab] = useState<'product' | 'blog'>('product');
@@ -19,7 +23,11 @@ export default function AdminCategoriesPage() {
   // Form Fields
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
+  const [division, setDivision] = useState('Access Automation');
+  const [heroImage, setHeroImage] = useState('/assets/images/boom-barrier.png');
   const [description, setDescription] = useState('');
+  const [seoContent, setSeoContent] = useState('');
+  const [visualSections, setVisualSections] = useState<PageSection[]>([]);
   const [seoData, setSeoData] = useState<SeoFormData>({
     schemaType: 'BreadcrumbList',
     robotsIndex: true,
@@ -61,7 +69,11 @@ export default function AdminCategoriesPage() {
     setCurrentId(null);
     setName('');
     setSlug('');
+    setDivision('Access Automation');
+    setHeroImage('/assets/images/boom-barrier.png');
     setDescription('');
+    setSeoContent('');
+    setVisualSections([]);
     setSeoData({
       title: '',
       description: '',
@@ -85,7 +97,25 @@ export default function AdminCategoriesPage() {
     setCurrentId(cat.id);
     setName(cat.name);
     setSlug(cat.slug);
+    setDivision(cat.division || 'Access Automation');
+    setHeroImage(cat.heroImage || '/assets/images/boom-barrier.png');
     setDescription(cat.description || '');
+    setSeoContent(cat.title || cat.description || '');
+
+    try {
+      if (cat.highlightsJson) {
+        const parsed = JSON.parse(cat.highlightsJson);
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed[0]?.columns) {
+          setVisualSections(parsed);
+        } else {
+          setVisualSections([]);
+        }
+      } else {
+        setVisualSections([]);
+      }
+    } catch {
+      setVisualSections([]);
+    }
 
     const catUrl = activeTab === 'product' ? `/products/${cat.slug}/` : `/blog/category/${cat.slug}/`;
     setSeoData({
@@ -117,8 +147,8 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSave = async (e?: React.FormEvent, customSections?: PageSection[]) => {
+    if (e && e.preventDefault) e.preventDefault();
     setSubmitting(true);
     setFeedbackMsg('');
 
@@ -127,11 +157,17 @@ export default function AdminCategoriesPage() {
       const url = modalMode === 'create' ? endpoint : `${endpoint}?id=${currentId}`;
       const method = modalMode === 'create' ? 'POST' : 'PUT';
 
+      const activeSections = customSections || visualSections;
+
       const payload = {
         id: currentId,
         name,
         slug,
+        division,
+        heroImage,
         description,
+        title: seoContent,
+        highlightsJson: activeSections && activeSections.length > 0 ? JSON.stringify(activeSections) : undefined,
         ...(activeTab === 'blog' ? { type: 'blog' } : {}),
         seo: seoData,
       };
@@ -148,10 +184,12 @@ export default function AdminCategoriesPage() {
       }
 
       setFeedbackMsg(`Category saved successfully!`);
-      setTimeout(() => {
-        setIsModalOpen(false);
-        fetchAll();
-      }, 700);
+      if (modalMode === 'create' && data.category?.id) {
+        setCurrentId(data.category.id);
+        setModalMode('edit');
+      }
+      fetchAll();
+      setTimeout(() => setFeedbackMsg(''), 3000);
     } catch (err: any) {
       setFeedbackMsg(err.message || 'Error occurred');
     } finally {
@@ -292,34 +330,26 @@ export default function AdminCategoriesPage() {
         </table>
       </div>
 
-      {/* Modal */}
-      {isModalOpen && (
-        <div className="admin-modal-overlay">
-          <div className="admin-modal-card" style={{ maxWidth: '1000px', width: '95vw', maxHeight: '92vh', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.25rem 1.5rem', borderBottom: '1px solid #E5E7EB', flexShrink: 0 }}>
-              <div>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#111827' }}>
-                  {modalMode === 'create' ? `Add ${activeTab === 'product' ? 'Product' : 'Blog'} Category` : `Edit: ${name}`}
-                </h3>
-                <div style={{ fontSize: '0.78rem', color: '#6B7280', marginTop: '0.2rem' }}>
-                  Taxonomy Metadata &amp; Google Structured Breadcrumb Markup
-                </div>
-              </div>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.35rem', color: '#9CA3AF' }}
-              >
-                ✕
-              </button>
-            </div>
-
+      {/* Full-Screen Live Studio Modal (Category Editor + Visual Page Builder + Live Realtime Sync) */}
+      <FullScreenStudioModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={name || (modalMode === 'create' ? `Add ${activeTab === 'product' ? 'Product' : 'Blog'} Category` : 'Edit Category')}
+        slug={slug}
+        entityType="category"
+        liveUrl={activeTab === 'product' ? `/products/${slug}` : `/blog/category/${slug}`}
+        onSave={() => handleSave()}
+        saving={submitting}
+        saveMessage={feedbackMsg}
+        editorContent={
+          <div>
             {/* Modal Tab Switcher */}
-            <div style={{ display: 'flex', backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', padding: '0 1.5rem', flexShrink: 0 }}>
+            <div style={{ display: 'flex', backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', padding: '0 0.5rem', marginBottom: '1.25rem', borderRadius: 8 }}>
               <button
                 type="button"
                 onClick={() => setModalTab('details')}
                 style={{
-                  padding: '0.85rem 1.25rem',
+                  padding: '0.75rem 1.25rem',
                   fontSize: '0.88rem',
                   fontWeight: modalTab === 'details' ? 800 : 500,
                   color: modalTab === 'details' ? '#01358b' : '#64748B',
@@ -332,13 +362,13 @@ export default function AdminCategoriesPage() {
                   gap: '0.45rem',
                 }}
               >
-                🏷️ Category Details
+                🏷️ Category Details &amp; Content
               </button>
               <button
                 type="button"
                 onClick={() => setModalTab('seo')}
                 style={{
-                  padding: '0.85rem 1.25rem',
+                  padding: '0.75rem 1.25rem',
                   fontSize: '0.88rem',
                   fontWeight: modalTab === 'seo' ? 800 : 500,
                   color: modalTab === 'seo' ? '#01358b' : '#64748B',
@@ -355,22 +385,9 @@ export default function AdminCategoriesPage() {
               </button>
             </div>
 
-            <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
-              {feedbackMsg && (
-                <div style={{
-                  padding: '0.75rem 1rem',
-                  borderRadius: 8,
-                  marginBottom: '1rem',
-                  fontSize: '0.85rem',
-                  backgroundColor: feedbackMsg.includes('success') ? '#DCFCE7' : '#FEE2E2',
-                  color: feedbackMsg.includes('success') ? '#15803D' : '#B91C1C',
-                }}>
-                  {feedbackMsg}
-                </div>
-              )}
-
-              {modalTab === 'details' && (
-                <div>
+            {modalTab === 'details' && (
+              <div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
                   <div className="admin-form-group">
                     <label className="admin-label">Category Name *</label>
                     <input
@@ -379,7 +396,7 @@ export default function AdminCategoriesPage() {
                       value={name}
                       onChange={(e) => handleNameChange(e.target.value)}
                       className="admin-input"
-                      placeholder="e.g. Automatic Washing Systems"
+                      placeholder="e.g. Automatic Boom Barriers"
                     />
                   </div>
 
@@ -391,61 +408,109 @@ export default function AdminCategoriesPage() {
                       value={slug}
                       onChange={(e) => setSlug(e.target.value)}
                       className="admin-input"
-                    />
-                  </div>
-
-                  <div className="admin-form-group">
-                    <label className="admin-label">Description (SEO Content)</label>
-                    <textarea
-                      rows={5}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      className="admin-textarea"
-                      placeholder="Description displayed on category archives and search results..."
+                      placeholder="e.g. automatic-boom-barrier"
                     />
                   </div>
                 </div>
-              )}
 
-              {modalTab === 'seo' && (
-                <div>
-                  <SeoOptimizationPanel
-                    entityType={activeTab === 'product' ? 'product_category' : 'blog_category'}
-                    entityTitle={name}
-                    entitySlug={slug}
-                    contentHtml={description}
-                    initialSeo={seoData}
-                    onChange={(newSeo) => setSeoData(newSeo)}
+                {activeTab === 'product' && (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                    <div className="admin-form-group">
+                      <label className="admin-label">Division / Parent Category</label>
+                      <select
+                        value={division}
+                        onChange={(e) => setDivision(e.target.value)}
+                        className="admin-select"
+                      >
+                        <option value="Access Automation">Access Automation</option>
+                        <option value="Smart Parking">Smart Parking Systems</option>
+                        <option value="Accessories">Accessories &amp; Electronics</option>
+                        <option value="High Security">High Security &amp; Crash Barriers</option>
+                      </select>
+                    </div>
+
+                    <div className="admin-form-group">
+                      <label className="admin-label">Hero Banner Image URL</label>
+                      <input
+                        type="text"
+                        value={heroImage}
+                        onChange={(e) => setHeroImage(e.target.value)}
+                        className="admin-input"
+                        placeholder="/assets/images/boom-barrier.png"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="admin-form-group" style={{ marginBottom: '1.25rem' }}>
+                  <label className="admin-label">Category Subtitle / Description</label>
+                  <textarea
+                    rows={3}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    className="admin-textarea"
+                    placeholder="Brief description displayed on category hero banners and meta tags..."
                   />
                 </div>
-              )}
-            </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', borderTop: '1px solid #E5E7EB', backgroundColor: '#F8FAFC', flexShrink: 0 }}>
-              <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
-                Editing {activeTab === 'product' ? 'product' : 'blog'} category: <strong>/{slug || 'slug'}</strong>
+                {activeTab === 'product' && (
+                  <div className="admin-form-group">
+                    <label className="admin-label" style={{ fontWeight: 800, color: '#01358B' }}>
+                      SEO-Optimized Technical Copy &amp; Keyword Scope
+                    </label>
+                    <textarea
+                      rows={6}
+                      value={seoContent}
+                      onChange={(e) => setSeoContent(e.target.value)}
+                      className="admin-textarea"
+                      placeholder="Rich technical article content placed below hardware models grid on the category page..."
+                    />
+                  </div>
+                )}
               </div>
-              <div style={{ display: 'flex', gap: '0.75rem' }}>
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="admin-btn admin-btn-secondary"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  disabled={submitting}
-                  className="admin-btn admin-btn-primary"
-                >
-                  {submitting ? 'Saving...' : 'Save Category'}
-                </button>
+            )}
+
+            {modalTab === 'seo' && (
+              <div>
+                <SeoOptimizationPanel
+                  entityType={activeTab === 'product' ? 'product_category' : 'blog_category'}
+                  entityTitle={name}
+                  entitySlug={slug}
+                  contentHtml={description}
+                  initialSeo={seoData}
+                  onChange={(newSeo) => setSeoData(newSeo)}
+                />
               </div>
-            </div>
+            )}
           </div>
-        </div>
-      )}
+        }
+        livePreviewContent={
+          <CategoryLivePreview
+            name={name}
+            slug={slug}
+            division={division}
+            description={description}
+            heroImage={heroImage}
+            seoContent={seoContent}
+            visualSections={visualSections}
+          />
+        }
+        visualBuilderContent={
+          <VisualPageBuilder
+            embedded={true}
+            entityType="category"
+            initialTitle={name}
+            initialSlug={slug}
+            initialSections={visualSections}
+            onChangeSections={(s) => setVisualSections(s)}
+            onSave={async (d) => {
+              setVisualSections(d.sections);
+              await handleSave(undefined, d.sections);
+            }}
+            onClose={() => {}}
+          />
+        }
+      />
     </div>
   );
 }

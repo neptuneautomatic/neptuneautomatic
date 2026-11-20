@@ -5,6 +5,10 @@ import Link from 'next/link';
 import { adminFetch } from '@/lib/adminApi';
 import BlockEditor, { EditorBlock } from '@/components/seo/BlockEditor';
 import SeoOptimizationPanel, { SeoFormData } from '@/components/seo/SeoOptimizationPanel';
+import FullScreenStudioModal from '@/components/admin/studio/FullScreenStudioModal';
+import BlogPostLivePreview from '@/components/admin/studio/BlogPostLivePreview';
+import VisualPageBuilder from '@/components/admin/visual-builder/VisualPageBuilder';
+import { PageSection } from '@/components/admin/visual-builder/builderTypes';
 
 interface PostItem {
   id: string;
@@ -52,6 +56,7 @@ export default function AdminPostsPage() {
   const [readingTime, setReadingTime] = useState(5);
   const [categoryId, setCategoryId] = useState('');
   const [tagsInput, setTagsInput] = useState('');
+  const [visualSections, setVisualSections] = useState<PageSection[]>([]);
   const [seoData, setSeoData] = useState<SeoFormData>({
     schemaType: 'BlogPosting',
     robotsIndex: true,
@@ -105,6 +110,7 @@ export default function AdminPostsPage() {
     setExcerpt('');
     setContent('');
     setContentJson(null);
+    setVisualSections([]);
     setFeaturedImage('/assets/images/blog/blog-1.jpg');
     setStatus('published');
     setAuthorName('Neptune Editorial Team');
@@ -137,9 +143,22 @@ export default function AdminPostsPage() {
     setExcerpt(post.excerpt || '');
     setContent(post.contentHtml || post.content || '');
     try {
-      setContentJson(post.contentJson ? JSON.parse(post.contentJson) : null);
+      if (post.contentJson) {
+        const parsed = JSON.parse(post.contentJson);
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed[0]?.columns) {
+          setVisualSections(parsed);
+          setContentJson(null);
+        } else if (Array.isArray(parsed)) {
+          setContentJson(parsed);
+          setVisualSections([]);
+        }
+      } else {
+        setContentJson(null);
+        setVisualSections([]);
+      }
     } catch {
       setContentJson(null);
+      setVisualSections([]);
     }
     setFeaturedImage(post.featuredImage || '');
     setStatus(post.status);
@@ -203,8 +222,8 @@ export default function AdminPostsPage() {
     }
   };
 
-  const handleSavePost = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSavePost = async (e?: React.FormEvent, customSections?: PageSection[]) => {
+    if (e && e.preventDefault) e.preventDefault();
     setSubmitting(true);
     setFeedbackMsg('');
 
@@ -215,13 +234,16 @@ export default function AdminPostsPage() {
         .map(t => t.trim())
         .filter(Boolean);
 
+      const activeSections = customSections || visualSections;
+      const finalContentJson = activeSections && activeSections.length > 0 ? activeSections : contentJson;
+
       const payload = {
         title,
         slug,
         excerpt,
         contentHtml: content,
         content: content,
-        contentJson,
+        contentJson: finalContentJson,
         featuredImage,
         status,
         authorName,
@@ -246,12 +268,14 @@ export default function AdminPostsPage() {
       }
 
       setFeedbackMsg(`Article ${modalMode === 'create' ? 'published' : 'saved'} successfully!`);
-      setTimeout(() => {
-        setIsModalOpen(false);
-        fetchPosts();
-      }, 700);
+      if (modalMode === 'create' && data.post?.id) {
+        setCurrentId(data.post.id);
+        setModalMode('edit');
+      }
+      fetchPosts();
+      setTimeout(() => setFeedbackMsg(''), 3000);
     } catch (err: any) {
-      setFeedbackMsg(err.message || 'Error occurred');
+      setFeedbackMsg(err.message || 'Error saving post');
     } finally {
       setSubmitting(false);
     }
@@ -634,35 +658,27 @@ export default function AdminPostsPage() {
         </table>
       </div>
 
-      {/* Create / Edit Post Modal */}
-      {isModalOpen && (
-        <div className="admin-modal-overlay">
-          <div className="admin-modal-card" style={{ maxWidth: '1100px', width: '95vw', maxHeight: '92vh', display: 'flex', flexDirection: 'column' }}>
-            {/* Modal Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.25rem 1.5rem', borderBottom: '1px solid #E5E7EB', flexShrink: 0 }}>
-              <div>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#111827' }}>
-                  {modalMode === 'create' ? 'Create New Blog Post' : `Edit: ${title || 'Article'}`}
-                </h3>
-                <div style={{ fontSize: '0.78rem', color: '#6B7280', marginTop: '0.2rem' }}>
-                  Full WordPress-style Block Editor &amp; Rank Math-inspired On-Page SEO Engine
-                </div>
-              </div>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.35rem', color: '#9CA3AF', padding: '0.25rem 0.5rem' }}
-              >
-                ✕
-              </button>
-            </div>
-
+      {/* Full-Screen Live Studio Modal (Blog Editor + Visual Page Builder + Live Realtime Sync) */}
+      <FullScreenStudioModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={title || (modalMode === 'create' ? 'New Blog Article' : 'Edit Article')}
+        slug={slug}
+        entityType="post"
+        status={status}
+        liveUrl={`/blogs/${slug}`}
+        onSave={() => handleSavePost()}
+        saving={submitting}
+        saveMessage={feedbackMsg}
+        editorContent={
+          <div>
             {/* Modal Tab Switcher */}
-            <div style={{ display: 'flex', backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', padding: '0 1.5rem', flexShrink: 0 }}>
+            <div style={{ display: 'flex', backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', padding: '0 0.5rem', marginBottom: '1.25rem', borderRadius: 8 }}>
               <button
                 type="button"
                 onClick={() => setModalTab('content')}
                 style={{
-                  padding: '0.85rem 1.25rem',
+                  padding: '0.75rem 1.25rem',
                   fontSize: '0.88rem',
                   fontWeight: modalTab === 'content' ? 800 : 500,
                   color: modalTab === 'content' ? '#01358b' : '#64748B',
@@ -675,13 +691,13 @@ export default function AdminPostsPage() {
                   gap: '0.45rem',
                 }}
               >
-                ✍️ Content &amp; Visual Block Editor
+                ✍️ Article Content &amp; Visual Blocks
               </button>
               <button
                 type="button"
                 onClick={() => setModalTab('seo')}
                 style={{
-                  padding: '0.85rem 1.25rem',
+                  padding: '0.75rem 1.25rem',
                   fontSize: '0.88rem',
                   fontWeight: modalTab === 'seo' ? 800 : 500,
                   color: modalTab === 'seo' ? '#01358b' : '#64748B',
@@ -694,202 +710,189 @@ export default function AdminPostsPage() {
                   gap: '0.45rem',
                 }}
               >
-                🚀 SEO Optimization &amp; Schema Studio
+                🚀 SEO Engine &amp; Rich Snippets
               </button>
             </div>
 
-            {/* Modal Scrollable Body */}
-            <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
-              {feedbackMsg && (
-                <div style={{
-                  padding: '0.75rem 1rem',
-                  borderRadius: 8,
-                  marginBottom: '1rem',
-                  fontSize: '0.85rem',
-                  backgroundColor: feedbackMsg.includes('success') ? '#DCFCE7' : '#FEE2E2',
-                  color: feedbackMsg.includes('success') ? '#15803D' : '#B91C1C',
-                  border: `1px solid ${feedbackMsg.includes('success') ? '#86EFAC' : '#FCA5A5'}`,
-                }}>
-                  {feedbackMsg}
-                </div>
-              )}
-
-              {/* TAB 1: ARTICLE CONTENT & DETAILS */}
-              {modalTab === 'content' && (
-                <div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-                    <div className="admin-form-group">
-                      <label className="admin-label">Article Headline *</label>
-                      <input
-                        type="text"
-                        required
-                        value={title}
-                        onChange={(e) => handleTitleChange(e.target.value)}
-                        className="admin-input"
-                        placeholder="e.g. Next-Gen Automatic Wheel Washers for Mining"
-                      />
-                    </div>
-
-                    <div className="admin-form-group">
-                      <label className="admin-label">URL Slug *</label>
-                      <input
-                        type="text"
-                        required
-                        value={slug}
-                        onChange={(e) => setSlug(e.target.value)}
-                        className="admin-input"
-                      />
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
-                    <div className="admin-form-group">
-                      <label className="admin-label">Category</label>
-                      <select
-                        value={categoryId}
-                        onChange={(e) => setCategoryId(e.target.value)}
-                        className="admin-select"
-                      >
-                        <option value="">Select Category</option>
-                        {categories.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="admin-form-group">
-                      <label className="admin-label">Publishing Status</label>
-                      <select
-                        value={status}
-                        onChange={(e) => setStatus(e.target.value)}
-                        className="admin-select"
-                      >
-                        <option value="published">Published</option>
-                        <option value="draft">Draft</option>
-                      </select>
-                    </div>
-
-                    <div className="admin-form-group">
-                      <label className="admin-label">Est. Read Time (mins)</label>
-                      <input
-                        type="number"
-                        value={readingTime}
-                        onChange={(e) => setReadingTime(Number(e.target.value))}
-                        className="admin-input"
-                      />
-                    </div>
-
-                    <div className="admin-form-group">
-                      <label className="admin-label">Author Name</label>
-                      <input
-                        type="text"
-                        value={authorName}
-                        onChange={(e) => setAuthorName(e.target.value)}
-                        className="admin-input"
-                      />
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-                    <div className="admin-form-group">
-                      <label className="admin-label">Featured Image URL</label>
-                      <input
-                        type="text"
-                        value={featuredImage}
-                        onChange={(e) => setFeaturedImage(e.target.value)}
-                        className="admin-input"
-                        placeholder="/assets/images/blog/..."
-                      />
-                    </div>
-
-                    <div className="admin-form-group">
-                      <label className="admin-label">Tags (comma-separated)</label>
-                      <input
-                        type="text"
-                        value={tagsInput}
-                        onChange={(e) => setTagsInput(e.target.value)}
-                        className="admin-input"
-                        placeholder="Automotive, Mining, EPC, High Pressure Wash"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="admin-form-group" style={{ marginBottom: '1.25rem' }}>
-                    <label className="admin-label">Article Excerpt (Summary)</label>
-                    <textarea
-                      rows={2}
-                      value={excerpt}
-                      onChange={(e) => setExcerpt(e.target.value)}
-                      className="admin-textarea"
-                      placeholder="Brief summary displayed on blog cards, search snippets, and social shares..."
-                    />
-                  </div>
-
-                  {/* Visual Block Builder */}
+            {/* TAB 1: ARTICLE CONTENT & DETAILS */}
+            {modalTab === 'content' && (
+              <div>
+                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
                   <div className="admin-form-group">
-                    <label className="admin-label" style={{ fontSize: '0.95rem', fontWeight: 800, color: '#0F172A', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                      🧱 Article Body Content (Visual Block Editor)
-                    </label>
-                    <BlockEditor
-                      initialHtml={content}
-                      initialJson={contentJson ? JSON.stringify(contentJson) : undefined}
-                      onChange={(newHtml, newJson) => {
-                        setContent(newHtml);
-                        setContentJson(newJson);
-                      }}
+                    <label className="admin-label">Article Headline *</label>
+                    <input
+                      type="text"
+                      required
+                      value={title}
+                      onChange={(e) => handleTitleChange(e.target.value)}
+                      className="admin-input"
+                      placeholder="e.g. Next-Gen Automatic Wheel Washers for Mining"
+                    />
+                  </div>
+
+                  <div className="admin-form-group">
+                    <label className="admin-label">URL Slug *</label>
+                    <input
+                      type="text"
+                      required
+                      value={slug}
+                      onChange={(e) => setSlug(e.target.value)}
+                      className="admin-input"
                     />
                   </div>
                 </div>
-              )}
 
-              {/* TAB 2: SEO OPTIMIZATION & SCHEMA STUDIO */}
-              {modalTab === 'seo' && (
-                <div>
-                  <SeoOptimizationPanel
-                    entityType="post"
-                    entityTitle={title}
-                    entitySlug={slug}
-                    contentHtml={content}
-                    featuredImage={featuredImage}
-                    initialSeo={seoData}
-                    onChange={(newSeo) => setSeoData(newSeo)}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">Category</label>
+                    <select
+                      value={categoryId}
+                      onChange={(e) => setCategoryId(e.target.value)}
+                      className="admin-select"
+                    >
+                      <option value="">Select Category</option>
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="admin-form-group">
+                    <label className="admin-label">Publishing Status</label>
+                    <select
+                      value={status}
+                      onChange={(e) => setStatus(e.target.value)}
+                      className="admin-select"
+                    >
+                      <option value="published">Published</option>
+                      <option value="draft">Draft</option>
+                    </select>
+                  </div>
+
+                  <div className="admin-form-group">
+                    <label className="admin-label">Est. Read Time (mins)</label>
+                    <input
+                      type="number"
+                      value={readingTime}
+                      onChange={(e) => setReadingTime(Number(e.target.value))}
+                      className="admin-input"
+                    />
+                  </div>
+
+                  <div className="admin-form-group">
+                    <label className="admin-label">Author Name</label>
+                    <input
+                      type="text"
+                      value={authorName}
+                      onChange={(e) => setAuthorName(e.target.value)}
+                      className="admin-input"
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">Featured Image URL</label>
+                    <input
+                      type="text"
+                      value={featuredImage}
+                      onChange={(e) => setFeaturedImage(e.target.value)}
+                      className="admin-input"
+                      placeholder="/assets/images/blog/..."
+                    />
+                  </div>
+
+                  <div className="admin-form-group">
+                    <label className="admin-label">Tags (comma-separated)</label>
+                    <input
+                      type="text"
+                      value={tagsInput}
+                      onChange={(e) => setTagsInput(e.target.value)}
+                      className="admin-input"
+                      placeholder="Automotive, Mining, EPC, High Pressure Wash"
+                    />
+                  </div>
+                </div>
+
+                <div className="admin-form-group" style={{ marginBottom: '1.25rem' }}>
+                  <label className="admin-label">Article Excerpt (Summary)</label>
+                  <textarea
+                    rows={2}
+                    value={excerpt}
+                    onChange={(e) => setExcerpt(e.target.value)}
+                    className="admin-textarea"
+                    placeholder="Brief summary displayed on blog cards, search snippets, and social shares..."
                   />
                 </div>
-              )}
-            </div>
 
-            {/* Modal Footer */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', borderTop: '1px solid #E5E7EB', backgroundColor: '#F8FAFC', flexShrink: 0 }}>
-              <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
-                {modalTab === 'content' ? (
-                  <span>Need to audit rankings? Switch to <strong>SEO Optimization &amp; Schema</strong> tab.</span>
-                ) : (
-                  <span>Editing meta &amp; rich snippets for: <strong>/blogs/{slug || 'post-slug'}</strong></span>
-                )}
+                {/* Visual Block Builder */}
+                <div className="admin-form-group">
+                  <label className="admin-label" style={{ fontSize: '0.95rem', fontWeight: 800, color: '#0F172A', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                    🧱 Article Body Content (Visual Block Editor)
+                  </label>
+                  <BlockEditor
+                    initialHtml={content}
+                    initialJson={contentJson ? JSON.stringify(contentJson) : undefined}
+                    onChange={(newHtml, newJson) => {
+                      setContent(newHtml);
+                      setContentJson(newJson);
+                    }}
+                  />
+                </div>
               </div>
-              <div style={{ display: 'flex', gap: '0.75rem' }}>
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="admin-btn admin-btn-secondary"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSavePost}
-                  disabled={submitting}
-                  className="admin-btn admin-btn-primary"
-                >
-                  {submitting ? 'Saving...' : modalMode === 'create' ? 'Publish Article' : 'Save Changes'}
-                </button>
+            )}
+
+            {/* TAB 2: SEO OPTIMIZATION & SCHEMA STUDIO */}
+            {modalTab === 'seo' && (
+              <div>
+                <SeoOptimizationPanel
+                  entityType="post"
+                  entityTitle={title}
+                  entitySlug={slug}
+                  contentHtml={content}
+                  featuredImage={featuredImage}
+                  initialSeo={seoData}
+                  onChange={(newSeo) => setSeoData(newSeo)}
+                />
               </div>
-            </div>
+            )}
           </div>
-        </div>
-      )}
+        }
+        livePreviewContent={
+          <BlogPostLivePreview
+            title={title}
+            slug={slug}
+            excerpt={excerpt}
+            content={content}
+            contentHtml={content}
+            contentJson={contentJson}
+            featuredImage={featuredImage}
+            authorName={authorName}
+            readingTime={readingTime}
+            categoryName={categories.find((c) => c.id === categoryId)?.name || 'Security & Access Automation'}
+            tags={tagsInput.split(',').map((t) => t.trim()).filter(Boolean)}
+            status={status}
+            visualSections={visualSections}
+          />
+        }
+        visualBuilderContent={
+          <VisualPageBuilder
+            embedded={true}
+            entityType="post"
+            initialTitle={title}
+            initialSlug={slug}
+            initialSections={visualSections}
+            onChangeSections={(newSecs) => setVisualSections(newSecs)}
+            onSave={async (d) => {
+              setVisualSections(d.sections);
+              await handleSavePost(undefined, d.sections);
+            }}
+            onClose={() => {}}
+          />
+        }
+      />
     </div>
   );
 }

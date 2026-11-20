@@ -15,6 +15,97 @@ export default function AdminSettingsPage() {
   const [sendingTest, setSendingTest] = useState(false);
   const [testResult, setTestResult] = useState<{ success?: boolean; message?: string } | null>(null);
 
+  // Google OAuth Manual Code Exchange State
+  const [manualAuthCode, setManualAuthCode] = useState('');
+  const [exchangingCode, setExchangingCode] = useState(false);
+  const [oauthFeedback, setOauthFeedback] = useState<{ success?: boolean; message?: string } | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab');
+      if (tabParam === 'email' || tabParam === 'general' || tabParam === 'contact' || tabParam === 'social' || tabParam === 'system') {
+        setActiveTab(tabParam as any);
+      }
+      if (params.get('google_connected') === 'true') {
+        setOauthFeedback({ success: true, message: 'Google Mailer account successfully authorized and connected!' });
+      } else if (params.get('oauth_error')) {
+        setOauthFeedback({ success: false, message: `Google Authorization Error: ${params.get('oauth_error')}` });
+      }
+    }
+  }, []);
+
+  const handleConnectGoogle = async () => {
+    const clientId = settings['google_client_id'];
+    const redirectUri = settings['google_redirect_uri'] || (typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback');
+
+    if (!clientId) {
+      alert('Please enter your Google Client ID first before authorizing.');
+      return;
+    }
+
+    try {
+      // Save settings first
+      await adminFetch('/api/settings/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          settings: {
+            ...settings,
+            google_redirect_uri: redirectUri,
+            mailer_type: 'google_oauth2',
+          },
+        }),
+      });
+
+      const res = await adminFetch(`/api/auth/google?clientId=${encodeURIComponent(clientId)}&redirectUri=${encodeURIComponent(redirectUri)}`);
+      const data = await res.json();
+      if (data.authUrl) {
+        window.location.href = data.authUrl;
+      } else {
+        alert(data.error || 'Failed to generate Google authorization URL');
+      }
+    } catch (err: any) {
+      alert(err.message || 'Error communicating with Google OAuth endpoint');
+    }
+  };
+
+  const handleExchangeManualCode = async () => {
+    if (!manualAuthCode) {
+      alert('Please paste the authorization code provided by Google.');
+      return;
+    }
+    setExchangingCode(true);
+    setOauthFeedback(null);
+
+    try {
+      const redirectUri = settings['google_redirect_uri'] || (typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback');
+      const res = await adminFetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: manualAuthCode.trim(),
+          clientId: settings['google_client_id'],
+          clientSecret: settings['google_client_secret'],
+          redirectUri,
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        setOauthFeedback({ success: true, message: 'Google Mailer successfully authorized and tokens stored!' });
+        setManualAuthCode('');
+        fetchSettings();
+      } else {
+        setOauthFeedback({ success: false, message: data.error || 'Failed to exchange authorization code' });
+      }
+    } catch (e: any) {
+      setOauthFeedback({ success: false, message: e.message || 'Error exchanging authorization code' });
+    } finally {
+      setExchangingCode(false);
+    }
+  };
+
   const fetchSettings = async () => {
     try {
       setLoading(true);
@@ -353,21 +444,48 @@ export default function AdminSettingsPage() {
 
       {/* Tab 4: Email & Form Notifications */}
       {activeTab === 'email' && (
-        <div className="admin-card" style={{ maxWidth: '820px' }}>
+        <div className="admin-card" style={{ maxWidth: '860px' }}>
           <div className="admin-card-header" style={{ marginBottom: '1.25rem' }}>
-            <h3 className="admin-card-title">Email Delivery & Automated Form Notifications</h3>
+            <h3 className="admin-card-title">Email Delivery &amp; Automated Form Notifications</h3>
             <p style={{ fontSize: '0.8rem', color: '#6B7280', margin: '4px 0 0 0' }}>
-              Configure outbound SMTP credentials, the official Neptune sender email, internal lead alerts, and automated customer confirmation receipts.
+              Configure outbound Google Mailer (OAuth2 or App Password), custom SMTP credentials, internal lead dispatch, and automated client receipts.
             </p>
           </div>
+
+          {oauthFeedback && (
+            <div
+              style={{
+                padding: '0.85rem 1.25rem',
+                borderRadius: 8,
+                marginBottom: '1.25rem',
+                fontSize: '0.85rem',
+                fontWeight: 600,
+                backgroundColor: oauthFeedback.success ? '#DCFCE7' : '#FEE2E2',
+                color: oauthFeedback.success ? '#15803D' : '#B91C1C',
+                border: `1px solid ${oauthFeedback.success ? '#86EFAC' : '#FCA5A5'}`,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <span>{oauthFeedback.success ? '✓ ' : '⚠ '} {oauthFeedback.message}</span>
+              <button
+                type="button"
+                onClick={() => setOauthFeedback(null)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 800, color: 'inherit' }}
+              >
+                ✕
+              </button>
+            </div>
+          )}
 
           <div style={{ padding: '1rem', backgroundColor: '#EFF6FF', borderRadius: 8, border: '1px solid #BFDBFE', marginBottom: '1.5rem', display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
             <span style={{ fontSize: '1.25rem' }}>📧</span>
             <div style={{ fontSize: '0.82rem', color: '#1E40AF', lineHeight: 1.5 }}>
-              <strong>Automated Dual-Email Flow:</strong> Whenever any visitor submits any form on the website (Contact Us, Product Quotations/RFQ, Event RSVPs, or Ask Neptune AI), the system will automatically:
+              <strong>Automated Dual-Email Flow:</strong> Whenever any visitor submits any form on the website (Contact Us, Quotation/RFQ, Event RSVPs, AI Inquiry), the system will:
               <ul style={{ margin: '4px 0 0 1rem', padding: 0 }}>
-                <li>Send an internal lead alert with all user-entered details from <code>{settings['mail_from_address'] || 'connect@neptuneautomatic.com'}</code> to your internal team email.</li>
-                <li>Send an immediate branded confirmation email to the client&apos;s email acknowledging receipt of their enquiry.</li>
+                <li>Send an internal lead alert with all user-entered details from <code>{settings['mail_from_address'] || 'connect@neptuneautomatic.com'}</code> to your internal staff email.</li>
+                <li>Send an immediate branded confirmation email to the person who submitted the form.</li>
               </ul>
             </div>
           </div>
@@ -409,75 +527,312 @@ export default function AdminSettingsPage() {
               className="admin-input"
             />
             <p style={{ fontSize: '0.72rem', color: '#6B7280', margin: '3px 0 0 0' }}>
-              Where new lead inquiries and RFQ submissions are forwarded to.
+              Where new lead inquiries, CAD requests, and RFQ submissions are delivered.
             </p>
           </div>
 
           <hr style={{ border: 'none', borderTop: '1px solid #E5E7EB', margin: '1.5rem 0' }} />
 
-          <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#111827', margin: '0 0 0.75rem 0' }}>
-            Outbound SMTP Server Configuration
-          </h4>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '1rem' }}>
-            <div className="admin-form-group">
-              <label className="admin-label">SMTP Host / Server</label>
-              <input
-                type="text"
-                value={settings['smtp_host'] || ''}
-                onChange={(e) => handleChange('smtp_host', e.target.value)}
-                placeholder="smtp.gmail.com or mail.neptuneautomatic.com"
-                className="admin-input"
-              />
-            </div>
-
-            <div className="admin-form-group">
-              <label className="admin-label">SMTP Port</label>
-              <input
-                type="number"
-                value={settings['smtp_port'] || '587'}
-                onChange={(e) => handleChange('smtp_port', e.target.value)}
-                placeholder="587"
-                className="admin-input"
-              />
-            </div>
-
-            <div className="admin-form-group">
-              <label className="admin-label">Encryption (TLS/SSL)</label>
-              <select
-                value={settings['smtp_secure'] === 'true' ? 'true' : 'false'}
-                onChange={(e) => handleChange('smtp_secure', e.target.value)}
-                className="admin-select"
-              >
-                <option value="false">STARTTLS (Port 587)</option>
-                <option value="true">SSL / TLS (Port 465)</option>
-              </select>
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <div className="admin-form-group">
-              <label className="admin-label">SMTP Username / Auth Email</label>
-              <input
-                type="text"
-                value={settings['smtp_user'] || ''}
-                onChange={(e) => handleChange('smtp_user', e.target.value)}
-                placeholder="connect@neptuneautomatic.com"
-                className="admin-input"
-              />
-            </div>
-
-            <div className="admin-form-group">
-              <label className="admin-label">SMTP Password / App Secret</label>
-              <input
-                type="password"
-                value={settings['smtp_pass'] || ''}
-                onChange={(e) => handleChange('smtp_pass', e.target.value)}
-                placeholder="••••••••••••••••"
-                className="admin-input"
-              />
+          {/* Mailer Provider Selector */}
+          <div style={{ marginBottom: '1.5rem' }}>
+            <label className="admin-label" style={{ fontSize: '0.95rem', fontWeight: 800, color: '#111827' }}>
+              Select Outbound Email Provider
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
+              {[
+                { id: 'google_oauth2', label: 'Google Mailer (OAuth2)', desc: 'Official Client ID & Secret API integration' },
+                { id: 'google_app_password', label: 'Google Workspace (App Password)', desc: 'Direct smtp.gmail.com with 16-char App Password' },
+                { id: 'smtp', label: 'Custom Outbound SMTP', desc: 'Standard enterprise mail server (Host, Port, TLS)' },
+              ].map((p) => {
+                const isSelected = (settings['mailer_type'] || 'smtp') === p.id;
+                return (
+                  <div
+                    key={p.id}
+                    onClick={() => handleChange('mailer_type', p.id)}
+                    style={{
+                      padding: '1rem',
+                      borderRadius: 8,
+                      border: `2px solid ${isSelected ? '#01358B' : '#E2E8F0'}`,
+                      backgroundColor: isSelected ? '#EFF6FF' : '#FFFFFF',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, fontSize: '0.88rem', color: isSelected ? '#01358B' : '#1E293B' }}>
+                      <input
+                        type="radio"
+                        name="mailer_type"
+                        checked={isSelected}
+                        onChange={() => handleChange('mailer_type', p.id)}
+                        style={{ cursor: 'pointer' }}
+                      />
+                      <span>{p.label}</span>
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '4px', marginLeft: '1.4rem' }}>
+                      {p.desc}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
+
+          {/* 1. Google Mailer (OAuth2) Panel */}
+          {(settings['mailer_type'] === 'google_oauth2' || (!settings['mailer_type'] && settings['google_client_id'])) && (
+            <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '1.25rem', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <h4 style={{ fontSize: '0.95rem', fontWeight: 800, color: '#0F172A', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>🔐 Google Mailer OAuth2 API Configuration</span>
+                </h4>
+                <div>
+                  {settings['google_refresh_token'] ? (
+                    <span style={{ background: '#DCFCE7', color: '#15803D', fontSize: '0.75rem', fontWeight: 700, padding: '0.3rem 0.65rem', borderRadius: 999 }}>
+                      🟢 Google Mailer Authorized &amp; Active
+                    </span>
+                  ) : (
+                    <span style={{ background: '#FEF3C7', color: '#D97706', fontSize: '0.75rem', fontWeight: 700, padding: '0.3rem 0.65rem', borderRadius: 999 }}>
+                      🟡 Authorization Pending
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="admin-form-group">
+                <label className="admin-label">Google Client ID *</label>
+                <input
+                  type="text"
+                  value={settings['google_client_id'] || ''}
+                  onChange={(e) => handleChange('google_client_id', e.target.value)}
+                  placeholder="e.g. 123456789012-abcde.apps.googleusercontent.com"
+                  className="admin-input"
+                  style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}
+                />
+              </div>
+
+              <div className="admin-form-group">
+                <label className="admin-label">Google Client Secret *</label>
+                <input
+                  type="password"
+                  value={settings['google_client_secret'] || ''}
+                  onChange={(e) => handleChange('google_client_secret', e.target.value)}
+                  placeholder="e.g. GOCSPX-xxxxxxxxxxxxxxxxxxxxxxxx"
+                  className="admin-input"
+                  style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}
+                />
+              </div>
+
+              <div className="admin-form-group">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <label className="admin-label">Authorized Redirect URI</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const uri = settings['google_redirect_uri'] || (typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback');
+                      navigator.clipboard.writeText(uri);
+                      alert('Redirect URI copied to clipboard!');
+                    }}
+                    style={{ background: 'none', border: 'none', color: '#01358B', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
+                  >
+                    📋 Copy URI
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={settings['google_redirect_uri'] || (typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback')}
+                  onChange={(e) => handleChange('google_redirect_uri', e.target.value)}
+                  placeholder="http://localhost:8080/api/auth/google/callback"
+                  className="admin-input"
+                  style={{ fontFamily: 'monospace', fontSize: '0.85rem', backgroundColor: '#F1F5F9' }}
+                />
+                <p style={{ fontSize: '0.72rem', color: '#64748B', margin: '3px 0 0 0' }}>
+                  Ensure this exact URI is listed under <strong>Authorized redirect URIs</strong> in your Google Cloud Console Credentials.
+                </p>
+              </div>
+
+              {/* Action: Authorize Google Account Button */}
+              <div style={{ marginTop: '1.25rem', padding: '1rem', background: '#FFFFFF', border: '1px solid #CBD5E1', borderRadius: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#0F172A' }}>
+                    Connect Neptune Google Account
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                    Clicking below will save your settings and open Google consent to approve mail dispatch.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleConnectGoogle}
+                  className="admin-btn admin-btn-primary"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                >
+                  <span>🔐 Authorize with Google</span>
+                </button>
+              </div>
+
+              {/* Direct Code / Refresh Token Entry Fallback */}
+              <div style={{ marginTop: '1rem', borderTop: '1px dashed #E2E8F0', paddingTop: '1rem' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '0.5rem' }}>
+                  Alternative: Direct Code or Refresh Token Exchange
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <input
+                    type="text"
+                    value={manualAuthCode}
+                    onChange={(e) => setManualAuthCode(e.target.value)}
+                    placeholder="Paste Google Authorization Code (4/0A...)"
+                    className="admin-input"
+                    style={{ flex: 1, minWidth: '240px', fontSize: '0.8rem', fontFamily: 'monospace' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleExchangeManualCode}
+                    disabled={exchangingCode}
+                    className="admin-btn admin-btn-secondary admin-btn-sm"
+                  >
+                    {exchangingCode ? 'Exchanging...' : 'Exchange Code & Store Token'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 2. Google Workspace (App Password) Panel */}
+          {settings['mailer_type'] === 'google_app_password' && (
+            <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '1.25rem', marginBottom: '1.5rem' }}>
+              <h4 style={{ fontSize: '0.95rem', fontWeight: 800, color: '#0F172A', margin: '0 0 0.5rem 0' }}>
+                🔑 Google Workspace / Gmail App Password Setup
+              </h4>
+              <p style={{ fontSize: '0.78rem', color: '#475569', margin: '0 0 1rem 0', lineHeight: 1.5 }}>
+                Generate a 16-character App Password from Google Account &rarr; Security &rarr; 2-Step Verification &rarr; App Passwords. This allows instant 100% reliable sending without OAuth token expiration.
+              </p>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div className="admin-form-group">
+                  <label className="admin-label">Gmail / Google Workspace Email</label>
+                  <input
+                    type="text"
+                    value={settings['smtp_user'] || 'connect@neptuneautomatic.com'}
+                    onChange={(e) => handleChange('smtp_user', e.target.value)}
+                    placeholder="connect@neptuneautomatic.com"
+                    className="admin-input"
+                  />
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-label">16-Character Google App Password</label>
+                  <input
+                    type="password"
+                    value={settings['smtp_pass'] || ''}
+                    onChange={(e) => handleChange('smtp_pass', e.target.value)}
+                    placeholder="xxxx xxxx xxxx xxxx"
+                    className="admin-input"
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '1rem' }}>
+                <div className="admin-form-group">
+                  <label className="admin-label">SMTP Host</label>
+                  <input
+                    type="text"
+                    value="smtp.gmail.com"
+                    readOnly
+                    className="admin-input"
+                    style={{ backgroundColor: '#F1F5F9' }}
+                  />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label">SMTP Port</label>
+                  <input
+                    type="text"
+                    value="465"
+                    readOnly
+                    className="admin-input"
+                    style={{ backgroundColor: '#F1F5F9' }}
+                  />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label">Security</label>
+                  <input
+                    type="text"
+                    value="SSL / TLS"
+                    readOnly
+                    className="admin-input"
+                    style={{ backgroundColor: '#F1F5F9' }}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 3. Custom SMTP Panel */}
+          {settings['mailer_type'] === 'smtp' && (
+            <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '1.25rem', marginBottom: '1.5rem' }}>
+              <h4 style={{ fontSize: '0.95rem', fontWeight: 800, color: '#0F172A', margin: '0 0 1rem 0' }}>
+                ⚙️ Custom Outbound SMTP Server Configuration
+              </h4>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '1rem' }}>
+                <div className="admin-form-group">
+                  <label className="admin-label">SMTP Host / Server</label>
+                  <input
+                    type="text"
+                    value={settings['smtp_host'] || ''}
+                    onChange={(e) => handleChange('smtp_host', e.target.value)}
+                    placeholder="mail.neptuneautomatic.com or smtp.office365.com"
+                    className="admin-input"
+                  />
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-label">SMTP Port</label>
+                  <input
+                    type="number"
+                    value={settings['smtp_port'] || '587'}
+                    onChange={(e) => handleChange('smtp_port', e.target.value)}
+                    placeholder="587"
+                    className="admin-input"
+                  />
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-label">Encryption (TLS/SSL)</label>
+                  <select
+                    value={settings['smtp_secure'] === 'true' ? 'true' : 'false'}
+                    onChange={(e) => handleChange('smtp_secure', e.target.value)}
+                    className="admin-select"
+                  >
+                    <option value="false">STARTTLS (Port 587)</option>
+                    <option value="true">SSL / TLS (Port 465)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div className="admin-form-group">
+                  <label className="admin-label">SMTP Username / Auth User</label>
+                  <input
+                    type="text"
+                    value={settings['smtp_user'] || ''}
+                    onChange={(e) => handleChange('smtp_user', e.target.value)}
+                    placeholder="connect@neptuneautomatic.com"
+                    className="admin-input"
+                  />
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-label">SMTP Password</label>
+                  <input
+                    type="password"
+                    value={settings['smtp_pass'] || ''}
+                    onChange={(e) => handleChange('smtp_pass', e.target.value)}
+                    placeholder="••••••••••••••••"
+                    className="admin-input"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
           <hr style={{ border: 'none', borderTop: '1px solid #E5E7EB', margin: '1.5rem 0' }} />
 
@@ -522,7 +877,7 @@ export default function AdminSettingsPage() {
               ⚡ Send Test Email Verification
             </h5>
             <p style={{ margin: '0 0 0.75rem 0', fontSize: '0.78rem', color: '#64748B' }}>
-              Send an immediate test message from <strong>{settings['mail_from_address'] || 'connect@neptuneautomatic.com'}</strong> to verify your SMTP configuration.
+              Send an immediate test message from <strong>{settings['mail_from_address'] || 'connect@neptuneautomatic.com'}</strong> to verify your active provider configuration.
             </p>
 
             <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
