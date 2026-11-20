@@ -20,7 +20,7 @@ const LEADERS: LeaderProfile[] = [
     name: 'Mr. Deepak Kapoor',
     role: 'Founder, Chairman & Managing Director — Neptune Group',
     tenure: '30+ Years Industry Leadership',
-    image: '/assets/images/video-thumb-leadership-interview.jpg',
+    image: 'https://www.neptuneautomatic.com/wp-content/uploads/Untitled-design-55.png.webp',
     bio: [
       'Mr. Deepak Kapoor is the visionary Founder, Chairman & Managing Director of the NEPTUNE GROUP, the driving force behind Neptune’s distinction in Smart Energy Management, Power Quality, and Industrial Automation across India.',
       'With over three decades of experience, he established the Group of Companies as a trusted name in intelligent electrical switchboards, power-factor correction devices, and energy-saving systems, guided by the enduring ethos of "I Love Energy."',
@@ -39,7 +39,7 @@ const LEADERS: LeaderProfile[] = [
     name: 'Mr. Rahul Kumar',
     role: 'Director of Marketing & Sales — Neptune Automatic',
     tenure: '20+ Years Fire & Security Expertise',
-    image: '/assets/images/video-thumb-security-access.jpg',
+    image: 'https://www.neptuneautomatic.com/wp-content/uploads/Untitled-design-56.png.webp',
     bio: [
       'Mr. Rahul Kumar is the Director of Marketing & Sales at NEPTUNE AUTOMATIC, bringing over two decades of deep commercial and technical expertise across the Fire, Life Safety, and Electronic Security landscape.',
       'A strategic visionary, Mr. Kumar has spearheaded key product launches under Neptune’s "Make in India" charter, including ASTM M50 crash-rated bollards, high-speed BLDC boom barriers, and cloud-connected telemetry road blockers.',
@@ -178,60 +178,28 @@ export default function LeadershipView() {
         {/* Leaders Profiles */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3.5rem', marginBottom: '4rem' }}>
           {LEADERS.map((leader, idx) => (
-            <div
-              key={idx}
-              style={{
-                background: '#FFFFFF',
-                border: '1px solid var(--theme-border)',
-                borderRadius: 'var(--radius-lg)',
-                padding: '2.5rem',
-                boxShadow: '0 8px 24px rgba(10, 17, 40, 0.06)',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-                gap: '2.5rem',
-                alignItems: 'start',
-              }}
-            >
+            <div key={idx}>
               {/* Leader Photo & Accolade */}
               <div>
-                <div
-                  style={{
-                    position: 'relative',
-                    width: '100%',
-                    height: '380px',
-                    borderRadius: 'var(--radius-md)',
-                    overflow: 'hidden',
-                    background: '#0A1128',
-                    marginBottom: '1.25rem',
-                  }}
-                >
+                <div style={{ marginBottom: '1.25rem' }}>
                   <Image
                     src={leader.image}
                     alt={leader.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 450px"
-                    style={{ objectFit: 'cover' }}
+                    width={341}
+                    height={378}
+                    style={{ maxWidth: '100%', height: 'auto', display: 'block' }}
                   />
                   <div
                     style={{
-                      position: 'absolute',
-                      inset: 0,
-                      background: 'linear-gradient(to top, rgba(10, 17, 40, 0.8) 0%, transparent 60%)',
-                    }}
-                  />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      bottom: '16px',
-                      left: '16px',
-                      right: '16px',
-                      color: '#FFFFFF',
-                      background: 'rgba(1, 53, 139, 0.85)',
-                      backdropFilter: 'blur(4px)',
-                      padding: '0.5rem 1rem',
+                      color: 'var(--color-logo-blue)',
+                      background: 'rgba(1, 53, 139, 0.08)',
+                      border: '1px solid rgba(1, 53, 139, 0.2)',
+                      padding: '0.45rem 0.85rem',
                       borderRadius: 'var(--radius-sm)',
-                      fontSize: '0.85rem',
+                      fontSize: '0.8125rem',
                       fontWeight: 700,
+                      marginTop: '0.75rem',
+                      display: 'inline-block',
                     }}
                   >
                     {leader.tenure}
