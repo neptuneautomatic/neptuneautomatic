@@ -969,10 +969,44 @@ export default function FloatingActions() {
       )}
 
       {/* =========================================================================
-          3. FLOATING ACTION BUTTONS STACK (Bottom-Right)
+          3. FLOATING ACTION BUTTONS ROW (Bottom-Right Horizontal Arrangement)
          ========================================================================= */}
       <aside className="floating-actions-container" aria-label="Quick Actions">
-        {/* Button 1: AI Chatbot Button */}
+        {/* Button 1: Scroll Up Button (Only visible when user scrolled down > 280px) */}
+        {showScrollTop && (
+          <button
+            type="button"
+            className="floating-action-btn floating-scroll-btn"
+            onClick={scrollToTop}
+            aria-label="Scroll back to top"
+            title="Scroll to Top"
+          >
+            <span className="floating-tooltip">Scroll to Top</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="18 15 12 9 6 15" />
+            </svg>
+          </button>
+        )}
+
+        {/* Button 2: Call Button */}
+        <button
+          id="floating-call-toggle-btn"
+          type="button"
+          className="floating-action-btn floating-call-btn"
+          onClick={() => {
+            setIsCallOpen((prev) => !prev);
+            if (isAiOpen) setIsAiOpen(false);
+          }}
+          aria-label="Direct Phone & Consultation"
+          title="Call Neptune Engineering: +91 8010 807 000"
+        >
+          <span className="floating-tooltip">Call +91 8010 807 000</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+        </button>
+
+        {/* Button 3: AI Chatbot Button */}
         <button
           id="floating-ai-toggle-btn"
           type="button"
@@ -998,45 +1032,6 @@ export default function FloatingActions() {
               <path d="M10 9h4" strokeWidth="2" />
             </svg>
           )}
-        </button>
-
-        {/* Button 2: Call Button */}
-        <button
-          id="floating-call-toggle-btn"
-          type="button"
-          className="floating-action-btn floating-call-btn"
-          onClick={() => {
-            setIsCallOpen((prev) => !prev);
-            if (isAiOpen) setIsAiOpen(false);
-          }}
-          aria-label="Direct Phone & Consultation"
-          title="Call Neptune Engineering: +91 8010 807 000"
-        >
-          <span className="floating-tooltip">Call +91 8010 807 000</span>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-          </svg>
-        </button>
-
-        {/* Button 3: Scroll Up Button (Only visible when user scrolled down > 280px) */}
-        <button
-          type="button"
-          className="floating-action-btn floating-scroll-btn"
-          onClick={scrollToTop}
-          aria-label="Scroll back to top"
-          title="Scroll to Top"
-          style={{
-            opacity: showScrollTop ? 1 : 0,
-            visibility: showScrollTop ? 'visible' : 'hidden',
-            transform: showScrollTop ? 'scale(1)' : 'scale(0.8)',
-            pointerEvents: showScrollTop ? 'auto' : 'none',
-            transition: 'opacity 0.25s ease, transform 0.25s ease, visibility 0.25s',
-          }}
-        >
-          <span className="floating-tooltip">Scroll to Top</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="18 15 12 9 6 15" />
-          </svg>
         </button>
       </aside>
     </>
