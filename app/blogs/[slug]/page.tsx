@@ -103,6 +103,24 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
         ? new Date(dbPost.publishedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
         : new Date(dbPost.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
+      let parsedTakeaways: string[] | undefined = undefined;
+      if (dbPost.keyTakeaways) {
+        try {
+          if (dbPost.keyTakeaways.trim().startsWith('[')) {
+            const arr = JSON.parse(dbPost.keyTakeaways);
+            if (Array.isArray(arr) && arr.length > 0) {
+              parsedTakeaways = arr.map(String).filter(Boolean);
+            }
+          }
+        } catch {}
+        if (!parsedTakeaways) {
+          parsedTakeaways = dbPost.keyTakeaways
+            .split('\n')
+            .map((s: string) => s.replace(/^[•\-\*]\s*/, '').trim())
+            .filter(Boolean);
+        }
+      }
+
       if (post) {
         post = {
           ...post,
@@ -112,6 +130,7 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
           category: catName,
           image: dbPost.featuredImage || post.image,
           readTime: dbPost.readTime || post.readTime,
+          keyTakeaways: parsedTakeaways && parsedTakeaways.length > 0 ? parsedTakeaways : post.keyTakeaways,
         };
       } else {
         post = {
@@ -126,6 +145,7 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
           excerpt: dbPost.excerpt || '',
           author: dbPost.authorName || 'Neptune Editorial',
           contentHtml: dbPost.contentHtml || '',
+          keyTakeaways: parsedTakeaways,
           tableOfContents: [],
         };
       }

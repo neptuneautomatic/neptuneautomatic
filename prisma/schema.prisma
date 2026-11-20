@@ -146,9 +146,10 @@ model Post {
   excerpt        String?
   contentHtml    String
   contentJson    String?
+  keyTakeaways   String?        // JSON array or text lines of Key Takeaways
   featuredImage  String?
   readTime       String         @default("5 min read")
-  authorName     String         @default("Neptune Technical Editorial")
+  authorName     String         @default("Neptune Editorial")
   status         String         @default("published") // draft, published, scheduled, archived
   visibility     String         @default("public")
   authorId       String?

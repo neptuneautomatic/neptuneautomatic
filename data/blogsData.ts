@@ -17,6 +17,7 @@ export interface BlogPost {
   author: string;
   originalUrl?: string;
   contentHtml: string;
+  keyTakeaways?: string[];
   tableOfContents: BlogTocItem[];
 }
 

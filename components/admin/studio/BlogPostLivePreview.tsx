@@ -12,6 +12,7 @@ interface BlogPostLivePreviewProps {
   content?: string;
   contentHtml?: string;
   contentJson?: any;
+  keyTakeaways?: string | string[];
   featuredImage?: string;
   authorName?: string;
   readingTime?: number;
@@ -28,6 +29,7 @@ export default function BlogPostLivePreview({
   content,
   contentHtml,
   contentJson,
+  keyTakeaways,
   featuredImage,
   authorName = 'Neptune Editorial',
   readingTime = 5,
@@ -40,6 +42,31 @@ export default function BlogPostLivePreview({
   const displayImage = featuredImage || '/assets/images/blog/blog-1.jpg';
   const displayAuthor = authorName || 'Neptune Editorial';
   const displayExcerpt = excerpt || 'Overview of perimeter automation engineering, standards, and practical deployment considerations.';
+
+  const DEFAULT_KEY_TAKEAWAYS = [
+    'Hostile vehicle mitigation and perimeter automation require certified crash-rated standards (PAS 68, IWA 14-1, ASTM F2656).',
+    'Seamless throughput in high-volume traffic plazas demands 100% continuous duty cycle motors with sub-second opening times.',
+    'Neptune provides end-to-end turnkey engineering: site surveys, civil foundation design, sensor integration, and pan-India 24/7 SLA maintenance.',
+  ];
+
+  let displayTakeaways: string[] = DEFAULT_KEY_TAKEAWAYS;
+  if (Array.isArray(keyTakeaways) && keyTakeaways.length > 0) {
+    displayTakeaways = keyTakeaways.filter(Boolean);
+  } else if (typeof keyTakeaways === 'string' && keyTakeaways.trim()) {
+    const trimmed = keyTakeaways.trim();
+    if (trimmed.startsWith('[')) {
+      try {
+        const arr = JSON.parse(trimmed);
+        if (Array.isArray(arr) && arr.length > 0) {
+          displayTakeaways = arr.map(String).filter(Boolean);
+        }
+      } catch {}
+    }
+    if (displayTakeaways === DEFAULT_KEY_TAKEAWAYS) {
+      const lines = trimmed.split('\n').map((l) => l.replace(/^[•\-\*]\s*/, '').trim()).filter(Boolean);
+      if (lines.length > 0) displayTakeaways = lines;
+    }
+  }
 
   // Check if we have blocks from BlockEditor
   const blocks = Array.isArray(contentJson) ? contentJson : null;
@@ -210,6 +237,55 @@ export default function BlogPostLivePreview({
                 <div>Start typing your article body or add visual blocks to see live formatting.</div>
               </div>
             )}
+
+            {/* Technical Key Takeaways Callout Box */}
+            <section
+              style={{
+                marginTop: '2.5rem',
+                marginBottom: '2rem',
+                background: '#F8FAFC',
+                border: '1px solid #E2E8F0',
+                borderRadius: '12px',
+                padding: '1.5rem 1.75rem',
+                textAlign: 'left',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.75rem' }}>
+                <span
+                  style={{
+                    background: '#D32628',
+                    color: '#FFFFFF',
+                    borderRadius: '50%',
+                    width: '22px',
+                    height: '22px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '0.75rem',
+                    fontWeight: 800,
+                  }}
+                >
+                  ✓
+                </span>
+                <h3
+                  style={{
+                    fontFamily: "'Lexend', sans-serif",
+                    fontSize: '1.1rem',
+                    fontWeight: 800,
+                    color: '#01358b',
+                    margin: 0,
+                  }}
+                >
+                  Key Takeaways
+                </h3>
+              </div>
+
+              <ul style={{ margin: 0, paddingLeft: '1.5rem', color: '#475569', fontSize: '0.9rem', lineHeight: 1.7 }}>
+                {displayTakeaways.map((item, idx) => (
+                  <li key={idx} style={{ marginBottom: '0.35rem' }}>{item}</li>
+                ))}
+              </ul>
+            </section>
 
             {/* Tags Footer */}
             {tags && tags.length > 0 && (

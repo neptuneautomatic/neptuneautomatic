@@ -11,6 +11,12 @@ interface Props {
   post: BlogPost;
 }
 
+const DEFAULT_KEY_TAKEAWAYS = [
+  'Hostile vehicle mitigation and perimeter automation require certified crash-rated standards (PAS 68, IWA 14-1, ASTM F2656).',
+  'Seamless throughput in high-volume traffic plazas demands 100% continuous duty cycle motors with sub-second opening times.',
+  'Neptune provides end-to-end turnkey engineering: site surveys, civil foundation design, sensor integration, and pan-India 24/7 SLA maintenance.',
+];
+
 export default function BlogDetailView({ post }: Props) {
   const { openCart } = useCart();
   const { openQuote } = useModal();
@@ -455,14 +461,14 @@ export default function BlogDetailView({ post }: Props) {
                     margin: 0,
                   }}
                 >
-                  Engineering Key Takeaways
+                  Key Takeaways
                 </h3>
               </div>
 
               <ul style={{ margin: 0, paddingLeft: '1.5rem', color: '#475569', fontSize: '0.92rem', lineHeight: 1.75 }}>
-                <li>Hostile vehicle mitigation and perimeter automation require certified crash-rated standards (PAS 68, IWA 14-1, ASTM F2656).</li>
-                <li>Seamless throughput in high-volume traffic plazas demands 100% continuous duty cycle motors with sub-second opening times.</li>
-                <li>Neptune provides end-to-end turnkey engineering: site surveys, civil foundation design, sensor integration, and pan-India 24/7 SLA maintenance.</li>
+                {(post.keyTakeaways && post.keyTakeaways.length > 0 ? post.keyTakeaways : DEFAULT_KEY_TAKEAWAYS).map((item, idx) => (
+                  <li key={idx} style={{ marginBottom: '0.35rem' }}>{item}</li>
+                ))}
               </ul>
             </section>
 

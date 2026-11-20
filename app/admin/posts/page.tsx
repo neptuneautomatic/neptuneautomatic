@@ -17,6 +17,7 @@ interface PostItem {
   contentHtml?: string | null;
   content?: string | null;
   contentJson?: string | null;
+  keyTakeaways?: string | null;
   featuredImage?: string | null;
   status: string;
   authorName?: string | null;
@@ -49,6 +50,7 @@ export default function AdminPostsPage() {
   const [excerpt, setExcerpt] = useState('');
   const [content, setContent] = useState('');
   const [contentJson, setContentJson] = useState<EditorBlock[] | null>(null);
+  const [keyTakeaways, setKeyTakeaways] = useState('');
   const [featuredImage, setFeaturedImage] = useState('');
   const [status, setStatus] = useState('published');
   const [authorName, setAuthorName] = useState('Neptune Editorial');
@@ -110,6 +112,7 @@ export default function AdminPostsPage() {
     setContent('');
     setContentJson(null);
     setVisualSections([]);
+    setKeyTakeaways('Hostile vehicle mitigation and perimeter automation require certified crash-rated standards (PAS 68, IWA 14-1, ASTM F2656).\nSeamless throughput in high-volume traffic plazas demands 100% continuous duty cycle motors with sub-second opening times.\nNeptune provides end-to-end turnkey engineering: site surveys, civil foundation design, sensor integration, and pan-India 24/7 SLA maintenance.');
     setFeaturedImage('/assets/images/blog/blog-1.jpg');
     setStatus('published');
     setAuthorName('Neptune Editorial');
@@ -141,6 +144,24 @@ export default function AdminPostsPage() {
     setSlug(post.slug);
     setExcerpt(post.excerpt || '');
     setContent(post.contentHtml || post.content || '');
+    if (post.keyTakeaways) {
+      try {
+        if (post.keyTakeaways.trim().startsWith('[')) {
+          const arr = JSON.parse(post.keyTakeaways);
+          if (Array.isArray(arr)) {
+            setKeyTakeaways(arr.join('\n'));
+          } else {
+            setKeyTakeaways(post.keyTakeaways);
+          }
+        } else {
+          setKeyTakeaways(post.keyTakeaways);
+        }
+      } catch {
+        setKeyTakeaways(post.keyTakeaways);
+      }
+    } else {
+      setKeyTakeaways('');
+    }
     try {
       if (post.contentJson) {
         const parsed = JSON.parse(post.contentJson);
@@ -188,6 +209,22 @@ export default function AdminPostsPage() {
       const res = await adminFetch(`/api/posts/${post.id}/`);
       if (res.ok) {
         const fullData = await res.json();
+        if (fullData.post && fullData.post.keyTakeaways) {
+          try {
+            if (fullData.post.keyTakeaways.trim().startsWith('[')) {
+              const arr = JSON.parse(fullData.post.keyTakeaways);
+              if (Array.isArray(arr)) {
+                setKeyTakeaways(arr.join('\n'));
+              } else {
+                setKeyTakeaways(fullData.post.keyTakeaways);
+              }
+            } else {
+              setKeyTakeaways(fullData.post.keyTakeaways);
+            }
+          } catch {
+            setKeyTakeaways(fullData.post.keyTakeaways);
+          }
+        }
         if (fullData.seo) {
           setSeoData({
             title: fullData.seo.title || post.title,
@@ -243,6 +280,7 @@ export default function AdminPostsPage() {
         contentHtml: content,
         content: content,
         contentJson: finalContentJson,
+        keyTakeaways,
         featuredImage,
         status,
         authorName,
@@ -849,6 +887,29 @@ export default function AdminPostsPage() {
                     }}
                   />
                 </div>
+
+                {/* Key Takeaways */}
+                <div className="admin-form-group" style={{ marginTop: '1.25rem', marginBottom: '0.5rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
+                    <label className="admin-label" style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0F172A', margin: 0, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                      <span style={{ color: '#01358b' }}>✓</span> Key Takeaways (Bullet Points)
+                    </label>
+                    <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                      One bullet point per line
+                    </span>
+                  </div>
+                  <textarea
+                    rows={4}
+                    value={keyTakeaways}
+                    onChange={(e) => setKeyTakeaways(e.target.value)}
+                    className="admin-textarea"
+                    placeholder="Enter each key takeaway on a new line, e.g.:&#10;Hostile vehicle mitigation requires certified crash-rated standards.&#10;Continuous duty cycle motors ensure sub-second opening times.&#10;Pan-India turnkey deployment with 24/7 maintenance SLA."
+                    style={{ fontFamily: 'inherit', fontSize: '0.88rem', lineHeight: 1.6 }}
+                  />
+                  <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '4px' }}>
+                    These bullet points are showcased in the highlighted &quot;Key Takeaways&quot; callout box on the live article.
+                  </div>
+                </div>
               </div>
             )}
 
@@ -876,6 +937,7 @@ export default function AdminPostsPage() {
             content={content}
             contentHtml={content}
             contentJson={contentJson}
+            keyTakeaways={keyTakeaways}
             featuredImage={featuredImage}
             authorName={authorName}
             readingTime={readingTime}
