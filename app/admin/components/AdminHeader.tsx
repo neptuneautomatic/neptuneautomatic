@@ -9,7 +9,7 @@ import { adminFetch } from '@/lib/adminApi';
 export default function AdminHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAdmin();
+  const { user, logout, sidebarMinimized, toggleSidebar } = useAdmin();
   const [showNewMenu, setShowNewMenu] = useState(false);
   const [showNotifs, setShowNotifs] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -62,6 +62,30 @@ export default function AdminHeader() {
       padding: '0 1.75rem',
     }}>
       <div className="admin-topbar-left" style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          title={sidebarMinimized ? 'Pin / Expand Sidebar' : 'Auto-Minimize Sidebar'}
+          style={{
+            backgroundColor: sidebarMinimized ? '#EFF6FF' : '#F8FAFC',
+            border: `1px solid ${sidebarMinimized ? '#BFDBFE' : '#CBD5E1'}`,
+            borderRadius: '6px',
+            padding: '5px 8px',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: sidebarMinimized ? '#1D4ED8' : '#475569',
+            transition: 'all 0.15s ease',
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
         <Link href="/admin" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }} title="Neptune Admin Portal">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

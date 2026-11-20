@@ -21,6 +21,9 @@ interface AdminContextType {
   pendingCount: number;
   productEnquiryPendingCount: number;
   generalContactPendingCount: number;
+  sidebarMinimized: boolean;
+  toggleSidebar: () => void;
+  setSidebarMinimized: (val: boolean) => void;
   login: (email: string, pass: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshStats: () => Promise<void>;
@@ -32,6 +35,9 @@ const AdminContext = createContext<AdminContextType>({
   pendingCount: 0,
   productEnquiryPendingCount: 0,
   generalContactPendingCount: 0,
+  sidebarMinimized: true,
+  toggleSidebar: () => {},
+  setSidebarMinimized: () => {},
   login: async () => {},
   logout: async () => {},
   refreshStats: async () => {},
@@ -43,6 +49,35 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [pendingCount, setPendingCount] = useState(0);
   const [productEnquiryPendingCount, setProductEnquiryPendingCount] = useState(0);
   const [generalContactPendingCount, setGeneralContactPendingCount] = useState(0);
+  const [sidebarMinimized, setSidebarMinimizedState] = useState<boolean>(true);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('admin_sidebar_minimized');
+      if (stored !== null) {
+        setSidebarMinimizedState(stored === 'true');
+      } else {
+        setSidebarMinimizedState(true); // Default to auto-minimized
+      }
+    } catch {}
+  }, []);
+
+  const toggleSidebar = () => {
+    setSidebarMinimizedState((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('admin_sidebar_minimized', String(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const setSidebarMinimized = (val: boolean) => {
+    setSidebarMinimizedState(val);
+    try {
+      localStorage.setItem('admin_sidebar_minimized', String(val));
+    } catch {}
+  };
 
   const checkAuth = async () => {
     try {
@@ -118,7 +153,19 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   }, [user]);
 
   return (
-    <AdminContext.Provider value={{ user, loading, pendingCount, productEnquiryPendingCount, generalContactPendingCount, login, logout, refreshStats }}>
+    <AdminContext.Provider value={{
+      user,
+      loading,
+      pendingCount,
+      productEnquiryPendingCount,
+      generalContactPendingCount,
+      sidebarMinimized,
+      toggleSidebar,
+      setSidebarMinimized,
+      login,
+      logout,
+      refreshStats,
+    }}>
       {children}
     </AdminContext.Provider>
   );

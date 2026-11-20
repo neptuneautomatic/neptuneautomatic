@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useAdmin } from './AdminContext';
@@ -22,7 +22,18 @@ function AdminSidebarInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentType = searchParams ? searchParams.get('type') : null;
-  const { user, pendingCount, productEnquiryPendingCount, generalContactPendingCount, logout } = useAdmin();
+  const {
+    user,
+    pendingCount,
+    productEnquiryPendingCount,
+    generalContactPendingCount,
+    logout,
+    sidebarMinimized,
+    toggleSidebar,
+  } = useAdmin();
+  const [isHovered, setIsHovered] = useState(false);
+
+  const isExpanded = !sidebarMinimized || isHovered;
 
   const navGroups: NavGroup[] = [
     {
@@ -267,155 +278,348 @@ function AdminSidebarInner() {
   ];
 
   return (
-    <aside className="admin-sidebar">
-      <div className="admin-sidebar-header" style={{ padding: '1.15rem 1rem 1rem 1rem', borderBottom: '1px solid #1E293B' }}>
-        <Link href="/admin" style={{ display: 'block', textDecoration: 'none' }}>
-          <div style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '10px',
-            padding: '8px 12px',
+    <div
+      className="admin-sidebar-placeholder"
+      style={{
+        width: sidebarMinimized ? '68px' : '260px',
+        flexShrink: 0,
+        position: 'relative',
+        transition: 'width 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+        zIndex: 50,
+      }}
+    >
+      <aside
+        className={`admin-sidebar ${sidebarMinimized ? 'is-minimized' : ''}`}
+        onMouseEnter={() => {
+          if (sidebarMinimized) setIsHovered(true);
+        }}
+        onMouseLeave={() => {
+          if (sidebarMinimized) setIsHovered(false);
+        }}
+        style={{
+          width: isExpanded ? '260px' : '68px',
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          bottom: 0,
+          height: '100vh',
+          zIndex: 100,
+          transition: 'width 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease',
+          boxShadow: sidebarMinimized && isHovered ? '6px 0 24px rgba(0, 0, 0, 0.45)' : 'none',
+          overflowX: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          backgroundColor: '#0F172A',
+          borderRight: '1px solid #1F2937',
+        }}
+      >
+        <div
+          className="admin-sidebar-header"
+          style={{
+            padding: isExpanded ? '1.15rem 1rem 1rem 1rem' : '1.15rem 0.5rem 1rem 0.5rem',
+            borderBottom: '1px solid #1E293B',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            marginBottom: '0.5rem',
-            transition: 'transform 0.15s ease',
-          }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/images/neptune-logo.png"
-              alt="Neptune Automatic Official Logo"
-              style={{
-                maxHeight: '36px',
-                width: 'auto',
-                maxWidth: '100%',
-                objectFit: 'contain',
-                display: 'block',
-              }}
-            />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
-            <span style={{ fontSize: '0.68rem', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>
-              Management Portal
-            </span>
-            <span style={{ fontSize: '0.65rem', backgroundColor: 'rgba(1, 53, 139, 0.4)', color: '#93C5FD', padding: '1px 6px', borderRadius: '4px', fontWeight: 700, border: '1px solid rgba(147, 197, 253, 0.2)' }}>
-              HQ Noida
-            </span>
-          </div>
-        </Link>
-      </div>
-
-      <nav className="admin-sidebar-nav" style={{ padding: '0.75rem 0.5rem' }}>
-        {navGroups.map((group) => (
-          <div key={group.group} style={{ marginBottom: '1rem' }}>
-            <div style={{
-              fontSize: '0.65rem',
-              fontWeight: 800,
-              color: '#64748B',
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              padding: '0.25rem 0.75rem 0.4rem',
-            }}>
-              {group.group}
-            </div>
-            {group.items.map((item) => {
-              let isActive = false;
-              if (item.href === '/admin') {
-                isActive = pathname === '/admin' || pathname === '/admin/';
-              } else if (item.href.includes('type=product-enquiry')) {
-                isActive = (pathname === '/admin/submissions' || pathname === '/admin/enquiries') && currentType === 'product-enquiry';
-              } else if (item.href.includes('type=contact-us') || item.href.includes('type=general')) {
-                isActive = (pathname === '/admin/submissions' || pathname === '/admin/contacts') && (currentType === 'contact-us' || currentType === 'contact' || currentType === 'general');
-              } else if (item.href === '/admin/submissions') {
-                isActive = (pathname === '/admin/submissions' || pathname === '/admin/enquiries' || pathname === '/admin/contacts') && (!currentType || currentType === 'all');
-              } else {
-                isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-              }
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`admin-nav-item ${isActive ? 'is-active' : ''}`}
-                >
-                  <span className="admin-nav-item-left">
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </span>
-                  {item.badge ? (
-                    <span
-                      className="admin-nav-badge"
-                      style={{
-                        backgroundColor: (item as any).badgeColor || '#D32628',
-                        color: '#FFFFFF',
-                        fontWeight: 700,
-                        padding: '0.15rem 0.5rem',
-                        borderRadius: '9999px',
-                        fontSize: '0.72rem',
-                        boxShadow: '0 2px 6px rgba(211, 38, 40, 0.4)',
-                      }}
-                    >
-                      {item.badge}
-                    </span>
-                  ) : null}
-                </Link>
-              );
-            })}
-          </div>
-        ))}
-      </nav>
-
-      <div style={{
-        padding: '1rem',
-        borderTop: '1px solid #1F2937',
-        backgroundColor: '#0B0F19'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-          <div style={{ overflow: 'hidden' }}>
-            <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#F3F4F6', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
-              {user?.name || 'Administrator'}
-            </div>
-            <div style={{ display: 'inline-block', fontSize: '0.68rem', color: '#10B981', backgroundColor: 'rgba(16, 185, 129, 0.12)', padding: '0.1rem 0.45rem', borderRadius: 4, fontWeight: 700, marginTop: 2 }}>
-              {user?.role?.name || 'Super Admin'}
-            </div>
-          </div>
-          <button
-            onClick={logout}
-            title="Sign Out"
+            justifyContent: isExpanded ? 'space-between' : 'center',
+            gap: '0.5rem',
+            position: 'relative',
+          }}
+        >
+          <Link
+            href="/admin"
             style={{
-              background: 'none',
-              border: 'none',
-              color: '#9CA3AF',
-              cursor: 'pointer',
-              padding: '0.35rem',
-              borderRadius: 4,
               display: 'flex',
-              alignItems: 'center'
+              flexDirection: 'column',
+              alignItems: isExpanded ? 'flex-start' : 'center',
+              textDecoration: 'none',
+              flex: isExpanded ? 1 : 'none',
+              overflow: 'hidden',
             }}
+            title="Neptune Management Portal"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
-          </button>
+            <div
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '8px',
+                padding: isExpanded ? '6px 12px' : '6px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                width: isExpanded ? '100%' : '44px',
+                height: '38px',
+                boxSizing: 'border-box',
+                transition: 'all 0.2s ease',
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/images/neptune-logo.png"
+                alt="Neptune Automatic Official Logo"
+                style={{
+                  maxHeight: '28px',
+                  width: isExpanded ? 'auto' : '32px',
+                  maxWidth: '100%',
+                  objectFit: 'contain',
+                  display: 'block',
+                }}
+              />
+            </div>
+            {isExpanded && (
+              <div style={{ marginTop: '0.45rem', paddingLeft: '2px' }}>
+                <span style={{ fontSize: '0.68rem', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>
+                  Management Portal
+                </span>
+              </div>
+            )}
+          </Link>
+
+          {/* Pin / Auto-minimize Toggle Button */}
+          {isExpanded && (
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              title={sidebarMinimized ? 'Pin Sidebar Open' : 'Auto-Minimize Sidebar'}
+              style={{
+                backgroundColor: sidebarMinimized ? 'rgba(1, 53, 139, 0.3)' : 'rgba(255, 255, 255, 0.08)',
+                color: sidebarMinimized ? '#60A5FA' : '#94A3B8',
+                border: 'none',
+                borderRadius: '6px',
+                width: '28px',
+                height: '28px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0,
+                fontSize: '0.85rem',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              {sidebarMinimized ? '📌' : '«'}
+            </button>
+          )}
         </div>
 
-        <Link
-          href="/"
-          target="_blank"
-          className="admin-btn admin-btn-secondary admin-btn-sm"
-          style={{ width: '100%', boxSizing: 'border-box', backgroundColor: '#1F2937', color: '#E5E7EB', borderColor: '#374151', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}
+        <nav className="admin-sidebar-nav" style={{ padding: isExpanded ? '0.75rem 0.5rem' : '0.75rem 0.35rem' }}>
+          {navGroups.map((group) => (
+            <div key={group.group} style={{ marginBottom: isExpanded ? '1rem' : '0.65rem' }}>
+              {isExpanded ? (
+                <div
+                  style={{
+                    fontSize: '0.65rem',
+                    fontWeight: 800,
+                    color: '#64748B',
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    padding: '0.25rem 0.75rem 0.4rem',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {group.group}
+                </div>
+              ) : (
+                <div style={{ height: '1px', backgroundColor: '#1E293B', margin: '0.5rem 0.5rem' }} />
+              )}
+              {group.items.map((item) => {
+                let isActive = false;
+                if (item.href === '/admin') {
+                  isActive = pathname === '/admin' || pathname === '/admin/';
+                } else if (item.href.includes('type=product-enquiry')) {
+                  isActive = (pathname === '/admin/submissions' || pathname === '/admin/enquiries') && currentType === 'product-enquiry';
+                } else if (item.href.includes('type=contact-us') || item.href.includes('type=general')) {
+                  isActive = (pathname === '/admin/submissions' || pathname === '/admin/contacts') && (currentType === 'contact-us' || currentType === 'contact' || currentType === 'general');
+                } else if (item.href === '/admin/submissions') {
+                  isActive = (pathname === '/admin/submissions' || pathname === '/admin/enquiries' || pathname === '/admin/contacts') && (!currentType || currentType === 'all');
+                } else {
+                  isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                }
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`admin-nav-item ${isActive ? 'is-active' : ''}`}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: isExpanded ? 'space-between' : 'center',
+                      padding: isExpanded ? '0.65rem 0.85rem' : '0.65rem 0',
+                      position: 'relative',
+                    }}
+                    title={!isExpanded ? item.label : undefined}
+                  >
+                    <span
+                      className="admin-nav-item-left"
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.75rem',
+                        justifyContent: isExpanded ? 'flex-start' : 'center',
+                        width: isExpanded ? 'auto' : '100%',
+                      }}
+                    >
+                      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 22, height: 22, flexShrink: 0 }}>
+                        {item.icon}
+                      </span>
+                      {isExpanded && (
+                        <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {item.label}
+                        </span>
+                      )}
+                    </span>
+                    {item.badge ? (
+                      isExpanded ? (
+                        <span
+                          className="admin-nav-badge"
+                          style={{
+                            backgroundColor: (item as any).badgeColor || '#D32628',
+                            color: '#FFFFFF',
+                            fontWeight: 700,
+                            padding: '0.15rem 0.5rem',
+                            borderRadius: '9999px',
+                            fontSize: '0.72rem',
+                            boxShadow: '0 2px 6px rgba(211, 38, 40, 0.4)',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {item.badge}
+                        </span>
+                      ) : (
+                        <span
+                          style={{
+                            position: 'absolute',
+                            top: '6px',
+                            right: '12px',
+                            width: '8px',
+                            height: '8px',
+                            borderRadius: '50%',
+                            backgroundColor: (item as any).badgeColor || '#D32628',
+                            boxShadow: '0 0 6px rgba(211, 38, 40, 0.8)',
+                          }}
+                        />
+                      )
+                    ) : null}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div
+          style={{
+            padding: isExpanded ? '1rem' : '0.75rem 0.5rem',
+            borderTop: '1px solid #1F2937',
+            backgroundColor: '#0B0F19',
+            overflow: 'hidden',
+          }}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <line x1="10" y1="14" x2="21" y2="3"></line>
-          </svg>
-          Open Public Website
-        </Link>
-      </div>
-    </aside>
+          {isExpanded ? (
+            <>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                <div style={{ overflow: 'hidden' }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#F3F4F6', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                    {user?.name || 'Administrator'}
+                  </div>
+                  <div style={{ display: 'inline-block', fontSize: '0.68rem', color: '#10B981', backgroundColor: 'rgba(16, 185, 129, 0.12)', padding: '0.1rem 0.45rem', borderRadius: 4, fontWeight: 700, marginTop: 2 }}>
+                    {user?.role?.name || 'Super Admin'}
+                  </div>
+                </div>
+                <button
+                  onClick={logout}
+                  title="Sign Out"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#9CA3AF',
+                    cursor: 'pointer',
+                    padding: '0.35rem',
+                    borderRadius: 4,
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                  </svg>
+                </button>
+              </div>
+
+              <Link
+                href="/"
+                target="_blank"
+                className="admin-btn admin-btn-secondary admin-btn-sm"
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  backgroundColor: '#1F2937',
+                  color: '#E5E7EB',
+                  borderColor: '#374151',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.4rem',
+                  fontSize: '0.78rem',
+                }}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+                Open Website
+              </Link>
+            </>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+              <div
+                title={`${user?.name || 'Administrator'} (${user?.role?.name || 'Admin'})`}
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: '50%',
+                  backgroundColor: '#01358B',
+                  color: '#FFFFFF',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 700,
+                  fontSize: '0.8rem',
+                }}
+              >
+                {(user?.name || 'A').charAt(0).toUpperCase()}
+              </div>
+              <button
+                onClick={logout}
+                title="Sign Out"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#9CA3AF',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  borderRadius: 4,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+              </button>
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
   );
 }
 
