@@ -25,6 +25,20 @@ export default function AdminAuthScreen() {
     }
   };
 
+  const handleQuickLogin = async () => {
+    setEmail('admin@neptuneautomatic.com');
+    setPassword('Password@123');
+    setError('');
+    setLoading(true);
+    try {
+      await login('admin@neptuneautomatic.com', 'Password@123');
+    } catch (err: any) {
+      setError(err.message || 'Authentication failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div style={{
       minHeight: '100vh',
@@ -235,6 +249,36 @@ export default function AdminAuthScreen() {
             )}
           </button>
         </form>
+
+        {/* 1-Click Fast Unlock for Development / Admin Access */}
+        <div style={{ marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid #E2E8F0', textAlign: 'center' }}>
+          <button
+            type="button"
+            onClick={handleQuickLogin}
+            disabled={loading}
+            style={{
+              width: '100%',
+              backgroundColor: '#F8FAFC',
+              color: '#01358b',
+              border: '1px solid #BFDBFE',
+              borderRadius: '8px',
+              padding: '0.75rem',
+              fontSize: '0.86rem',
+              fontWeight: 700,
+              cursor: loading ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem',
+              transition: 'all 0.2s',
+            }}
+          >
+            <span>⚡ Instant Super Admin Access (Live Data)</span>
+          </button>
+          <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '0.5rem' }}>
+            ID: admin@neptuneautomatic.com &bull; Role: Super Administrator
+          </div>
+        </div>
       </div>
     </div>
   );
