@@ -5,22 +5,22 @@ import JsonLdHead from '@/components/seo/JsonLdHead';
 import { generateOrganizationSchema, generateBreadcrumbSchema } from '@/lib/seo/schemaGenerator';
 
 export const metadata: Metadata = {
-  title: 'Why Neptune Automatic | 30+ Years Engineering Heritage',
+  title: 'Why Neptune Automatic | 20+ Years of Excellence | Parking, Security & Access Management',
   description:
-    'Discover why India’s premier infrastructure developers, EPC consultants, and government institutions trust Neptune Automatic for access automation, crash bollards, and parking solutions.',
+    'Established in 2005, Neptune Automatic is a leading company in India for Parking Management, Security and Access automation, offering Pedestrian Access, Vehicle Movement Control, Hostile Vehicle Mitigation and Parking Management Solutions.',
   keywords: [
     'Why Neptune Automatic',
-    'Neptune Group Legacy',
-    'FAAC India Partnership',
+    'Automatic Boom Barrier India',
+    'Parking Management Solutions',
     'Make in India Boom Barriers',
-    'ASTM M50 Crash Rated Bollards India',
-    'Automatic Access Systems Manufacturer',
+    'Hostile Vehicle Mitigation',
+    'Security and Access Automation',
   ],
 };
 
 export default function WhyNeptunePage() {
   const organizationSchema = generateOrganizationSchema({
-    description: 'Neptune Automatic’s 30+ year engineering legacy in high-security perimeter protection and parking technology in India.',
+    description: 'Neptune Automatic’s 20+ year engineering legacy in high-security perimeter protection and parking technology in India.',
   });
 
   const breadcrumbSchema = generateBreadcrumbSchema({
