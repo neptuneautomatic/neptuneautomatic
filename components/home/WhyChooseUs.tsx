@@ -84,98 +84,101 @@ export default function WhyChooseUs() {
 
         {/* DEFINING OUR FUTURE */}
         <div className="defining-future-container" id="defining-future">
-          <div className="defining-future-header">
-            <h3 className="defining-future-title">
-              DEFINING OUR FUTURE
-            </h3>
-            <div className="defining-future-mission-block">
-              <h4 className="defining-future-mission-heading">
-                <span className="eyebrow-dot" />
-                OUR MISSION
-              </h4>
-              <p className="defining-future-subtitle">
-                We endeavour to function and deliver world-class solutions, abiding by the four fundamentals of quality, technical excellence, sustainable innovation and exceptional service. Our strong work ethic, market experience and quality-focus are tools that help us build products that are intuitive, reliable and economical.
-              </p>
+          <div className="section-header scroll-reveal">
+            <div className="section-header-left">
+              <span className="section-eyebrow">Strategic Purpose &amp; Growth Blueprint</span>
+              <h3 className="section-title">
+                DEFINING OUR FUTURE
+              </h3>
             </div>
+            <p className="section-subtitle">
+              We endeavour to function and deliver world-class solutions, abiding by the four fundamentals of quality, technical excellence, sustainable innovation and exceptional service.
+            </p>
           </div>
 
-          {/* 4-Pillar Grid */}
-          <div className="defining-future-grid">
+          <div className="defining-future-mission-block">
+            <h4 className="defining-future-mission-heading">
+              <span className="eyebrow-dot" />
+              OUR MISSION
+            </h4>
+            <p className="defining-future-subtitle">
+              We endeavour to function and deliver world-class solutions, abiding by the four fundamentals of quality, technical excellence, sustainable innovation and exceptional service. Our strong work ethic, market experience and quality-focus are tools that help us build products that are intuitive, reliable and economical.
+            </p>
+          </div>
+
+          {/* 4-Pillar Grid with identical concept to the above section */}
+          <div className="why-neptune-grid reveal-stagger">
             {/* 01 — Mission */}
-            <div className="future-pillar-card future-pillar-cyan">
+            <div className="why-feature-card future-pillar-card future-pillar-cyan">
               <div className="future-pillar-top">
+                <div className="feature-icon-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <circle cx="12" cy="12" r="6" />
+                    <circle cx="12" cy="12" r="2" />
+                  </svg>
+                </div>
                 <span className="future-pillar-number">01</span>
-                <div className="future-pillar-badge">Mission</div>
               </div>
-              <div className="future-pillar-icon-box">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <circle cx="12" cy="12" r="10" />
-                  <circle cx="12" cy="12" r="6" />
-                  <circle cx="12" cy="12" r="2" />
-                  <line x1="12" y1="2" x2="12" y2="4" />
-                  <line x1="12" y1="20" x2="12" y2="22" />
-                  <line x1="2" y1="12" x2="4" y2="12" />
-                  <line x1="20" y1="12" x2="22" y2="12" />
-                </svg>
-              </div>
-              <h4 className="future-pillar-heading">01 — Mission</h4>
-              <p className="future-pillar-desc">
+              <h4 className="feature-title">01 — Mission</h4>
+              <span className="feature-subtitle-tag">Mission</span>
+              <p className="feature-text">
                 To provide innovative security and access solutions that ensure safety and convenience for every client.
               </p>
             </div>
 
             {/* 02 — Vision */}
-            <div className="future-pillar-card future-pillar-red">
+            <div className="why-feature-card future-pillar-card future-pillar-red">
               <div className="future-pillar-top">
+                <div className="feature-icon-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </div>
                 <span className="future-pillar-number">02</span>
-                <div className="future-pillar-badge">Vision</div>
               </div>
-              <div className="future-pillar-icon-box">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-              </div>
-              <h4 className="future-pillar-heading">02 — Vision</h4>
-              <p className="future-pillar-desc">
+              <h4 className="feature-title">02 — Vision</h4>
+              <span className="feature-subtitle-tag">Vision</span>
+              <p className="feature-text">
                 To be the global leader in advanced security and access control systems, Parking management solutions.
               </p>
             </div>
 
             {/* 03 — Value */}
-            <div className="future-pillar-card future-pillar-gold">
+            <div className="why-feature-card future-pillar-card future-pillar-gold">
               <div className="future-pillar-top">
+                <div className="feature-icon-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M12 3v18M5 8l7-5 7 5M5 8v6a4 4 0 0 0 8 0V8M19 8v6a4 4 0 0 1-8 0V8M2 19h20" />
+                  </svg>
+                </div>
                 <span className="future-pillar-number">03</span>
-                <div className="future-pillar-badge">Value</div>
               </div>
-              <div className="future-pillar-icon-box">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M12 3v18M5 8l7-5 7 5M5 8v6a4 4 0 0 0 8 0V8M19 8v6a4 4 0 0 1-8 0V8M2 19h20" />
-                </svg>
-              </div>
-              <h4 className="future-pillar-heading">03 — Value</h4>
-              <p className="future-pillar-desc">
+              <h4 className="feature-title">03 — Value</h4>
+              <span className="feature-subtitle-tag">Value</span>
+              <p className="feature-text">
                 Commitment to excellence, customer satisfaction, innovation, and integrity in every product and service.
               </p>
             </div>
 
             {/* 04 — Goals */}
-            <div className="future-pillar-card future-pillar-blue">
+            <div className="why-feature-card future-pillar-card future-pillar-blue">
               <div className="future-pillar-top">
+                <div className="feature-icon-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                    <path d="M4 22h16" />
+                    <path d="M10 14.66V17c0 .55-.45 1-1 1H7v4h10v-4h-2c-.55 0-1-.45-1-1v-2.34" />
+                    <path d="M6 4h12v7a6 6 0 0 1-12 0V4z" />
+                  </svg>
+                </div>
                 <span className="future-pillar-number">04</span>
-                <div className="future-pillar-badge">Goals</div>
               </div>
-              <div className="future-pillar-icon-box">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-                  <path d="M4 22h16" />
-                  <path d="M10 14.66V17c0 .55-.45 1-1 1H7v4h10v-4h-2c-.55 0-1-.45-1-1v-2.34" />
-                  <path d="M6 4h12v7a6 6 0 0 1-12 0V4z" />
-                </svg>
-              </div>
-              <h4 className="future-pillar-heading">04 — Goals</h4>
-              <p className="future-pillar-desc">
+              <h4 className="feature-title">04 — Goals</h4>
+              <span className="feature-subtitle-tag">Goals</span>
+              <p className="feature-text">
                 To continually innovate, expand our product range, and maintain the highest standards of quality and customer service.
               </p>
             </div>
