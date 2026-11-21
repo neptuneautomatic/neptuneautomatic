@@ -4124,29 +4124,47 @@ body,
 
 .defining-future-title {
   font-family: 'Lexend', sans-serif;
-  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-size: clamp(2.2rem, 3.8vw, 3rem);
   color: #FFFFFF;
   font-weight: 800 !important;
-  letter-spacing: -0.025em;
-  margin-bottom: 0.9rem !important;
-  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem !important;
+  line-height: 1.2;
   text-align: center;
+  text-transform: uppercase;
 }
 
-.defining-future-title .title-accent {
-  background: linear-gradient(90deg, #FFFFFF 30%, #BAE6FD 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  display: block;
+.defining-future-mission-block {
+  margin-top: 1.5rem;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(86, 172, 221, 0.22);
+  border-radius: 18px;
+  padding: 1.75rem 2.25rem;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.defining-future-mission-heading {
+  font-family: 'Lexend', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #56ACDD;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 0.75rem 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .defining-future-subtitle {
   font-size: 1.05rem;
-  color: #94A3B8;
-  max-width: 740px;
+  color: #E2E8F0;
+  max-width: 820px;
   margin: 0 auto;
   text-align: center;
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 /* Strategic Metrics Ribbon */
@@ -4280,18 +4298,19 @@ body,
 
 .future-pillar-heading {
   font-family: 'Lexend', sans-serif;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: #FFFFFF;
-  margin: 0 0 0.75rem 0;
+  margin: 0 0 0.85rem 0;
   line-height: 1.35;
 }
 
 .future-pillar-desc {
-  font-size: 0.88rem;
+  font-size: 0.95rem;
   color: #CBD5E1;
-  line-height: 1.65;
-  margin: 0 0 1.25rem 0;
+  line-height: 1.7;
+  margin: 0;
+  flex: 1;
 }
 
 /* Key Strategic Commitments Bullet List */
