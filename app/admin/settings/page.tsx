@@ -37,7 +37,16 @@ export default function AdminSettingsPage() {
 
   const handleConnectGoogle = async () => {
     const clientId = settings['google_client_id'];
-    const redirectUri = settings['google_redirect_uri'] || (typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback');
+    let redirectUri = settings['google_redirect_uri'] || (typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback');
+
+    if (redirectUri.toLowerCase().includes('wpmailsmtp.com')) {
+      const correctUri = typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback';
+      alert(
+        `⚠️ Invalid Redirect URI Detected:\n\n"https://connect.wpmailsmtp.com/google/" is exclusive to WordPress WP Mail SMTP plugin and causes "Error: The state parameter is empty!"\n\nYour actual Authorized Redirect URI for this custom Next.js system is:\n${correctUri}\n\nWe have automatically updated this field. Please ensure this exact URI is listed under "Authorized redirect URIs" in your Google Cloud Console Credentials before authorizing.`
+      );
+      redirectUri = correctUri;
+      handleChange('google_redirect_uri', correctUri);
+    }
 
     if (!clientId) {
       alert('Please enter your Google Client ID first before authorizing.');
@@ -622,19 +631,33 @@ export default function AdminSettingsPage() {
               </div>
 
               <div className="admin-form-group">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <label className="admin-label">Authorized Redirect URI</label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const uri = settings['google_redirect_uri'] || (typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback');
-                      navigator.clipboard.writeText(uri);
-                      alert('Redirect URI copied to clipboard!');
-                    }}
-                    style={{ background: 'none', border: 'none', color: '#01358B', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
-                  >
-                    📋 Copy URI
-                  </button>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
+                  <label className="admin-label" style={{ marginBottom: 0 }}>Authorized Redirect URI *</label>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const standardUri = typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback';
+                        handleChange('google_redirect_uri', standardUri);
+                      }}
+                      style={{ background: 'none', border: 'none', color: '#059669', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
+                      title="Reset to local/current domain callback"
+                    >
+                      ↺ Reset to Default
+                    </button>
+                    <span style={{ color: '#CBD5E1' }}>|</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const uri = settings['google_redirect_uri'] || (typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback');
+                        navigator.clipboard.writeText(uri);
+                        alert(`Copied to clipboard:\n${uri}`);
+                      }}
+                      style={{ background: 'none', border: 'none', color: '#01358B', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
+                    >
+                      📋 Copy URI
+                    </button>
+                  </div>
                 </div>
                 <input
                   type="text"
@@ -642,11 +665,49 @@ export default function AdminSettingsPage() {
                   onChange={(e) => handleChange('google_redirect_uri', e.target.value)}
                   placeholder="http://localhost:8080/api/auth/google/callback"
                   className="admin-input"
-                  style={{ fontFamily: 'monospace', fontSize: '0.85rem', backgroundColor: '#F1F5F9' }}
+                  style={{ fontFamily: 'monospace', fontSize: '0.85rem', backgroundColor: '#F8FAFC' }}
                 />
-                <p style={{ fontSize: '0.72rem', color: '#64748B', margin: '3px 0 0 0' }}>
-                  Ensure this exact URI is listed under <strong>Authorized redirect URIs</strong> in your Google Cloud Console Credentials.
-                </p>
+
+                {/* Warning if WP Mail SMTP URI is detected */}
+                {settings['google_redirect_uri']?.toLowerCase().includes('wpmailsmtp.com') && (
+                  <div style={{ marginTop: '0.5rem', padding: '0.75rem 1rem', backgroundColor: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: '8px', color: '#991B1B', fontSize: '0.78rem' }}>
+                    <div style={{ fontWeight: 800, marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span>⚠️ WP Mail SMTP URL Detected</span>
+                    </div>
+                    <div>
+                      <code>https://connect.wpmailsmtp.com/google/</code> is exclusive to the WordPress WP Mail SMTP plugin and causes <strong>&quot;Error: The state parameter is empty!&quot;</strong>.
+                      This application is custom Next.js and has its own built-in callback handler.
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const standardUri = typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback';
+                        handleChange('google_redirect_uri', standardUri);
+                      }}
+                      className="admin-btn admin-btn-sm"
+                      style={{ marginTop: '0.5rem', backgroundColor: '#DC2626', color: '#FFF', fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}
+                    >
+                      Fix Now: Switch to {typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback'}
+                    </button>
+                  </div>
+                )}
+
+                {/* Google Cloud Console Instructions Card */}
+                <div style={{ marginTop: '0.65rem', padding: '0.85rem', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '8px', fontSize: '0.77rem', color: '#1E3A8A' }}>
+                  <div style={{ fontWeight: 800, marginBottom: '0.35rem', color: '#1E40AF' }}>
+                    📍 Setup in Google Cloud Console:
+                  </div>
+                  <ol style={{ margin: 0, paddingLeft: '1.2rem', lineHeight: 1.55 }}>
+                    <li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" style={{ color: '#01358B', fontWeight: 700, textDecoration: 'underline' }}>Google Cloud Console &rarr; APIs &amp; Services &rarr; Credentials</a></li>
+                    <li>Click on your OAuth 2.0 Client ID (<code>{settings['google_client_id']?.slice(0, 24) || 'your-client-id'}...</code>)</li>
+                    <li>Under <strong>Authorized redirect URIs</strong>, click <strong>+ ADD URI</strong> and paste:
+                      <div style={{ margin: '4px 0', fontFamily: 'monospace', fontWeight: 700, backgroundColor: '#DBEAFE', padding: '2px 6px', borderRadius: 4, display: 'inline-block', userSelect: 'all' }}>
+                        {settings['google_redirect_uri'] || (typeof window !== 'undefined' ? `${window.location.origin}/api/auth/google/callback` : 'http://localhost:8080/api/auth/google/callback')}
+                      </div>
+                    </li>
+                    <li>Click <strong>Save</strong> in Google Cloud Console, then click <strong>&quot;Authorize with Google&quot;</strong> below.</li>
+                  </ol>
+                </div>
               </div>
 
               {/* Action: Authorize Google Account Button */}

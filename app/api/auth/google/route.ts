@@ -36,13 +36,33 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    if (redirectUri.toLowerCase().includes('wpmailsmtp.com')) {
+      return NextResponse.json(
+        {
+          error:
+            'Invalid Redirect URI: "https://connect.wpmailsmtp.com/google/" is exclusive to WordPress WP Mail SMTP and causes "The state parameter is empty". Please use your site callback: "http://localhost:8080/api/auth/google/callback" (or your production domain).',
+        },
+        { status: 400 }
+      );
+    }
+
     // Google OAuth2 scope for sending emails via Gmail API / SMTP
     const scopes = encodeURIComponent('https://mail.google.com/ https://www.googleapis.com/auth/gmail.send');
     const encodedRedirect = encodeURIComponent(redirectUri);
 
+    // Secure state parameter to prevent empty state errors and enhance OAuth2 CSRF protection
+    const stateObj = {
+      source: 'neptune_admin_mailer',
+      ts: Date.now(),
+      nonce: Math.random().toString(36).substring(2, 10),
+    };
+    const state = Buffer.from(JSON.stringify(stateObj)).toString('base64url');
+
     const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(
       clientId
-    )}&redirect_uri=${encodedRedirect}&response_type=code&scope=${scopes}&access_type=offline&prompt=consent`;
+    )}&redirect_uri=${encodedRedirect}&response_type=code&scope=${scopes}&access_type=offline&prompt=consent&state=${encodeURIComponent(
+      state
+    )}`;
 
     return NextResponse.json({
       success: true,
