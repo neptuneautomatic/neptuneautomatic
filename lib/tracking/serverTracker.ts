@@ -131,114 +131,81 @@ export async function processEventsBatch(
       const isConversion = regDef?.isConversion || rawEvt.eventName === 'form_submit' || rawEvt.eventName === 'ai_lead_capture' || rawEvt.eventName === 'file_download';
 
       // 1. Resolve or Upsert Visitor
-      let visitor = await prisma.visitor.findUnique({
+      let visitor = await prisma.visitor.upsert({
         where: { anonymousId: rawEvt.visitorId },
+        update: {
+          lastSeenAt: now,
+          totalEvents: { increment: 1 },
+          ...(rawEvt.userId ? { userId: rawEvt.userId } : {}),
+          ...(rawEvt.userEmail ? { userEmail: rawEvt.userEmail } : {}),
+        },
+        create: {
+          anonymousId: rawEvt.visitorId,
+          userId: rawEvt.userId || null,
+          userEmail: rawEvt.userEmail || null,
+          visitorType: 'new',
+          firstSeenAt: now,
+          lastSeenAt: now,
+          totalSessions: 1,
+          totalEvents: 1,
+          deviceType: rawEvt.deviceType || uaInfo.deviceType,
+          browser: uaInfo.browser,
+          os: uaInfo.os,
+          screenWidth: rawEvt.screenWidth || null,
+          screenHeight: rawEvt.screenHeight || null,
+          initialReferrer: rawEvt.referrer || null,
+          initialLandingPage: rawEvt.pageUrl,
+          utmSource: meta.utm_source || null,
+          utmMedium: meta.utm_medium || null,
+          utmCampaign: meta.utm_campaign || null,
+          utmTerm: meta.utm_term || null,
+          utmContent: meta.utm_content || null,
+        },
       });
-
-      if (!visitor) {
-        visitor = await prisma.visitor.create({
-          data: {
-            anonymousId: rawEvt.visitorId,
-            userId: rawEvt.userId || null,
-            userEmail: rawEvt.userEmail || null,
-            visitorType: 'new',
-            firstSeenAt: now,
-            lastSeenAt: now,
-            totalSessions: 1,
-            totalEvents: 1,
-            deviceType: rawEvt.deviceType || uaInfo.deviceType,
-            browser: uaInfo.browser,
-            os: uaInfo.os,
-            screenWidth: rawEvt.screenWidth || null,
-            screenHeight: rawEvt.screenHeight || null,
-            initialReferrer: rawEvt.referrer || null,
-            initialLandingPage: rawEvt.pageUrl,
-            utmSource: meta.utm_source || null,
-            utmMedium: meta.utm_medium || null,
-            utmCampaign: meta.utm_campaign || null,
-            utmTerm: meta.utm_term || null,
-            utmContent: meta.utm_content || null,
-          },
-        });
-      } else {
-        await prisma.visitor.update({
-          where: { id: visitor.id },
-          data: {
-            lastSeenAt: now,
-            totalEvents: { increment: 1 },
-            userId: rawEvt.userId || visitor.userId,
-            userEmail: rawEvt.userEmail || visitor.userEmail,
-          },
-        });
-      }
 
       // 2. Resolve or Upsert Session
-      let session = await prisma.session.findUnique({
-        where: { sessionId: rawEvt.sessionId },
+      const trafficSource = classifyTrafficSource(rawEvt.referrer, {
+        utm_source: meta.utm_source,
+        utm_medium: meta.utm_medium,
+        utm_campaign: meta.utm_campaign,
       });
 
-      if (!session) {
-        const trafficSource = classifyTrafficSource(rawEvt.referrer, {
-          utm_source: meta.utm_source,
-          utm_medium: meta.utm_medium,
-          utm_campaign: meta.utm_campaign,
-        });
-
-        session = await prisma.session.create({
-          data: {
-            sessionId: rawEvt.sessionId,
-            visitorId: visitor.id,
-            startedAt: now,
-            lastActivityAt: now,
-            durationSeconds: 0,
-            pageViewsCount: rawEvt.eventName === 'page_view' ? 1 : 0,
-            eventsCount: 1,
-            landingPage: rawEvt.pageUrl,
-            exitPage: rawEvt.pageUrl,
-            referrer: rawEvt.referrer || null,
-            trafficSource,
-            utmSource: meta.utm_source || null,
-            utmMedium: meta.utm_medium || null,
-            utmCampaign: meta.utm_campaign || null,
-            utmTerm: meta.utm_term || null,
-            utmContent: meta.utm_content || null,
-            deviceType: rawEvt.deviceType || uaInfo.deviceType,
-            browser: uaInfo.browser,
-            os: uaInfo.os,
-            screenWidth: rawEvt.screenWidth || null,
-            screenHeight: rawEvt.screenHeight || null,
-            ipHash,
-            status: isConversion ? 'converted' : 'active',
-            isBounce: true,
-          },
-        });
-
-        // If visitor had a previous session, mark visitor as returning
-        if (visitor.totalSessions > 1 || visitor.firstSeenAt.getTime() < now.getTime() - 3600000) {
-          await prisma.visitor.update({
-            where: { id: visitor.id },
-            data: { visitorType: 'returning' },
-          });
-        }
-      } else {
-        const durationSecs = Math.max(0, Math.floor((now.getTime() - session.startedAt.getTime()) / 1000));
-        const newPageViews = rawEvt.eventName === 'page_view' ? session.pageViewsCount + 1 : session.pageViewsCount;
-        const newEventsCount = session.eventsCount + 1;
-        const isNotBounce = newPageViews > 1 || newEventsCount > 2 || durationSecs > 10;
-
-        session = await prisma.session.update({
-          where: { id: session.id },
-          data: {
-            lastActivityAt: now,
-            durationSeconds: durationSecs,
-            exitPage: rawEvt.pageUrl,
-            pageViewsCount: newPageViews,
-            eventsCount: newEventsCount,
-            isBounce: isNotBounce ? false : session.isBounce,
-            status: isConversion ? 'converted' : session.status === 'converted' ? 'converted' : 'active',
-          },
-        });
-      }
+      let session = await prisma.session.upsert({
+        where: { sessionId: rawEvt.sessionId },
+        update: {
+          lastActivityAt: now,
+          eventsCount: { increment: 1 },
+          ...(rawEvt.eventName === 'page_view' ? { pageViewsCount: { increment: 1 } } : {}),
+          exitPage: rawEvt.pageUrl,
+          ...(isConversion ? { status: 'converted' } : {}),
+        },
+        create: {
+          sessionId: rawEvt.sessionId,
+          visitorId: visitor.id,
+          startedAt: now,
+          lastActivityAt: now,
+          durationSeconds: 0,
+          pageViewsCount: rawEvt.eventName === 'page_view' ? 1 : 0,
+          eventsCount: 1,
+          landingPage: rawEvt.pageUrl,
+          exitPage: rawEvt.pageUrl,
+          referrer: rawEvt.referrer || null,
+          trafficSource,
+          utmSource: meta.utm_source || null,
+          utmMedium: meta.utm_medium || null,
+          utmCampaign: meta.utm_campaign || null,
+          utmTerm: meta.utm_term || null,
+          utmContent: meta.utm_content || null,
+          deviceType: rawEvt.deviceType || uaInfo.deviceType,
+          browser: uaInfo.browser,
+          os: uaInfo.os,
+          screenWidth: rawEvt.screenWidth || null,
+          screenHeight: rawEvt.screenHeight || null,
+          ipHash,
+          status: isConversion ? 'converted' : 'active',
+          isBounce: true,
+        },
+      });
 
       // 3. Insert TrackingEvent Record
       const trackingEvt = await prisma.trackingEvent.create({
