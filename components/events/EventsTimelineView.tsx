@@ -99,7 +99,7 @@ export default function EventsTimelineView() {
                 WebkitTextFillColor: '#FFFFFF',
               }}
             >
-              Industry Events &amp; Engineering Timeline
+              Event and Expos
             </h1>
 
             <p
