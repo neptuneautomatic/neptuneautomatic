@@ -14582,7 +14582,7 @@ export const PARENT_CATEGORIES: ParentCategory[] = [
       'automatic-boom-barrier',
       'strong-arm-barrier',
       'gate-motors',
-      'uhf-reader-rfid-long-range/long-range-uhf-rfid-reader-2'
+      'uhf-reader-rfid-long-range'
     ]
   },
   {

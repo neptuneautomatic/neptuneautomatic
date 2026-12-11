@@ -77,6 +77,18 @@ export async function fetchMergedCategoryFromDb(
     });
 
     if (baseCategory) {
+      const dbProductSlugs = new Set(mappedProducts.map((p) => p.slug));
+      const missingStaticProducts = baseCategory.products
+        .filter((p) => !dbProductSlugs.has(p.slug))
+        .map((p) => ({
+          ...p,
+          categorySlug: isAlias ? rawSlug : baseCategory.categorySlug,
+        }));
+      const mergedProducts =
+        mappedProducts.length > 0
+          ? [...mappedProducts, ...missingStaticProducts]
+          : baseCategory.products;
+
       return {
         ...baseCategory,
         categoryName: isAlias
@@ -88,8 +100,7 @@ export async function fetchMergedCategoryFromDb(
         h1: isAlias ? baseCategory.h1 : dbCat.name,
         description: dbCat.description || baseCategory.description,
         heroImage: dbCat.heroImage || baseCategory.heroImage,
-        products:
-          mappedProducts.length > 0 ? mappedProducts : baseCategory.products,
+        products: mergedProducts,
       };
     }
 

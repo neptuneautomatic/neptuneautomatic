@@ -43,14 +43,14 @@ export const THANK_YOU_CONFIGS: Record<string, ThankYouConfig> = {
   datasheet: {
     type: 'datasheet',
     leadCategory: 'datasheet_download_lead',
-    badge: 'Datasheet Verified & Unlocked',
-    title: 'Thank You — Your Technical Datasheet Is Ready',
+    badge: 'Email Verified & Request Logged',
+    title: 'Thank You — Your Datasheet Request Is Confirmed',
     subtitle:
-      'Your verification succeeded, our team has been notified, and a confirmation email has been sent to your inbox.',
+      'Your email has been verified and our team has been notified. Our team will share the technical datasheet soon to your verified email. The datasheet downloading feature will be enabled soon.',
     nextSteps: [
-      'Your technical datasheet PDF download starts automatically.',
-      'Use the manual download button below if your browser blocked the file.',
-      'Need project-specific CAD drawings or tender BOQ help? Reach our team anytime.',
+      'Your request details and product focus have been routed to our technical team.',
+      'Our team will share the technical datasheet soon directly to your verified email.',
+      'The direct datasheet downloading feature will be enabled soon on the website.',
     ],
     primaryCta: { label: 'Explore All Products', href: '/products' },
     secondaryCta: { label: 'Contact Engineering Team', href: '/contact' },

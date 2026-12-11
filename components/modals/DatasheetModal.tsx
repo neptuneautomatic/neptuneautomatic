@@ -87,25 +87,6 @@ export default function DatasheetModal() {
       ? `/api/datasheet?slug=${encodeURIComponent(datasheetData.slug)}`
       : `/api/datasheet?name=${encodeURIComponent(datasheetData?.productName || 'Neptune Product')}`);
 
-  const executeDownload = () => {
-    if (typeof window === 'undefined') return;
-    if (targetDownloadUrl.startsWith('http') || targetDownloadUrl.startsWith('/')) {
-      const link = document.createElement('a');
-      link.href = targetDownloadUrl;
-      const isStaticPdf = targetDownloadUrl.toLowerCase().split('?')[0].endsWith('.pdf');
-      if (isStaticPdf) {
-        const filename = `${(datasheetData?.productName || 'Neptune_Datasheet').replace(/[^a-zA-Z0-9_-]/g, '_')}_Datasheet.pdf`;
-        link.setAttribute('download', filename);
-      } else {
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-      }
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-  };
-
   const requestOtp = async () => {
     setErrorMessage('');
     setInfoMessage('');
@@ -249,12 +230,10 @@ export default function DatasheetModal() {
         });
       }
 
-      // 4. Initiate the download and redirect to datasheet thank-you page
-      executeDownload();
+      // 4. Redirect to datasheet thank-you page (team will share datasheet via verified email soon)
       const params = new URLSearchParams();
       if (submitJson.submissionId) params.set('ref', submitJson.submissionId);
       if (datasheetData?.productName) params.set('product', datasheetData.productName);
-      if (targetDownloadUrl) params.set('download', targetDownloadUrl);
       closeDatasheet();
       router.push(`/thank-you/datasheet?${params.toString()}`);
 
@@ -330,56 +309,19 @@ export default function DatasheetModal() {
                 marginBottom: '0.6rem',
               }}
             >
-              Datasheet Access Granted!
+              Datasheet Request Confirmed!
             </h3>
 
             <p style={{ color: '#475569', fontSize: '0.925rem', lineHeight: 1.6, marginBottom: '1.25rem' }}>
-              Thank you, <strong>{name}</strong>. Your technical datasheet for{' '}
-              <strong>{datasheetData?.productName || 'this solution'}</strong> has been generated and download initiated.
+              Thank you, <strong>{name}</strong>. Our team will share the technical datasheet for{' '}
+              <strong>{datasheetData?.productName || 'this solution'}</strong> soon to your verified email.
+              The datasheet downloading feature will be enabled soon.
             </p>
-
-            <div
-              style={{
-                background: '#F8FAFC',
-                border: '1px solid #E2E8F0',
-                borderRadius: '10px',
-                padding: '1rem',
-                marginBottom: '1.5rem',
-                fontSize: '0.85rem',
-                color: '#64748B',
-                textAlign: 'left',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#0F172A', fontWeight: 700 }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D32628" strokeWidth="2.5">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                  <line x1="16" y1="13" x2="8" y2="13" />
-                  <line x1="16" y1="17" x2="8" y2="17" />
-                  <polyline points="10 9 9 9 8 9" />
-                </svg>
-                <span>{datasheetData?.productName} — Official Datasheet (PDF)</span>
-              </div>
-            </div>
 
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={executeDownload}
-                style={{ padding: '0.75rem 1.4rem', fontSize: '0.875rem' }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                <span>Download PDF Again</span>
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-outline"
                 onClick={closeDatasheet}
                 style={{ padding: '0.75rem 1.4rem', fontSize: '0.875rem' }}
               >
@@ -389,7 +331,7 @@ export default function DatasheetModal() {
           </div>
         ) : (
           <div>
-            <div className="modal-header" style={{ marginBottom: '1.25rem' }}>
+            <div className="modal-header" style={{ marginBottom: '1.1rem', paddingRight: '2.5rem' }}>
               <h3
                 id="datasheetModalTitle"
                 style={{
@@ -400,13 +342,29 @@ export default function DatasheetModal() {
                   margin: '0 0 0.4rem 0',
                 }}
               >
-                {step === 'otp' ? 'Verify OTP to Download Datasheet' : 'Download Technical Datasheet (PDF)'}
+                {step === 'otp' ? 'Verify OTP to Request Datasheet' : 'Request Technical Datasheet'}
               </h3>
-              <p style={{ color: '#64748B', fontSize: '0.875rem', margin: 0 }}>
-                {step === 'otp'
-                  ? `Enter the 6-digit verification code sent to ${email}.`
-                  : 'Please provide your details to receive an email OTP verification code and unlock the PDF.'}
-              </p>
+              {step === 'details' && (
+                <p style={{ color: '#64748B', fontSize: '0.875rem', margin: 0 }}>
+                  Please provide your details to verify your email via OTP and request the datasheet.
+                </p>
+              )}
+            </div>
+
+            <div
+              style={{
+                background: '#FFFBEB',
+                border: '1px solid #FDE68A',
+                color: '#92400E',
+                borderRadius: '8px',
+                padding: '0.65rem 0.9rem',
+                marginBottom: '1rem',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                lineHeight: 1.45,
+              }}
+            >
+              Our team will share the technical datasheet soon to your verified email. The datasheet downloading feature will be enabled soon.
             </div>
 
             {errorMessage && (
@@ -600,15 +558,13 @@ export default function DatasheetModal() {
                   }}
                 >
                   {submitting ? (
-                    <span>Verifying &amp; Downloading...</span>
+                    <span>Verifying OTP...</span>
                   ) : (
                     <>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="7 10 12 15 17 10" />
-                        <line x1="12" y1="15" x2="12" y2="3" />
+                        <polyline points="20 6 9 17 4 12" />
                       </svg>
-                      <span>Verify &amp; Download Datasheet (PDF)</span>
+                      <span>Verify OTP &amp; Submit Request</span>
                     </>
                   )}
                 </button>

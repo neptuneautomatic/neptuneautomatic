@@ -11,7 +11,6 @@ export default function ThankYouView({ type }: { type: string }) {
 
   const refId = searchParams.get('ref') || '';
   const product = searchParams.get('product') || searchParams.get('event') || searchParams.get('role') || '';
-  const downloadUrl = searchParams.get('download') || '';
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -152,33 +151,21 @@ export default function ThankYouView({ type }: { type: string }) {
               </div>
             )}
 
-            {config.type === 'datasheet' && downloadUrl && (
+            {config.type === 'datasheet' && (
               <div
                 style={{
-                  background: '#EFF6FF',
-                  border: '1px solid #BFDBFE',
+                  background: '#FFFBEB',
+                  border: '1px solid #FDE68A',
                   borderRadius: '10px',
                   padding: '1.15rem 1.25rem',
                   marginBottom: '1.75rem',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '1rem',
+                  fontSize: '0.9rem',
+                  color: '#92400E',
+                  fontWeight: 600,
+                  lineHeight: 1.55,
                 }}
               >
-                <div style={{ fontSize: '0.9rem', color: '#1E3A8A', fontWeight: 600 }}>
-                  Your technical datasheet PDF is unlocked and ready.
-                </div>
-                <a
-                  href={downloadUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-accent btn-sm"
-                  style={{ textDecoration: 'none' }}
-                >
-                  Download Datasheet Again
-                </a>
+                Our team will share the technical datasheet soon to your verified email. The datasheet downloading feature will be enabled soon.
               </div>
             )}
 
