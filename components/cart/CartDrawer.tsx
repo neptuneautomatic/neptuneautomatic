@@ -3,9 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCart, CartItem } from '@/context/CartContext';
 
 export default function CartDrawer() {
+  const router = useRouter();
   const {
     cart,
     wishlist,
@@ -87,8 +89,9 @@ export default function CartDrawer() {
     };
 
     // Persist RFQ to database under Product Enquiry
+    let submittedRef = generatedRef;
     try {
-      await fetch('/api/forms/submit/', {
+      const res = await fetch('/api/forms/submit/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -98,6 +101,8 @@ export default function CartDrawer() {
           data: orderData,
         }),
       });
+      const json = await res.json().catch(() => ({}));
+      if (json.submissionId) submittedRef = json.submissionId;
     } catch (err) {
       console.error('Failed to save cart drawer RFQ', err);
     } finally {
@@ -110,8 +115,9 @@ export default function CartDrawer() {
       }
       setIsSubmitting(false);
       setSubmittedData(orderData);
-      setStep('success');
       clearCart();
+      closeCart();
+      router.push(`/thank-you/rfq?ref=${encodeURIComponent(submittedRef)}`);
     }
   };
 
@@ -400,7 +406,7 @@ export default function CartDrawer() {
                             type="text"
                             id="rfqName"
                             className="form-input"
-                            placeholder="e.g. Rajesh Sharma"
+                            placeholder=""
                             required
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -413,7 +419,7 @@ export default function CartDrawer() {
                             type="text"
                             id="rfqCompany"
                             className="form-input"
-                            placeholder="e.g. DLF CyberCity, L&amp;T, Oberoi Realty"
+                            placeholder=""
                             required
                             value={formData.company}
                             onChange={(e) => setFormData({ ...formData, company: e.target.value })}
@@ -427,7 +433,7 @@ export default function CartDrawer() {
                               type="email"
                               id="rfqEmail"
                               className="form-input"
-                              placeholder="name@company.com"
+                              placeholder=""
                               required
                               value={formData.email}
                               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -440,7 +446,7 @@ export default function CartDrawer() {
                               type="tel"
                               id="rfqPhone"
                               className="form-input"
-                              placeholder="+91 98765 43210"
+                              placeholder=""
                               required
                               value={formData.phone}
                               onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -455,7 +461,7 @@ export default function CartDrawer() {
                               type="text"
                               id="rfqCity"
                               className="form-input"
-                              placeholder="e.g. Mumbai, Maharashtra"
+                              placeholder=""
                               required
                               value={formData.city}
                               onChange={(e) => setFormData({ ...formData, city: e.target.value })}
@@ -502,7 +508,7 @@ export default function CartDrawer() {
                             id="rfqNotes"
                             className="form-textarea"
                             rows={3}
-                            placeholder="Specify boom arm length, FASTag reader quantity, bollard crash rating, or custom integration needs..."
+                            placeholder=""
                             value={formData.notes}
                             onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                           />

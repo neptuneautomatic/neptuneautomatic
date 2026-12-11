@@ -1,6 +1,6 @@
+import type { Metadata } from 'next';
 import HeroSlider from '@/components/home/HeroSlider';
 import ClientsMarquee from '@/components/home/ClientsMarquee';
-import ReferenceSolutions from '@/components/home/ReferenceSolutions';
 import ProductMatrix from '@/components/home/ProductMatrix';
 import PowernPark from '@/components/home/PowernPark';
 import WhyChooseUs from '@/components/home/WhyChooseUs';
@@ -13,11 +13,32 @@ import {
   generateOrganizationSchema,
   generateBreadcrumbSchema,
   generateFAQPageSchema,
-  generateQAPageSchema,
+  generateWebSiteSchema,
 } from '@/lib/seo/schemaGenerator';
 
+export const metadata: Metadata = {
+  title: "Neptune Automatic — India's Premier Access Automation & Smart Parking Solutions",
+  description:
+    "Neptune Automatic Pvt. Ltd. manufactures automatic boom barriers, PAS 68 / ASTM F2656 crash-rated bollards, hostile vehicle mitigation systems, pedestrian speed gates, and FASTag smart parking management solutions.",
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title: "Neptune Automatic — Access Automation & Smart Parking Solutions",
+    description:
+      "Discover India's premier manufacturer of automatic boom barriers, high-security bollards, gate motors, and smart parking management solutions.",
+    url: '/',
+    type: 'website',
+  },
+};
+
 export default function HomePage() {
-  // 1. Google Official Organization Schema
+  // 1. Google Official WebSite + Organization Schema
+  const webSiteSchema = generateWebSiteSchema();
   const organizationSchema = generateOrganizationSchema({
     description: 'India’s premier manufacturer of automatic boom barriers, crash-rated bollards, tyre killers, and turnkey smart parking management systems.',
   });
@@ -53,13 +74,13 @@ export default function HomePage() {
 
   return (
     <>
+      <JsonLdHead schema={webSiteSchema} />
       <JsonLdHead schema={organizationSchema} />
       <JsonLdHead schema={breadcrumbSchema} />
       <JsonLdHead schema={faqSchema} />
 
       <HeroSlider />
       <ClientsMarquee />
-      <ReferenceSolutions />
       <ProductMatrix />
       <PowernPark />
       <WhyChooseUs />

@@ -16,6 +16,14 @@ export interface DatasheetModalData {
   categorySlug?: string;
 }
 
+export interface TenderCadModalData {
+  productName: string;
+  modelCode?: string;
+  categoryName?: string;
+  slug?: string;
+  categorySlug?: string;
+}
+
 interface ModalContextType {
   isQuoteOpen: boolean;
   quoteProduct: string;
@@ -26,6 +34,11 @@ interface ModalContextType {
   datasheetData: DatasheetModalData | null;
   openDatasheet: (data?: DatasheetModalData | string) => void;
   closeDatasheet: () => void;
+
+  isTenderCadOpen: boolean;
+  tenderCadData: TenderCadModalData | null;
+  openTenderCad: (data?: TenderCadModalData | string) => void;
+  closeTenderCad: () => void;
 
   isVideoOpen: boolean;
   videoData: VideoModalData | null;
@@ -45,6 +58,9 @@ export function ModalProvider({ children }: { children: ReactNode }) {
 
   const [isDatasheetOpen, setIsDatasheetOpen] = useState(false);
   const [datasheetData, setDatasheetData] = useState<DatasheetModalData | null>(null);
+
+  const [isTenderCadOpen, setIsTenderCadOpen] = useState(false);
+  const [tenderCadData, setTenderCadData] = useState<TenderCadModalData | null>(null);
 
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [videoData, setVideoData] = useState<VideoModalData | null>(null);
@@ -77,6 +93,22 @@ export function ModalProvider({ children }: { children: ReactNode }) {
     setDatasheetData(null);
   };
 
+  const openTenderCad = (data?: TenderCadModalData | string) => {
+    if (typeof data === 'string') {
+      setTenderCadData({ productName: data });
+    } else if (data) {
+      setTenderCadData(data);
+    } else {
+      setTenderCadData({ productName: 'Neptune Product Solution' });
+    }
+    setIsTenderCadOpen(true);
+  };
+
+  const closeTenderCad = () => {
+    setIsTenderCadOpen(false);
+    setTenderCadData(null);
+  };
+
   const openVideo = (videoId: string, title = '') => {
     setVideoData({ videoId, title });
     setIsVideoOpen(true);
@@ -101,6 +133,10 @@ export function ModalProvider({ children }: { children: ReactNode }) {
         datasheetData,
         openDatasheet,
         closeDatasheet,
+        isTenderCadOpen,
+        tenderCadData,
+        openTenderCad,
+        closeTenderCad,
         isVideoOpen,
         videoData,
         openVideo,

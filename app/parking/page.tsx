@@ -3,6 +3,11 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getParentCategoryBySlug } from '@/data/productsData';
 import ParentCategoryDetailView from '@/components/products/ParentCategoryDetailView';
+import JsonLdHead from '@/components/seo/JsonLdHead';
+import {
+  buildParentDivisionJsonLd,
+  buildProductBreadcrumbJsonLd,
+} from '@/lib/seo/productSchemaHelper';
 
 const parent = getParentCategoryBySlug('parking-management-systems')!;
 
@@ -20,5 +25,17 @@ export const metadata: Metadata = {
 export default function ParkingPage() {
   const parentCategory = getParentCategoryBySlug('parking-management-systems');
   if (!parentCategory) notFound();
-  return <ParentCategoryDetailView parentCategory={parentCategory} />;
+  const divisionSchema = buildParentDivisionJsonLd(parentCategory, '/parking/');
+  const breadcrumbSchema = buildProductBreadcrumbJsonLd([
+    { name: 'Home', url: '/' },
+    { name: 'Products', url: '/products/' },
+    { name: parentCategory.name },
+  ]);
+  return (
+    <>
+      <JsonLdHead schema={divisionSchema} />
+      <JsonLdHead schema={breadcrumbSchema} />
+      <ParentCategoryDetailView parentCategory={parentCategory} />
+    </>
+  );
 }

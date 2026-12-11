@@ -3,32 +3,44 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useModal } from '@/context/ModalContext';
 
 export default function Footer() {
+  const router = useRouter();
   const { openQuote } = useModal();
   const [subscribed, setSubscribed] = useState(false);
   const [email, setEmail] = useState('');
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (email.trim()) {
       setSubscribed(true);
-      fetch('/api/forms/submit/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          formCode: 'newsletter',
-          sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
-          data: {
-            email: email.trim(),
-            subject: 'Newsletter Subscription',
-            message: 'User opted in to quarterly newsletter and product updates.',
-          },
-        }),
-      }).catch((err) => console.error('Failed to subscribe', err));
-      alert('Thank you for subscribing to the Neptune Automatic newsletter.');
+      let refId = '';
+      try {
+        const res = await fetch('/api/forms/submit/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            formCode: 'newsletter',
+            formSlug: 'newsletter',
+            sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
+            data: {
+              email: email.trim(),
+              subject: 'Newsletter Subscription',
+              message: 'User opted in to newsletter and newly published engineering blog alerts.',
+            },
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        refId = json.submissionId || '';
+      } catch (err) {
+        console.error('Failed to subscribe', err);
+      }
       setEmail('');
+      const params = new URLSearchParams();
+      if (refId) params.set('ref', refId);
+      router.push(`/thank-you/newsletter${params.toString() ? `?${params.toString()}` : ''}`);
     }
   };
 
@@ -109,7 +121,6 @@ export default function Footer() {
               <li><Link href="/why-neptune">Why Neptune</Link></li>
               <li><Link href="/leadership">Leadership Team</Link></li>
               <li><Link href="/careers">Careers &amp; Openings</Link></li>
-              <li><Link href="/videos">Video Showcase</Link></li>
               <li><Link href="/events">Summits &amp; Events</Link></li>
               <li><Link href="/blogs">Engineering Blogs</Link></li>
               <li><Link href="/clientele">Client References</Link></li>

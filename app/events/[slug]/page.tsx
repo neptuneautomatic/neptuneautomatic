@@ -29,6 +29,13 @@ export function generateMetadata({ params }: PageProps): Metadata {
   return {
     title: `${event.shortName} — ${event.title} | Neptune Automatic`,
     description: event.description,
+    alternates: {
+      canonical: `/events/${event.slug}`,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
     keywords: [
       event.shortName,
       event.title,
@@ -40,6 +47,13 @@ export function generateMetadata({ params }: PageProps): Metadata {
       'Make in India Automation',
     ],
     openGraph: {
+      title: `${event.shortName} | Neptune Automatic`,
+      description: event.description,
+      url: `/events/${event.slug}`,
+      images: [event.image],
+    },
+    twitter: {
+      card: 'summary_large_image',
       title: `${event.shortName} | Neptune Automatic`,
       description: event.description,
       images: [event.image],
@@ -59,8 +73,26 @@ export default function EventPage({ params }: PageProps) {
     description: event.description,
     image: event.image,
     eventDetails: {
-      startDate: event.year === '2026' ? '2026-12-10T10:00:00+05:30' : '2027-02-13T10:00:00+05:30',
-      endDate: event.year === '2026' ? '2026-12-12T18:00:00+05:30' : '2027-02-17T18:00:00+05:30',
+      startDate:
+        event.slug === 'fsie-2026'
+          ? '2026-09-03T10:00:00+05:30'
+          : event.slug === 'fsie-2025'
+          ? '2025-09-18T10:00:00+05:30'
+          : event.slug === 'ifsec-2026'
+          ? '2026-12-03T10:00:00+05:30'
+          : event.year === '2025'
+          ? '2025-02-22T10:00:00+05:30'
+          : '2027-02-13T10:00:00+05:30',
+      endDate:
+        event.slug === 'fsie-2026'
+          ? '2026-09-05T18:00:00+05:30'
+          : event.slug === 'fsie-2025'
+          ? '2025-09-20T18:00:00+05:30'
+          : event.slug === 'ifsec-2026'
+          ? '2026-12-05T18:00:00+05:30'
+          : event.year === '2025'
+          ? '2025-02-26T18:00:00+05:30'
+          : '2027-02-17T18:00:00+05:30',
       locationName: event.venueName,
       streetAddress: event.location,
       addressLocality: event.city,

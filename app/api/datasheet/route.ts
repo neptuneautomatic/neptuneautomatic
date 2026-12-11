@@ -26,9 +26,12 @@ export async function GET(request: NextRequest) {
     if (targetProduct) break;
   }
 
-  // If product has an external brochure PDF URL, redirect directly to it
+  // If product has an external or local brochure PDF URL, redirect directly to it
   if (targetProduct?.brochureUrl) {
-    return NextResponse.redirect(targetProduct.brochureUrl, 302);
+    const redirectUrl = targetProduct.brochureUrl.startsWith('http')
+      ? targetProduct.brochureUrl
+      : new URL(targetProduct.brochureUrl, request.url);
+    return NextResponse.redirect(redirectUrl, 302);
   }
 
   // Fallback to default product if not found

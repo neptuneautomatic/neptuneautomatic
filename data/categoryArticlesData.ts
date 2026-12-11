@@ -39,8 +39,8 @@ export const CATEGORY_ARTICLES: Record<string, CategoryArticle> = {
   "strong-arm-barrier": {
     "title": "Strong Arm Barrier: Heavy-Duty Perimeter Defense",
     "paragraphs": [
-      "Strong arm barrier designed to withstand minor impact of vehicle. Mechanical structure and its boom arm made strong enough to withstand adverse environment condition and impact of low intensity.",
-      "This is suitable to use in all weather condition and areas for security vehicle traffic control. The Strong arm barrier of up to 5m is suitable for heavy continuous traffic.",
+      "Strong Arm Barrier designed to withstand minor impact of vehicle. Mechanical structure and its boom arm made strong enough to withstand adverse environment condition and impact of low intensity.",
+      "This is suitable to use in all weather condition and areas for security vehicle traffic control. The Strong Arm Barrier of up to 5m is suitable for heavy continuous traffic.",
       "The barrier is designed with strong heavy arm an intermediate solution of normal traffic barrier and crash rated barrier."
     ]
   },
@@ -74,6 +74,46 @@ export const CATEGORY_ARTICLES: Record<string, CategoryArticle> = {
       "Smart card readers are secure electronic devices used in parking and access control systems to authenticate and grant access to authorized users. These readers interact with smart cards—either contact or contactless (RFID/NFC)—to verify identity and enable entry or exit from parking areas or restricted zones."
     ]
   },
+  "tripod-turnstiles": {
+    "title": "Tripod Turnstiles: Compact, Robust Pedestrian Flow Management",
+    "paragraphs": [
+      "Neptune Automatic Tripod Turnstiles deliver ultra-reliable, compact, and cost-effective pedestrian access control across industrial manufacturing plants, corporate tech parks, transit stations, and sports arenas across India. Engineered with precision electro-mechanical mechanisms and 24V brushless DC servo motors, our tripod turnstiles provide smooth, whisper-quiet rotation with zero mechanical backlash.",
+      "Each tripod turnstile features bi-directional access validation with automatic drop-arm fail-safe operation. In the event of a fire emergency or power interruption, the horizontal arm drops down automatically to provide unhindered egress according to global life-safety standards.",
+      "Fabricated from heavy-gauge AISI 304 and AISI 316 brushed stainless steel with IP54/IP55 environmental protection, our turnstiles are built to withstand intensive continuous operation of up to 5 million mean cycles between failures (MCBF). Seamless integration with RFID proximity cards, biometric fingerprint readers, and facial recognition terminals ensures frictionless high-throughput pedestrian processing."
+    ]
+  },
+  "flap-barrier": {
+    "title": "Intelligent Flap Barriers: High-Speed Metro & Corporate Entrance Automation",
+    "paragraphs": [
+      "Neptune Automatic Flap Barriers represent the benchmark for high-speed, aesthetically refined pedestrian access automation. Engineered specifically for high-density commuter transit including metro railway stations, airport boarding gates, corporate lobbies, and IT campuses, our flap barriers combine rapid wing retractability with rigorous anti-tailgating surveillance.",
+      "Equipped with up to 24 pairs of multi-beam infrared safety sensors, Neptune Flap Barriers actively monitor pedestrian passage to eliminate unauthorized tailgating, reverse-direction intrusions, and accidental user pinching. The ultra-fast brushless DC servo drive clears each user in just 0.25 to 0.4 seconds, achieving throughput rates of up to 45 to 50 persons per minute.",
+      "Available in standard passageway widths (550mm) and wide-lane ADA wheelchair accessible configurations (up to 900mm-1000mm), our flap barriers feature customizable LED dynamic status indicator arrows, emergency fire breakaway modes, and open Wiegand / RS-485 / IP interfaces compatible with all third-party access control controllers."
+    ]
+  },
+  "swing-barriers": {
+    "title": "Swing Barrier & Optical Speed Gates: Sleek Architectural Access Control",
+    "paragraphs": [
+      "Neptune Automatic Swing Barriers and Optical Speed Gates offer an elegant synthesis of modern architectural design and robust perimeter access management. Designed for prestigious corporate headquarters, premium commercial offices, and government complexes, these speed gates utilize transparent tempered glass or acrylic swing panels mounted on ultra-slim brushed stainless steel pedestals.",
+      "The PG-2048 and ST-Series speed gates deliver bi-directional motorized swing operation powered by advanced brushless servo direct-drive units. Wide-lane configurations provide full ADA compliance, enabling effortless transit for wheelchair users, delivery carts, and luggage-carrying visitors without compromising security.",
+      "Integrated multi-zone optical infrared light curtains detect unauthorized tailgating and forced entry attempts, instantly sounding localized audible alarms and sending real-time event notifications to centralized Building Management Systems (BMS). Fail-safe electromagnetic breakaway unlocks the gates instantly upon fire alarm trigger for rapid life-safety evacuation."
+    ]
+  },
+  "full-height-turnstile": {
+    "title": "Full Height Turnstiles: Maximum Perimeter Security & Anti-Climb Access",
+    "paragraphs": [
+      "For mission-critical perimeters, industrial facilities, defense compounds, data centers, and public transport depots where unauthorized access cannot be tolerated, Neptune Automatic Full Height Turnstiles provide an impenetrable floor-to-ceiling physical barrier.",
+      "Available in 3-rotor (120° transit zone) and 4-rotor (90° transit zone) configurations, our full-height security turnstiles physically restrict passage to one validated individual at a time, preventing climbing, crawling, and tailgating entirely. Dual-lane and integrated combo units feature motorized side gates for bicycle, material trolley, and wheelchair accessibility.",
+      "Constructed from hot-dip galvanized steel or premium AISI 304/316 stainless steel with IP65-rated weatherproof mechanical and electrical enclosures, Neptune Full Height Turnstiles are built to endure harsh outdoor tropical climates and 24/7 continuous operation with zero maintenance downtime."
+    ]
+  },
+  "p-gate": {
+    "title": "P Gate: Motorized ADA Wheelchair, Trolley & VIP Pedestrian Access Gates",
+    "paragraphs": [
+      "Neptune Automatic P Gate (Pedestrian Gate) systems deliver dependable, inclusive, and elegant automated access control engineered specifically for wheelchair users, material handling trolleys, VIP corridors, and wide-lane perimeter openings.",
+      "Available in cylindrical pedestal (Dia. 168 mm) and sleek rectangular column profiles crafted from AISI 304/316 brushed stainless steel, P Gates support clear passage widths from 600 mm up to 1,600 mm in synchronized twin-column configurations. Users can choose between 10mm tempered transparent acrylic wings or reinforced stainless steel U-shaped tubular rails.",
+      "Powered by 24V brushless DC servo drives with microprocessor digital controllers, every Neptune P Gate supports bi-directional motorized swing, anti-crush infrared safety photocells, automatic fail-safe power-off egress, and universal dry-contact / RS485 / Wiegand interfacing for RFID cards, QR scanners, and biometric facial recognition terminals."
+    ]
+  },
   "pedestrian-gates": {
     "title": "PEDESTRIAN GATES",
     "paragraphs": [
@@ -87,8 +127,8 @@ export const CATEGORY_ARTICLES: Record<string, CategoryArticle> = {
       "Swing Speed Gates"
     ]
   },
-  "vehicular-access-control": {
-    "title": "Unique Solutions for Vehicle Access Control",
+  "hostile-vehicle-mitigation": {
+    "title": "Unique Solutions for Hostile Vehicle Mitigation",
     "paragraphs": [
       "Tyre Killer: TYRE KILLER is composed by heavy duty spikes that rise from the ground; it operates like an access control barrier, it prevents the passage of unauthorized vehicles or it allows the exit from a supervised area. It can be installed with other access control elements (for example Boom Barrier, Bollards, Road Blocker or Gates) to achieve an access control check-point at the highest level of security.",
       "Road Blockers: Road Blockers are an electro hydraulically operated rising step obstruction which rises above the ground level on giving a valid input signal and thus prevents unauthorized intrusions at entry/exit points of high security premises e.g. embassies, Air Force Stations, Atomic Power Stations, Data Centers etc. When in lowered position the vehicles can pass through, thereby providing a good enhanced security blockage system.",
@@ -96,7 +136,7 @@ export const CATEGORY_ARTICLES: Record<string, CategoryArticle> = {
       "Axle Breaker: Axle Breaker is composed by heavy duty Blades that rise from the ground; it operates like an access control barrier, it prevents the passage of unauthorized vehicles or it allows the exit from a supervised area. It can stop unauthorized vehicle entry by damaging the axle."
     ]
   },
-  "parking-management-system": {
+  "parking-management-solutions": {
     "title": "Intelligent Parking Management Solutions",
     "paragraphs": [
       "At Neptune Automatic, we offer the most innovative smart parking solutions featuring proven technology and design. Our smart Parking Solutions portfolio provides a comprehensive suite of services designed to revolutionize the automatic parking experience. From real-time space availability monitoring and intuitive parking guidance to seamless RFID and ANPR integration, we leverage the latest global technologies to simplify parking management. We proudly manufacture our solutions in India, ensuring the highest standards of quality, reliability, and efficiency. We strive to make parking smarter, safer, and more convenient than ever before.",
@@ -116,9 +156,9 @@ export const CATEGORY_ARTICLES: Record<string, CategoryArticle> = {
     ]
   },
   "parking-counting-solutions": {
-    "title": "Advanced Parking Counting System for Efficient Parking",
+    "title": "Advanced Parking Information System for Efficient Parking",
     "paragraphs": [
-      "Revolutionize Parking Management with Neptune Automatic’s Parking Counting Solutions. Neptune Automatic introduces an advanced Parking Counting System designed to transform parking operations with real-time data, seamless vehicle tracking, and efficient space utilization. Our system is engineered for maximum accuracy, customer satisfaction, and higher revenue generation.",
+      "Revolutionize Parking Management with Neptune Automatic’s Parking Information System. Neptune Automatic introduces an advanced Parking Information System designed to transform parking operations with real-time data, seamless vehicle tracking, and efficient space utilization. Our system is engineered for maximum accuracy, customer satisfaction, and higher revenue generation.",
       "Powered by our cutting-edge components:",
       "Loop Detectors – Ensure accurate vehicle detection at entry and exit points.",
       "Master Controllers – Centralized control for data collection, system integration, and real-time decision-making.",
@@ -170,7 +210,7 @@ export const CATEGORY_ARTICLES: Record<string, CategoryArticle> = {
       "This electric lock operates on a 12V power supply and is designed for secure and reliable locking mechanisms in various applications. The lock is equipped with a floor-fitting receiver slot, ensuring stable and precise installation. Its robust construction and efficient design make it suitable for both residential and commercial use, providing enhanced security and ease of access control."
     ]
   },
-  "traffic-signal-lights-flashing-lights": {
+  "signal-and-flashing-lights": {
     "title": "Bright signals ensure smooth vehicle movements",
     "paragraphs": [
       "Traffic Signal Lights for Toll Plaza: The 2 in 1 LED traffic signal lights are designed to improve traffic management at toll plazas by providing clear and distinct red and green signals to drivers. The signal lights have a diameter of 200 mm, making them highly visible from a distance. The use of LED technology ensures low power consumption and a longer lifespan compared to traditional bulbs.",
@@ -181,6 +221,13 @@ export const CATEGORY_ARTICLES: Record<string, CategoryArticle> = {
   }
 };
 
+const ARTICLE_ALIASES: Record<string, string> = {
+  'gate-motor': 'sliding-gate-operators',
+  'swing-motor': 'swing-gate-operators',
+  'parking-management-system': 'parking-management-solutions',
+  'traffic-signal-lights-flashing-lights': 'signal-and-flashing-lights',
+};
+
 export function getCategoryArticle(slug: string): CategoryArticle | undefined {
-  return CATEGORY_ARTICLES[slug];
+  return CATEGORY_ARTICLES[ARTICLE_ALIASES[slug] || slug];
 }

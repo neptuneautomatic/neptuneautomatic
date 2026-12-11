@@ -469,14 +469,10 @@ async function main() {
 
   const headerItems = [
     { label: 'Home', url: '/', order: 0 },
-    { label: 'Access Automation', url: '/access-automation/', order: 1 },
-    { label: 'Access Control', url: '/access-control/', order: 2 },
-    { label: 'Parking Systems', url: '/parking-management-systems/', order: 3 },
-    { label: 'Accessories', url: '/accessories/', order: 4 },
-    { label: 'Clientele', url: '/clientele/', order: 5 },
-    { label: 'Blogs', url: '/blogs/', order: 6 },
-    { label: 'About Us', url: '/why-neptune/', order: 7 },
-    { label: 'Contact', url: '/contact/', order: 8 },
+    { label: 'Products', url: '/products', order: 1 },
+    { label: 'Parking Management Solution', url: '/products/parking-management-systems', order: 2 },
+    { label: 'Clientele', url: '/clientele', order: 3 },
+    { label: 'About Us', url: '/why-neptune', order: 4 },
   ];
 
   for (const item of headerItems) {

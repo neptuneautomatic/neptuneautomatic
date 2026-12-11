@@ -1,6 +1,7 @@
 import React from 'react';
 import { Metadata } from 'next';
 import EventsTimelineView from '@/components/events/EventsTimelineView';
+import { ALL_EVENTS } from '@/data/eventsData';
 import JsonLdHead from '@/components/seo/JsonLdHead';
 import { generateEventSchema, generateBreadcrumbSchema } from '@/lib/seo/schemaGenerator';
 
@@ -19,26 +20,67 @@ export const metadata: Metadata = {
 };
 
 export default function EventsPage() {
-  // Google Official Event Schema (IFSEC 2026)
-  const ifsecEvent = generateEventSchema({
-    title: 'IFSEC India 2026 — Homeland Security & Perimeter Protection Expo',
-    description: 'South Asia’s Premier Security Summit showcasing crash-tested hostile vehicle mitigation, deep-mount hydraulic road blockers, and optical speed gates.',
-    image: '/assets/images/slide3-bollards.webp',
-    eventDetails: {
-      startDate: '2026-12-10T10:00:00+05:30',
-      endDate: '2026-12-12T18:00:00+05:30',
-      locationName: 'Bharat Mandapam (ITPO Convention Complex)',
-      streetAddress: 'Pragati Maidan',
-      addressLocality: 'New Delhi',
-      addressRegion: 'Delhi NCR',
-      postalCode: '110001',
-      addressCountry: 'IN',
-      ticketUrl: '/events/ifsec-2026',
-      price: 0,
-      currency: 'INR',
-      performerName: 'Neptune Automatic Engineering Delegation',
-    },
+  const eventItems = ALL_EVENTS.map((ev, idx) => {
+    const startDate =
+      ev.slug === 'fsie-2026'
+        ? '2026-09-03T10:00:00+05:30'
+        : ev.slug === 'fsie-2025'
+        ? '2025-09-18T10:00:00+05:30'
+        : ev.slug === 'ifsec-2026'
+        ? '2026-12-03T10:00:00+05:30'
+        : ev.year === '2025'
+        ? '2025-02-22T10:00:00+05:30'
+        : '2027-02-13T10:00:00+05:30';
+    const endDate =
+      ev.slug === 'fsie-2026'
+        ? '2026-09-05T18:00:00+05:30'
+        : ev.slug === 'fsie-2025'
+        ? '2025-09-20T18:00:00+05:30'
+        : ev.slug === 'ifsec-2026'
+        ? '2026-12-05T18:00:00+05:30'
+        : ev.year === '2025'
+        ? '2025-02-26T18:00:00+05:30'
+        : '2027-02-17T18:00:00+05:30';
+    const { '@context': _, ...eventObj } = generateEventSchema({
+      title: ev.title,
+      description: ev.description,
+      image: ev.image,
+      eventDetails: {
+        startDate,
+        endDate,
+        locationName: ev.venueName,
+        streetAddress: ev.location,
+        addressLocality: ev.city,
+        addressRegion: ev.state,
+        postalCode: '110001',
+        addressCountry: 'IN',
+        ticketUrl: `/events/${ev.slug}`,
+        price: 0,
+        currency: 'INR',
+        performerName: 'Neptune Automatic Engineering Delegation',
+      },
+    });
+    return {
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: eventObj,
+    };
   });
+
+  const eventsCollectionSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': 'https://www.neptuneautomatic.com/events/#events',
+    name: 'Industry Events, Exhibitions & Trade Summits | Neptune Automatic',
+    description:
+      'Timeline of Neptune Automatic exhibitions including IFSEC India, ELECRAMA, and Fire & Security India Expo.',
+    url: 'https://www.neptuneautomatic.com/events/',
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: eventItems.length,
+      itemListElement: eventItems,
+    },
+  };
 
   // Google Official Breadcrumb Schema
   const breadcrumbSchema = generateBreadcrumbSchema({
@@ -50,7 +92,7 @@ export default function EventsPage() {
 
   return (
     <>
-      <JsonLdHead schema={ifsecEvent} />
+      <JsonLdHead schema={eventsCollectionSchema} />
       <JsonLdHead schema={breadcrumbSchema} />
       <EventsTimelineView />
     </>

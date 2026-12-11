@@ -3,13 +3,18 @@ import { Metadata } from 'next';
 import BlogsView from '@/components/blogs/BlogsView';
 import { ALL_BLOG_POSTS, BlogPost } from '@/data/blogsData';
 import prisma from '@/lib/prisma';
+import JsonLdHead from '@/components/seo/JsonLdHead';
+import {
+  generateBlogCollectionSchema,
+  generateBreadcrumbSchema,
+} from '@/lib/seo/schemaGenerator';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Engineering Blogs & Technical Whitepapers | Neptune Automatic',
+  title: 'Knowledge Center, Technical Articles & Research | Neptune Automatic',
   description:
-    'Explore 36+ expert articles and technical insights on automatic boom barriers, crash-rated bollards, FASTag smart parking, and hostile vehicle mitigation engineering in India.',
+    'Explore expert articles and technical insights on automatic boom barriers, crash-rated bollards, FASTag smart parking, and hostile vehicle mitigation engineering in India.',
   keywords: [
     'Access Automation Blog',
     'Boom Barrier Technical Guide',
@@ -82,5 +87,29 @@ export default async function BlogsPage() {
     posts = ALL_BLOG_POSTS;
   }
 
-  return <BlogsView initialPosts={posts} />;
+  // Sort posts: latest blog first, older at last
+  const sortedPosts = [...posts].sort((a, b) => {
+    const timeA = new Date(a.rawDate || a.date).getTime();
+    const timeB = new Date(b.rawDate || b.date).getTime();
+    if (!isNaN(timeA) && !isNaN(timeB) && timeA !== timeB) {
+      return timeB - timeA;
+    }
+    return (b.id || 0) - (a.id || 0);
+  });
+
+  const blogSchema = generateBlogCollectionSchema(sortedPosts, '/blogs/');
+  const breadcrumbSchema = generateBreadcrumbSchema({
+    breadcrumbs: [
+      { name: 'Home', url: '/' },
+      { name: 'Blogs & Knowledge Center' },
+    ],
+  });
+
+  return (
+    <>
+      <JsonLdHead schema={blogSchema} />
+      <JsonLdHead schema={breadcrumbSchema} />
+      <BlogsView initialPosts={sortedPosts} />
+    </>
+  );
 }

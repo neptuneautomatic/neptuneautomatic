@@ -3,6 +3,9 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { PRODUCT_CATEGORIES } from '@/data/productsData';
+import EnquireNowButton from '@/components/products/EnquireNowButton';
+import JsonLdHead from '@/components/seo/JsonLdHead';
+import { buildPortfolioJsonLd, buildProductBreadcrumbJsonLd } from '@/lib/seo/productSchemaHelper';
 
 export const metadata: Metadata = {
   title: 'Products Portfolio — Complete Access Automation & Parking Solutions | Neptune Automatic',
@@ -18,8 +21,17 @@ export default function ProductsIndexPage() {
     { name: 'Accessories', slug: 'accessories' },
   ];
 
+  const portfolioSchema = buildPortfolioJsonLd();
+  const breadcrumbSchema = buildProductBreadcrumbJsonLd([
+    { name: 'Home', url: '/' },
+    { name: 'Products Portfolio' },
+  ]);
+
   return (
-    <div className="products-directory-page" style={{ paddingTop: '140px', paddingBottom: '80px' }}>
+    <>
+      <JsonLdHead schema={portfolioSchema} />
+      <JsonLdHead schema={breadcrumbSchema} />
+      <div className="products-directory-page" style={{ paddingTop: '140px', paddingBottom: '80px' }}>
       <div className="layout-container">
         {/* Breadcrumb Navigation */}
         <nav className="breadcrumb-nav" aria-label="Breadcrumb" style={{ marginBottom: '1.5rem' }}>
@@ -29,45 +41,73 @@ export default function ProductsIndexPage() {
         </nav>
 
         {/* Directory Header Banner */}
-        <section style={{
-          background: 'linear-gradient(135deg, #0A1128 0%, #121F45 60%, #1E3A8A 100%)',
-          color: '#FFFFFF',
-          borderRadius: 'var(--radius-lg)',
-          padding: '3rem 2.5rem',
-          marginBottom: '3rem',
-          position: 'relative',
-          overflow: 'hidden',
-          boxShadow: '0 10px 25px rgba(10, 17, 40, 0.15)'
-        }}>
+        <section
+          className="category-hero-banner"
+          style={{
+            background: 'linear-gradient(135deg, #062179 0%, #2d50a1 60%, #385aa4 100%)',
+            color: '#FFFFFF',
+            borderRadius: 'var(--radius-lg)',
+            padding: '3rem 2.5rem',
+            marginBottom: '3rem',
+            position: 'relative',
+            overflow: 'hidden',
+            boxShadow: '0 10px 25px rgba(10, 17, 40, 0.15)',
+          }}
+        >
+          {/* Subtle ambient glow in background */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '-30%',
+              right: '-10%',
+              width: '420px',
+              height: '420px',
+              background: 'radial-gradient(circle, rgba(86, 172, 221, 0.22) 0%, transparent 70%)',
+              pointerEvents: 'none',
+            }}
+          />
+
           <div style={{ position: 'relative', zIndex: 1, maxWidth: '800px' }}>
-            <span style={{
-              display: 'inline-block',
-              background: 'rgba(86, 172, 221, 0.18)',
-              border: '1px solid rgba(86, 172, 221, 0.4)',
-              borderRadius: '9999px',
-              padding: '0.35rem 0.85rem',
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              color: '#56ACDD',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              marginBottom: '1rem'
-            }}>
+            <span
+              style={{
+                display: 'inline-block',
+                background: 'rgba(86, 172, 221, 0.18)',
+                border: '1px solid rgba(86, 172, 221, 0.4)',
+                borderRadius: '9999px',
+                padding: '0.35rem 0.85rem',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                color: '#56ACDD',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                marginBottom: '1rem',
+              }}
+            >
               Certified Engineering Hardware
             </span>
-            <h1 style={{
-              fontFamily: "'Lexend', sans-serif",
-              fontSize: 'var(--site-h1-size)',
-              fontWeight: 800,
-              color: '#FFFFFF',
-              lineHeight: 1.2,
-              marginBottom: '1rem'
-            }}>
-              Product Portfolio &amp; Turnkey Systems
+            <h1
+              className="force-white-heading"
+              style={{
+                fontFamily: "'Lexend', sans-serif",
+                fontSize: 'var(--site-h1-size)',
+                fontWeight: 800,
+                color: '#FFFFFF',
+                WebkitTextFillColor: '#FFFFFF',
+                lineHeight: 1.2,
+                marginBottom: '1rem',
+              }}
+            >
+              Product Portfolio
             </h1>
-            <p style={{ fontSize: '1.0625rem', color: '#CBD5E1', lineHeight: 1.6, margin: 0 }}>
+            <p style={{ fontSize: '1.0625rem', color: '#FFFFFF', lineHeight: 1.6, margin: '0 0 1.5rem 0' }}>
               Browse Neptune Automatic&apos;s 20 specialized product categories spanning access automation, hostile vehicle mitigation, RFID access control, and smart parking infrastructure.
             </p>
+            <div>
+              <EnquireNowButton
+                productName="Complete Enterprise Automation Portfolio"
+                style={{ padding: '0.85rem 1.75rem', fontSize: '0.95rem', borderRadius: '8px' }}
+              />
+            </div>
           </div>
         </section>
 
@@ -135,13 +175,17 @@ export default function ProductsIndexPage() {
 
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
                 gap: '1.5rem'
               }}>
                 {categoriesInDiv.map((cat) => (
                   <Link
                     key={cat.categorySlug}
-                    href={`/products/${cat.categorySlug}`}
+                    href={
+                      cat.categorySlug === 'strong-arm-barrier'
+                        ? '/products/strong-arm-barrier'
+                        : `/products/${cat.categorySlug}`
+                    }
                     style={{
                       background: '#FFFFFF',
                       border: '1px solid var(--theme-border, #E2E8F0)',
@@ -240,5 +284,6 @@ export default function ProductsIndexPage() {
         })}
       </div>
     </div>
+    </>
   );
 }

@@ -85,20 +85,28 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     keywords: 'strong arm heavy barrier articulated barrier toll plaza wind resistant'
   },
   {
-    title: 'Swing Gate Automation',
+    title: 'Gate Motors (Sliding & Swing Motors)',
     category: 'Access Automation',
-    targetId: '/products/swing-gate-operators',
+    targetId: '/products/gate-motors',
     tabKey: 'automation',
-    desc: 'Electromechanical and underground hydraulic swing gate operators for architectural residential and industrial gates.',
-    keywords: 'swing gate underground motor hydraulic swing linear actuator gate motor'
+    desc: 'Heavy-duty Sliding Motors for sliding gates and electromechanical/hydraulic Swing Motors for leaf gates.',
+    keywords: 'motors gate motors sliding motor gate motor swing motor sliding gate operator swing gate operator'
   },
   {
-    title: 'Sliding Gate Automation',
-    category: 'Access Automation',
-    targetId: '/products/sliding-gate-operators',
+    title: 'Swing Motor (Swing Gate Operators)',
+    category: 'Motors',
+    targetId: '/products/motors/swing-motor',
+    tabKey: 'automation',
+    desc: 'Electromechanical and underground hydraulic swing gate motors for architectural residential and industrial gates.',
+    keywords: 'swing motor swing gate underground motor hydraulic swing linear actuator gate motor sliding motor'
+  },
+  {
+    title: 'Sliding Motor (Sliding Gate Operators)',
+    category: 'Motors',
+    targetId: '/products/motors/sliding-motor',
     tabKey: 'automation',
     desc: 'High-torque motorized gearboxes for cantilever and track sliding gates up to 4000kg with 24/7 continuous duty.',
-    keywords: 'sliding gate cantilever rack pinion motor heavy industrial track gate'
+    keywords: 'sliding motor gate motor sliding gate cantilever rack pinion motor heavy industrial track gate'
   },
   {
     title: 'Automatic Rolling Shutters',
@@ -131,16 +139,24 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     category: 'Access Control',
     targetId: '/products/pedestrian-gates',
     tabKey: 'control',
-    desc: 'Optical speed gates, motorized swing flap barriers, and tripod turnstiles designed for high-throughput architectural lobbies.',
-    keywords: 'pedestrian turnstile speed gate flap barrier lobby optical turnstile transit'
+    desc: 'Optical speed gates, motorized swing flap barriers, P-Gates, and tripod turnstiles designed for high-throughput architectural lobbies.',
+    keywords: 'pedestrian turnstile speed gate flap barrier lobby optical turnstile transit p gate'
   },
   {
-    title: 'Vehicular Access Control',
-    category: 'Access Control',
-    targetId: '/products/vehicular-access-control',
+    title: 'P Gate (Pedestrian & ADA Swing Gates)',
+    category: 'Pedestrian Gates',
+    targetId: '/products/pedestrian-gates/p-gate',
     tabKey: 'control',
-    desc: 'Automated vehicle access systems integrating ANPR cameras, loop logic, and multi-channel access controller boards.',
-    keywords: 'vehicular access control anpr license plate camera barrier controller logic'
+    desc: 'Motorized stainless steel cylindrical and column P-Gates engineered for wheelchair, trolley, and wide-lane VIP access.',
+    keywords: 'p gate p-gate pg-310 gs-2048 pg-2048 pedestrian wheelchair swing gate ada'
+  },
+  {
+    title: 'Hostile Vehicle Mitigation',
+    category: 'Access Control',
+    targetId: '/products/hostile-vehicle-mitigation',
+    tabKey: 'control',
+    desc: 'Certified HVM solutions: automatic bollards, automatic tyre killers, axle breakers, hydraulic road blockers, and crash-rated drop arm barriers.',
+    keywords: 'hostile vehicle mitigation hvm vehicular access control bollard tyre killer axle breaker road blocker'
   },
 
   // Accessories
@@ -179,7 +195,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
   {
     title: 'Traffic Lights',
     category: 'Accessories',
-    targetId: '/products/traffic-signal-lights-flashing-lights',
+    targetId: '/products/signal-and-flashing-lights',
     tabKey: 'accessories',
     desc: '100mm and 200mm red/green dual LED directional signaling lamps with sun hoods and IP65 weatherproof housings.',
     keywords: 'traffic light red green led signal indicator barrier lamp lane control'
@@ -197,13 +213,13 @@ export const CATALOG_ITEMS: CatalogItem[] = [
   {
     title: 'Parking Management Solutions',
     category: 'Parking',
-    targetId: '/products/parking-management-system',
+    targetId: '/products/parking-management-solutions',
     tabKey: 'parking',
     desc: 'Integrated parking hardware and software supporting automated barcode ticketing, FASTag RFID, and cashless payment kiosks.',
     keywords: 'parking management pms ticketing fastag automated revenue cashier kiosk'
   },
   {
-    title: 'Parking Guidance Solutions',
+    title: 'Parking Guidance System',
     category: 'Parking',
     targetId: '/products/parking-guidance-solutions',
     tabKey: 'parking',
@@ -211,12 +227,12 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     keywords: 'parking guidance pgs ultrasonic sensor slot indicator wayfinding vms display'
   },
   {
-    title: 'Parking Counting Solutions',
+    title: 'Parking Information System',
     category: 'Parking',
     targetId: '/products/parking-counting-solutions',
     tabKey: 'parking',
-    desc: 'Real-time multi-deck vehicle occupancy counting using bidirectional inductive loops and laser counting radar.',
-    keywords: 'parking counting vehicle counter occupancy display deck capacity loop counter'
+    desc: 'Real-time multi-deck vehicle occupancy counting using bidirectional inductive loops and camera counting systems.',
+    keywords: 'parking information system parking counting vehicle counter occupancy display deck capacity loop counter'
   },
   {
     title: 'Vehicular Access Control Solutions',

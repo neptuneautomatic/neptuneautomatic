@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { authenticateRequest } from '@/lib/auth';
 import { createAuditLog } from '@/lib/audit';
+import { broadcastNewBlogToSubscribers } from '@/lib/newsletter';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -218,6 +219,22 @@ export async function POST(request: NextRequest) {
       entityId: post.id,
       details: { title: post.title, slug: post.slug },
     });
+
+    if (post.status === 'published') {
+      broadcastNewBlogToSubscribers({
+        slug: post.slug,
+        title: post.title,
+        excerpt: post.excerpt || '',
+        category: 'Engineering Insights',
+        readTime: post.readTime || '5 min read',
+        image: post.featuredImage || '/assets/images/product-boom-barrier.jpg',
+        date: new Date().toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        }),
+      }).catch((err) => console.error('[Newsletter] Broadcast error:', err));
+    }
 
     return NextResponse.json({ success: true, post });
   } catch (error: any) {

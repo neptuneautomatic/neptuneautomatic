@@ -1,6 +1,11 @@
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
+import JsonLdHead from '@/components/seo/JsonLdHead';
+import {
+  generateBreadcrumbSchema,
+  generateWebPageSchema,
+} from '@/lib/seo/schemaGenerator';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions of Engineering Supply & Service | Neptune Automatic',
@@ -16,8 +21,25 @@ export const metadata: Metadata = {
 };
 
 export default function TermsAndConditionsPage() {
+  const webPageSchema = generateWebPageSchema({
+    pageType: 'WebPage',
+    title: 'Terms & Conditions of Engineering Supply & Service | Neptune Automatic',
+    description:
+      'Commercial B2B procurement terms, warranty guidelines, site readiness requirements, and SLA obligations from Neptune Automatic.',
+    url: '/terms-and-conditions/',
+  });
+  const breadcrumbSchema = generateBreadcrumbSchema({
+    breadcrumbs: [
+      { name: 'Home', url: '/' },
+      { name: 'Terms & Conditions' },
+    ],
+  });
+
   return (
-    <div className="terms-page" style={{ paddingTop: '140px', paddingBottom: '90px' }}>
+    <>
+      <JsonLdHead schema={webPageSchema} />
+      <JsonLdHead schema={breadcrumbSchema} />
+      <div className="terms-page" style={{ paddingTop: '140px', paddingBottom: '90px' }}>
       <div className="layout-container" style={{ maxWidth: '960px', margin: '0 auto' }}>
         {/* Breadcrumb Navigation */}
         <nav className="breadcrumb-nav" aria-label="Breadcrumb" style={{ marginBottom: '1.5rem' }}>
@@ -138,5 +160,6 @@ export default function TermsAndConditionsPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

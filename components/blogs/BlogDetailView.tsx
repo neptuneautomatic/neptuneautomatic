@@ -3,8 +3,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { BlogPost, getRelatedBlogPosts } from '@/data/blogsData';
-import { useCart } from '@/context/CartContext';
 import { useModal } from '@/context/ModalContext';
 
 interface Props {
@@ -18,7 +18,7 @@ const DEFAULT_KEY_TAKEAWAYS = [
 ];
 
 export default function BlogDetailView({ post }: Props) {
-  const { openCart } = useCart();
+  const router = useRouter();
   const { openQuote } = useModal();
 
   const [copied, setCopied] = useState(false);
@@ -45,12 +45,14 @@ export default function BlogDetailView({ post }: Props) {
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newsletterEmail || !newsletterEmail.includes('@')) return;
+    let refId = '';
     try {
-      await fetch('/api/forms/submit/', {
+      const res = await fetch('/api/forms/submit/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           formCode: 'newsletter',
+          formSlug: 'newsletter',
           sourcePage: `/blogs/${post.slug}`,
           data: {
             email: newsletterEmail,
@@ -60,10 +62,16 @@ export default function BlogDetailView({ post }: Props) {
           },
         }),
       });
+      const json = await res.json().catch(() => ({}));
+      refId = json.submissionId || '';
     } catch (err) {
       console.error('Failed to submit newsletter subscription', err);
     } finally {
       setNewsletterSubscribed(true);
+      const params = new URLSearchParams();
+      if (refId) params.set('ref', refId);
+      params.set('product', post.title);
+      router.push(`/thank-you/newsletter?${params.toString()}`);
     }
   };
 

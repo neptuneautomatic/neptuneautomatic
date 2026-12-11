@@ -175,16 +175,6 @@ export default function ProductLivePreview({
           </div>
         )}
 
-        {/* Technical Description & Kinematics */}
-        <section style={{ marginBottom: '40px' }}>
-          <h2 style={{ fontSize: 'var(--site-h2-size, 1.85rem)', fontWeight: 800, color: '#01358B', marginBottom: '14px' }}>
-            Engineering Kinematics &amp; Design Rationale
-          </h2>
-          <div style={{ fontSize: '0.95rem', lineHeight: 1.7, color: '#334155' }}>
-            {displayDesc}
-          </div>
-        </section>
-
         {/* Specs Table & Features Split */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px', marginBottom: '40px' }}>
           {/* Specifications Table */}
@@ -240,6 +230,16 @@ export default function ProductLivePreview({
             )}
           </div>
         </div>
+
+        {/* Technical Description & Kinematics */}
+        <section style={{ marginBottom: '40px' }}>
+          <h2 style={{ fontSize: 'var(--site-h2-size, 1.85rem)', fontWeight: 800, color: '#01358B', marginBottom: '14px' }}>
+            Engineering Kinematics &amp; Design Rationale
+          </h2>
+          <div style={{ fontSize: '0.95rem', lineHeight: 1.7, color: '#334155' }}>
+            {displayDesc}
+          </div>
+        </section>
       </div>
     </div>
   );

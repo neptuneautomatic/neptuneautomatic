@@ -3,11 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useModal } from '@/context/ModalContext';
-import { useCart } from '@/context/CartContext';
 
 export default function Header() {
   const { openQuote, openSearch } = useModal();
-  const { totalCartCount, setIsCartOpen, setActiveDrawerTab } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -26,7 +24,7 @@ export default function Header() {
   };
 
   const toggleSubmenu = (menuKey: string, e: React.MouseEvent) => {
-    if (typeof window !== 'undefined' && window.innerWidth <= 1024) {
+    if (typeof window !== 'undefined' && window.innerWidth <= 992) {
       if (activeSubmenu !== menuKey) {
         e.preventDefault();
         setActiveSubmenu(menuKey);
@@ -88,7 +86,7 @@ export default function Header() {
               <Link href="/" className="nav-link" onClick={closeMenu}>Home</Link>
             </div>
 
-            {/* 2. Products Mega Menu */}
+            {/* 2. Products (Mega Menu containing Access Automation, Pedestrian Entrance Control, Hostile Vehicle Mitigation) */}
             <div className={`nav-item has-dropdown has-mega ${activeSubmenu === 'products' ? 'open-mobile-sub' : ''}`}>
               <Link
                 href="/products"
@@ -100,25 +98,130 @@ export default function Header() {
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </Link>
-
               <div className="mega-menu mega-menu-products">
-                <div className="mega-grid products-three-grid">
-                  {/* Col 1: ACCESS AUTOMATION */}
+                <div className="products-three-grid">
+                  {/* Column 1: Access Automation */}
                   <div className="mega-col">
                     <div className="mega-col-heading-group">
-                      <Link href="/products/access-automation" className="mega-col-heading" onClick={closeMenu}>ACCESS AUTOMATION</Link>
+                      <Link href="/products/access-automation" className="mega-col-heading" onClick={closeMenu}>
+                        Access Automation
+                      </Link>
                       <span className="cyan-accent-line"></span>
                     </div>
                     <ul className="mega-menu-list">
                       <li>
                         <Link href="/products/automatic-boom-barrier" onClick={closeMenu}>
-                          <span>Automatic Boom Barrier</span>
+                          <span>Boom Barrier</span>
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
                       </li>
                       <li>
-                        <Link href="/products/automatic-bollards" onClick={closeMenu}>
-                          <span>High Security Automatic Bollards</span>
+                        <Link href="/products/strong-arm-barrier" onClick={closeMenu}>
+                          <span>Strong Arm Barrier</span>
+                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </Link>
+                      </li>
+                      <li className="mega-menu-has-sub">
+                        <Link href="/products/gate-motors" onClick={closeMenu}>
+                          <span>Motor</span>
+                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </Link>
+                        <ul className="mega-submenu-list">
+                          <li>
+                            <Link href="/products/motors/sliding-motor" onClick={closeMenu}>
+                              <span>Sliding Motor</span>
+                              <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link href="/products/motors/swing-motor" onClick={closeMenu}>
+                              <span>Swing Motor</span>
+                              <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </Link>
+                          </li>
+                        </ul>
+                      </li>
+                      <li>
+                        <Link href="/products/uhf-reader-rfid-long-range" onClick={closeMenu}>
+                          <span>RFID + ANPR</span>
+                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Column 2: Pedestrian Entrance Control */}
+                  <div className="mega-col">
+                    <div className="mega-col-heading-group">
+                      <Link href="/products/pedestrian-gates" className="mega-col-heading" onClick={closeMenu}>
+                        Pedestrian Entrance Control
+                      </Link>
+                      <span className="cyan-accent-line"></span>
+                    </div>
+                    <ul className="mega-menu-list">
+                      <li>
+                        <Link href="/products/pedestrian-gates/tripod-turnstiles" onClick={closeMenu}>
+                          <span>Tripod</span>
+                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/products/pedestrian-gates/flap-barrier" onClick={closeMenu}>
+                          <span>Flap Barriers</span>
+                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/products/pedestrian-gates/swing-barriers" onClick={closeMenu}>
+                          <span>Swing Barrier</span>
+                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/products/pedestrian-gates/full-height-turnstile" onClick={closeMenu}>
+                          <span>Full Height Turnstile</span>
+                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/products/pedestrian-gates/p-gate" onClick={closeMenu}>
+                          <span>P Gate</span>
+                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Column 3: Hostile Vehicle Mitigation */}
+                  <div className="mega-col">
+                    <div className="mega-col-heading-group">
+                      <Link href="/products/hostile-vehicle-mitigation" className="mega-col-heading" onClick={closeMenu}>
+                        Hostile Vehicle Mitigation
+                      </Link>
+                      <span className="cyan-accent-line"></span>
+                    </div>
+                    <ul className="mega-menu-list">
+                      <li>
+                        <Link href="/products/vehicular-access-control/automatic-bollard" onClick={closeMenu}>
+                          <span>Bollards</span>
+                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/products/vehicular-access-control/automatic-tyre-killer" onClick={closeMenu}>
+                          <span>Tyre Killer</span>
+                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/products/vehicular-access-control/axle-breaker" onClick={closeMenu}>
+                          <span>Axle Breaker</span>
+                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/products/vehicular-access-control/road-blocker" onClick={closeMenu}>
+                          <span>Road Blocker</span>
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
                       </li>
@@ -128,71 +231,15 @@ export default function Header() {
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
                       </li>
-                      <li>
-                        <Link href="/products/strong-arm-barrier" onClick={closeMenu}>
-                          <span>Strong Arm Automatic Barrier</span>
-                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href="/products/swing-gate-operators" onClick={closeMenu}>
-                          <span>Swing Gate Automation</span>
-                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href="/products/sliding-gate-operators" onClick={closeMenu}>
-                          <span>Sliding Gate Automation</span>
-                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href="/products/automatic-rolling-shutters" onClick={closeMenu}>
-                          <span>Automatic Rolling Shutters</span>
-                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </Link>
-                      </li>
                     </ul>
                   </div>
 
-                  {/* Col 2: ACCESS CONTROL */}
+                  {/* Column 4: Accessories */}
                   <div className="mega-col">
                     <div className="mega-col-heading-group">
-                      <Link href="/products/access-control" className="mega-col-heading" onClick={closeMenu}>ACCESS CONTROL</Link>
-                      <span className="cyan-accent-line"></span>
-                    </div>
-                    <ul className="mega-menu-list">
-                      <li>
-                        <Link href="/products/uhf-reader-rfid-long-range" onClick={closeMenu}>
-                          <span>UHF Reader - RFID Long Range</span>
-                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href="/products/proximity-readers" onClick={closeMenu}>
-                          <span>Smart Card Readers</span>
-                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href="/products/pedestrian-gates" onClick={closeMenu}>
-                          <span>Pedestrian Access Gates</span>
-                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href="/products/vehicular-access-control" onClick={closeMenu}>
-                          <span>Vehicular Access Control</span>
-                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </Link>
-                      </li>
-                    </ul>
-                  </div>
-
-                  {/* Col 3: ACCESSORIES */}
-                  <div className="mega-col">
-                    <div className="mega-col-heading-group">
-                      <Link href="/products/accessories" className="mega-col-heading" onClick={closeMenu}>ACCESSORIES</Link>
+                      <Link href="/products/accessories" className="mega-col-heading" onClick={closeMenu}>
+                        Accessories
+                      </Link>
                       <span className="cyan-accent-line"></span>
                     </div>
                     <ul className="mega-menu-list">
@@ -203,14 +250,14 @@ export default function Header() {
                         </Link>
                       </li>
                       <li>
-                        <Link href="/products/simple-pulse-generators" onClick={closeMenu}>
-                          <span>Simple Pulse Generator</span>
+                        <Link href="/products/signal-and-flashing-lights" onClick={closeMenu}>
+                          <span>Traffic Lights</span>
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
                       </li>
                       <li>
-                        <Link href="/products/electronic-pulse-generators" onClick={closeMenu}>
-                          <span>Electronic Pulse Generator</span>
+                        <Link href="/products/loop-detectors" onClick={closeMenu}>
+                          <span>Loop Detectors</span>
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
                       </li>
@@ -221,8 +268,8 @@ export default function Header() {
                         </Link>
                       </li>
                       <li>
-                        <Link href="/products/traffic-signal-lights-flashing-lights" onClick={closeMenu}>
-                          <span>Traffic Lights</span>
+                        <Link href="/products/electronic-pulse-generators" onClick={closeMenu}>
+                          <span>Pulse Generators</span>
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
                       </li>
@@ -232,78 +279,64 @@ export default function Header() {
               </div>
             </div>
 
-            {/* 3. Solutions Dropdown */}
-            <div className={`nav-item has-dropdown ${activeSubmenu === 'solutions' ? 'open-mobile-sub' : ''}`}>
+            {/* 3. Parking Management Solution */}
+            <div className={`nav-item has-dropdown ${activeSubmenu === 'parking' ? 'open-mobile-sub' : ''}`}>
               <Link
                 href="/products/parking-management-systems"
                 className="nav-link"
-                onClick={(e) => toggleSubmenu('solutions', e)}
+                onClick={(e) => toggleSubmenu('parking', e)}
               >
-                <span>Solutions</span>
+                <span>Parking Management</span>
                 <svg className="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </Link>
-
-              <div className="mega-menu mega-menu-solutions">
-                <div className="mega-grid solutions-single-grid">
-                  <div className="mega-col">
-                    <div className="mega-col-heading-group">
-                      <Link href="/products/parking-management-systems" className="mega-col-heading" onClick={closeMenu}>PARKING MANAGEMENT SYSTEMS</Link>
-                      <span className="cyan-accent-line"></span>
-                    </div>
-                    <ul className="mega-menu-list">
-                      <li>
-                        <Link href="/products/parking-management-system" onClick={closeMenu}>
-                          <span>Parking Management Solutions</span>
-                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href="/products/parking-guidance-solutions" onClick={closeMenu}>
-                          <span>Parking Guidance Solutions</span>
-                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href="/products/parking-counting-solutions" onClick={closeMenu}>
-                          <span>Parking Counting Solutions</span>
-                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href="/products/vehicular-access-control-solution" onClick={closeMenu}>
-                          <span>Vehicular Access Control Solutions</span>
-                          <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </Link>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
+              <div className="simple-dropdown-menu">
+                <ul className="simple-dropdown-list">
+                  <li>
+                    <Link href="/products/parking-management-solutions" className="simple-dropdown-link" onClick={closeMenu}>
+                      <span>Parking Management Solutions</span>
+                      <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/products/parking-guidance-solutions" className="simple-dropdown-link" onClick={closeMenu}>
+                      <span>Parking Guidance System</span>
+                      <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/products/parking-counting-solutions" className="simple-dropdown-link" onClick={closeMenu}>
+                      <span>Parking Information System</span>
+                      <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </Link>
+                  </li>
+                </ul>
               </div>
             </div>
 
-            {/* 4. Resources */}
-            <div className={`nav-item has-dropdown ${activeSubmenu === 'resources' ? 'open-mobile-sub' : ''}`}>
+            {/* 4. Clientele */}
+            <div className="nav-item">
+              <Link href="/clientele" className="nav-link" onClick={closeMenu}>Clientele</Link>
+            </div>
+
+            {/* 5. Resource */}
+            <div className={`nav-item has-dropdown ${activeSubmenu === 'resource' ? 'open-mobile-sub' : ''}`}>
               <Link
                 href="/blogs"
                 className="nav-link"
-                onClick={(e) => toggleSubmenu('resources', e)}
+                onClick={(e) => toggleSubmenu('resource', e)}
               >
-                <span>Resources</span>
-                <svg className="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                <span>Resource</span>
+                <svg className="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
               </Link>
               <div className="simple-dropdown-menu">
                 <ul className="simple-dropdown-list">
                   <li>
                     <Link href="/blogs" className="simple-dropdown-link" onClick={closeMenu}>
-                      <span>Blogs</span>
-                      <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/videos" className="simple-dropdown-link" onClick={closeMenu}>
-                      <span>Video Showcase</span>
+                      <span>Blog and insight</span>
                       <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </Link>
                   </li>
@@ -317,19 +350,14 @@ export default function Header() {
               </div>
             </div>
 
-            {/* 5. Clientele */}
-            <div className="nav-item">
-              <Link href="/clientele" className="nav-link" onClick={closeMenu}>Clientele</Link>
-            </div>
-
-            {/* 6. About Us */}
-            <div className={`nav-item has-dropdown ${activeSubmenu === 'about' ? 'open-mobile-sub' : ''}`}>
+            {/* 7. About Us */}
+            <div className={`nav-item has-dropdown dropdown-align-right ${activeSubmenu === 'about' ? 'open-mobile-sub' : ''}`}>
               <Link
                 href="/why-neptune"
                 className="nav-link"
                 onClick={(e) => toggleSubmenu('about', e)}
               >
-                <span>About US</span>
+                <span>About Us</span>
                 <svg className="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </Link>
               <div className="simple-dropdown-menu">
@@ -341,14 +369,14 @@ export default function Header() {
                     </Link>
                   </li>
                   <li>
-                    <Link href="/careers" className="simple-dropdown-link" onClick={closeMenu}>
-                      <span>Careers</span>
+                    <Link href="/leadership" className="simple-dropdown-link" onClick={closeMenu}>
+                      <span>Leadership</span>
                       <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </Link>
                   </li>
                   <li>
-                    <Link href="/leadership" className="simple-dropdown-link" onClick={closeMenu}>
-                      <span>Leadership</span>
+                    <Link href="/careers" className="simple-dropdown-link" onClick={closeMenu}>
+                      <span>Careers</span>
                       <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </Link>
                   </li>
@@ -362,9 +390,9 @@ export default function Header() {
               </div>
             </div>
 
-            {/* 7. Call Button */}
+            {/* 8. Call Button (Call Us) */}
             <div className="nav-item nav-item-call">
-              <a href="tel:+918010807000" className="nav-call-btn" title="Call Neptune Support: +91 8010 807 000" aria-label="Call +91 8010 807 000" onClick={closeMenu}>
+              <a href="tel:+918010807000" className="nav-call-btn" title="Call Neptune Engineering: +91 8010 807 000" aria-label="Call Us: +91 8010 807 000" onClick={closeMenu}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="nav-call-icon"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                 <span>Call Us</span>
               </a>
@@ -386,28 +414,6 @@ export default function Header() {
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
-            </button>
-
-            {/* Quotation Cart Button */}
-            <button
-              type="button"
-              className="header-action-icon-btn header-cart-btn"
-              id="headerCartBtn"
-              aria-label={`View Quotation Cart (${totalCartCount} items)`}
-              title="Quotation Basket &amp; RFQ Builder"
-              onClick={() => {
-                setActiveDrawerTab('cart');
-                setIsCartOpen(true);
-              }}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="9" cy="21" r="1" />
-                <circle cx="20" cy="21" r="1" />
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-              </svg>
-              {totalCartCount > 0 && (
-                <span className="header-action-badge cart-badge">{totalCartCount}</span>
-              )}
             </button>
 
             <button

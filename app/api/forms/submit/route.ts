@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { sendFormSubmissionEmails } from '@/lib/mailer';
+import { generateReferenceId, sendFormSubmissionEmails } from '@/lib/mailer';
+import {
+  registerNewsletterSubscriber,
+  sendLatestBlogsPromoToSubscriber,
+} from '@/lib/newsletter';
 
 export async function POST(request: NextRequest) {
   try {
@@ -93,41 +97,17 @@ export async function POST(request: NextRequest) {
         Boolean(payload.product) ||
         Boolean(payload.ref && String(payload.ref).startsWith('RFQ-')));
 
-    const targetSlug = isDatasheet
+    const isNewsletter =
+      incomingSlug === 'newsletter' ||
+      incomingSlug === 'blog-newsletter';
+
+    const targetSlug = isNewsletter
+      ? 'newsletter'
+      : isDatasheet
       ? 'datasheet-download'
       : isProductEnquiry
       ? 'product-enquiry'
       : (incomingSlug || 'contact-general');
-
-    // Lookup or upsert form definition
-    const form = await prisma.form.upsert({
-      where: { slug: targetSlug },
-      update: {},
-      create: {
-        title: isDatasheet
-          ? 'Technical Datasheet Downloads'
-          : targetSlug === 'product-enquiry'
-          ? 'Product Quotation & RFQ'
-          : 'General Contact & Technical Enquiry',
-        slug: targetSlug,
-        description: isDatasheet
-          ? 'Technical datasheets, CAD schematics, and engineering specification downloads.'
-          : targetSlug === 'product-enquiry'
-          ? 'Commercial price quotations, CAD layouts, and technical data sheets requests.'
-          : 'General technical and commercial inquiries.',
-        submitButtonText: isDatasheet
-          ? 'Download Datasheet (PDF)'
-          : targetSlug === 'product-enquiry'
-          ? 'Raise Price Quotation Request'
-          : 'Send Message',
-        successMessage: isDatasheet
-          ? 'Datasheet unlocked. Your download is starting and a copy has been sent to your email.'
-          : 'Thank you! Your quotation request has been routed to our systems engineering team.',
-        emailNotificationsJson: JSON.stringify(['sales@neptuneindia.com', 'connect@neptuneautomatic.com']),
-        isSpamProtected: true,
-        status: 'active',
-      },
-    });
 
     const fullData = {
       name,
@@ -141,28 +121,102 @@ export async function POST(request: NextRequest) {
       ...extraFields,
     };
 
-    const submission = await prisma.formSubmission.create({
-      data: {
-        formId: form.id,
-        formSlug: targetSlug,
-        dataJson: JSON.stringify(fullData),
-        name,
-        email,
-        phone,
-        company,
-        subject,
-        message,
-        sourcePage,
-        ipAddress: request.headers.get('x-forwarded-for') || '127.0.0.1',
-        userAgent: request.headers.get('user-agent') || 'Browser',
-        status: 'pending',
-      },
-      include: { form: true },
-    });
+    const defaultSuccessMessage = isNewsletter
+      ? 'Thank you for subscribing! Check your inbox for our latest engineering blogs.'
+      : isDatasheet
+      ? 'Datasheet unlocked. Your download is starting and a copy has been sent to your email.'
+      : isProductEnquiry
+      ? 'Thank you! Your quotation request has been routed to our systems engineering team.'
+      : 'Thank you for contacting Neptune. Our engineering team will reach out shortly.';
 
-    // Dispatch automated emails asynchronously (internal notification from connect@neptuneautomatic.com + user confirmation)
-    sendFormSubmissionEmails({
-      id: submission.id,
+    const refPrefix = isNewsletter ? 'NEWS' : isDatasheet ? 'DS' : isProductEnquiry ? 'RFQ' : 'INQ';
+    let submissionId = generateReferenceId(refPrefix);
+    let createdAt = new Date();
+    let successMessage = defaultSuccessMessage;
+
+    try {
+      // Lookup or upsert form definition
+      const form = await prisma.form.upsert({
+        where: { slug: targetSlug },
+        update: {},
+        create: {
+          title: isDatasheet
+            ? 'Technical Datasheet Downloads'
+            : targetSlug === 'product-enquiry'
+            ? 'Product Quotation & RFQ'
+            : 'General Contact & Technical Enquiry',
+          slug: targetSlug,
+          description: isDatasheet
+            ? 'Technical datasheets, CAD schematics, and engineering specification downloads.'
+            : targetSlug === 'product-enquiry'
+            ? 'Commercial price quotations, CAD layouts, and technical data sheets requests.'
+            : 'General technical and commercial inquiries.',
+          submitButtonText: isDatasheet
+            ? 'Download Datasheet (PDF)'
+            : targetSlug === 'product-enquiry'
+            ? 'Raise Price Quotation Request'
+            : 'Send Message',
+          successMessage: defaultSuccessMessage,
+          emailNotificationsJson: JSON.stringify(['sales@neptuneindia.com', 'connect@neptuneautomatic.com']),
+          isSpamProtected: true,
+          status: 'active',
+        },
+      });
+
+      const submission = await prisma.formSubmission.create({
+        data: {
+          formId: form.id,
+          formSlug: targetSlug,
+          dataJson: JSON.stringify(fullData),
+          name,
+          email,
+          phone,
+          company,
+          subject,
+          message,
+          sourcePage,
+          ipAddress: request.headers.get('x-forwarded-for') || '127.0.0.1',
+          userAgent: request.headers.get('user-agent') || 'Browser',
+          status: 'pending',
+        },
+        include: { form: true },
+      });
+
+      submissionId = submission.id;
+      createdAt = submission.createdAt;
+      if (form?.successMessage) {
+        successMessage = form.successMessage;
+      }
+
+      // Create an in-app administrative notification
+      await prisma.notification.create({
+        data: {
+          title: isDatasheet
+            ? `Datasheet Download by ${name}`
+            : isProductEnquiry
+            ? `New Product RFQ from ${name}`
+            : `New Enquiry from ${name}`,
+          message: isDatasheet
+            ? `Datasheet for ${payload.product || 'Product'} requested by ${company || email}`
+            : `${subject || 'Product Quotation'} received from ${company || email}`,
+          type: 'info',
+          link: isDatasheet ? '/admin/submissions?type=datasheet' : isProductEnquiry ? '/admin/submissions?type=product-enquiry' : '/admin/submissions',
+        },
+      });
+    } catch (dbErr) {
+      console.warn('[Forms Submit] Database unavailable, continuing with email & download flow:', dbErr);
+    }
+
+    if (isNewsletter) {
+      registerNewsletterSubscriber(email, { name, sourcePage });
+      await sendLatestBlogsPromoToSubscriber(email).catch((err) =>
+        console.error('[Newsletter] Failed welcome blog email:', err)
+      );
+    }
+
+    // Dispatch automated emails (internal notification from connect@neptuneautomatic.com + user confirmation)
+    await sendFormSubmissionEmails({
+      id: submissionId,
       name,
       email,
       phone,
@@ -172,33 +226,13 @@ export async function POST(request: NextRequest) {
       sourcePage,
       formSlug: targetSlug,
       data: fullData,
-      createdAt: submission.createdAt,
-    }).catch((err) => console.error('[Mailer] Background email dispatch error:', err));
-
-    // Create an in-app administrative notification
-    await prisma.notification.create({
-      data: {
-        title: isDatasheet
-          ? `Datasheet Download by ${name}`
-          : isProductEnquiry
-          ? `New Product RFQ from ${name}`
-          : `New Enquiry from ${name}`,
-        message: isDatasheet
-          ? `Datasheet for ${payload.product || 'Product'} requested by ${company || email}`
-          : `${subject || 'Product Quotation'} received from ${company || email}`,
-        type: 'info',
-        link: isDatasheet ? '/admin/submissions?type=datasheet' : isProductEnquiry ? '/admin/submissions?type=product-enquiry' : '/admin/submissions',
-      },
-    });
-
-    const successMessage =
-      form?.successMessage ||
-      'Thank you for contacting Neptune. Your quotation request has been received and our engineering sales team will reach out shortly.';
+      createdAt,
+    }).catch((err) => console.error('[Mailer] Email dispatch error:', err));
 
     return NextResponse.json({
       success: true,
       message: successMessage,
-      submissionId: submission.id,
+      submissionId,
       formSlug: targetSlug,
     });
   } catch (error: any) {

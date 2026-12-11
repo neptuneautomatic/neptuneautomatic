@@ -9,9 +9,12 @@ interface Props {
   initialPosts?: BlogPost[];
 }
 
+const POSTS_PER_PAGE = 9;
+
 export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<BlogCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Category counts
   const categoryCounts = useMemo(() => {
@@ -22,11 +25,11 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
     return counts;
   }, [initialPosts]);
 
-  // Filtered posts
-  const filteredPosts = useMemo(() => {
+  // Sorted and Filtered posts: always latest blog first, older at last
+  const sortedAndFilteredPosts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    return initialPosts.filter((post) => {
+    const filtered = initialPosts.filter((post) => {
       // Category filter
       const matchesCategory = selectedCategory === 'All' || post.category === selectedCategory;
       if (!matchesCategory) return false;
@@ -36,7 +39,53 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
       const haystack = `${post.title} ${post.excerpt} ${post.category} ${post.author} ${post.date}`.toLowerCase();
       return haystack.includes(query);
     });
+
+    // Sort descending by date (latest first, older at last)
+    return [...filtered].sort((a, b) => {
+      const timeA = new Date(a.rawDate || a.date).getTime();
+      const timeB = new Date(b.rawDate || b.date).getTime();
+      if (!isNaN(timeA) && !isNaN(timeB) && timeA !== timeB) {
+        return timeB - timeA;
+      }
+      return (b.id || 0) - (a.id || 0);
+    });
   }, [initialPosts, selectedCategory, searchQuery]);
+
+  // Pagination calculations (9 posts per page)
+  const totalPosts = sortedAndFilteredPosts.length;
+  const totalPages = Math.ceil(totalPosts / POSTS_PER_PAGE) || 1;
+  const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const startIndex = (safeCurrentPage - 1) * POSTS_PER_PAGE;
+  const paginatedPosts = useMemo(() => {
+    return sortedAndFilteredPosts.slice(startIndex, startIndex + POSTS_PER_PAGE);
+  }, [sortedAndFilteredPosts, startIndex]);
+
+  const handleCategorySelect = (category: BlogCategory) => {
+    setSelectedCategory(category);
+    setCurrentPage(1);
+  };
+
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+    setCurrentPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setSelectedCategory('All');
+    setSearchQuery('');
+    setCurrentPage(1);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    if (typeof window !== 'undefined') {
+      const gridEl = document.getElementById('blog-posts-grid-container');
+      if (gridEl) {
+        const top = gridEl.getBoundingClientRect().top + window.scrollY - 150;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+    }
+  };
 
   return (
     <div className="blogs-page" style={{ paddingTop: '140px', paddingBottom: '90px' }}>
@@ -51,7 +100,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
         {/* Hero Banner */}
         <section
           style={{
-            background: 'linear-gradient(135deg, #0A1128 0%, #162447 60%, #1E3A8A 100%)',
+            background: 'linear-gradient(135deg, #062179 0%, #2d50a1 60%, #385aa4 100%)',
             color: '#FFFFFF',
             borderRadius: 'var(--radius-lg)',
             padding: 'clamp(2.5rem, 5vw, 3.75rem) clamp(1.5rem, 4vw, 3rem)',
@@ -61,6 +110,19 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
             boxShadow: '0 20px 45px rgba(10, 17, 40, 0.2)',
           }}
         >
+          {/* Subtle ambient glow in background */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '-30%',
+              right: '-10%',
+              width: '420px',
+              height: '420px',
+              background: 'radial-gradient(circle, rgba(86, 172, 221, 0.22) 0%, transparent 70%)',
+              pointerEvents: 'none',
+            }}
+          />
+
           <div style={{ maxWidth: '820px', position: 'relative', zIndex: 1 }}>
             <span
               style={{
@@ -91,8 +153,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
                 WebkitTextFillColor: '#FFFFFF',
               }}
             >
-              Neptune Automatic Knowledge Center &amp;<br />
-              <span style={{ color: '#56ACDD' }}>Technical Articles &amp; Research</span>
+              Knowledge Center, Technical Articles &amp; Research
             </h1>
             <p
               style={{
@@ -158,7 +219,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Search blogs by topic, product, keyword..."
               aria-label="Search blogs"
               style={{
@@ -177,7 +238,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
+                onClick={() => handleSearchChange('')}
                 aria-label="Clear blog search"
                 style={{
                   background: 'none',
@@ -211,7 +272,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
                 marginLeft: '0.25rem',
               }}
             >
-              {filteredPosts.length} {filteredPosts.length === 1 ? 'Post' : 'Posts'}
+              {totalPosts} {totalPosts === 1 ? 'Post' : 'Posts'}
             </span>
           </div>
 
@@ -248,7 +309,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
             <select
               id="blogCategorySelect"
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value as BlogCategory)}
+              onChange={(e) => handleCategorySelect(e.target.value as BlogCategory)}
               aria-label="Filter blogs by category"
               style={{
                 width: '100%',
@@ -325,15 +386,12 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
                   Keyword: &ldquo;{searchQuery}&rdquo;{' '}
                 </strong>
               )}
-              ({filteredPosts.length} matching {filteredPosts.length === 1 ? 'result' : 'results'})
+              ({totalPosts} matching {totalPosts === 1 ? 'result' : 'results'})
             </div>
 
             <button
               type="button"
-              onClick={() => {
-                setSelectedCategory('All');
-                setSearchQuery('');
-              }}
+              onClick={handleResetFilters}
               style={{
                 background: 'none',
                 border: 'none',
@@ -350,171 +408,290 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
         )}
 
         {/* =========================================================================
-            BLOGS GRID (36 Authentic Posts)
+            BLOGS GRID & PAGINATION (9 Posts Per Page, Latest First)
            ========================================================================= */}
-        {filteredPosts.length > 0 ? (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-              gap: '2rem',
-              marginBottom: '4.5rem',
-            }}
-          >
-            {filteredPosts.map((post) => (
-              <article
-                key={post.id}
-                className="blog-article-card"
-                style={{
-                  background: 'var(--theme-bg-surface, #FFFFFF)',
-                  border: '1px solid var(--theme-border, #E2E8F0)',
-                  borderRadius: 'var(--radius-md, 12px)',
-                  overflow: 'hidden',
-                  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.05)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  transition: 'transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease',
-                }}
-              >
-                {/* Thumbnail Image */}
-                <div style={{ position: 'relative', width: '100%', height: '220px', background: '#0A1128', overflow: 'hidden' }}>
-                  <Link href={`/blogs/${post.slug}`} style={{ display: 'block', width: '100%', height: '100%', position: 'relative' }}>
-                    <Image
-                      src={post.image}
-                      alt={post.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      style={{ objectFit: 'cover' }}
-                      loading="lazy"
-                    />
-                  </Link>
-                  {/* Category Pill on Image */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCategory(post.category as BlogCategory)}
-                    style={{
-                      position: 'absolute',
-                      top: '14px',
-                      left: '14px',
-                      background: 'rgba(1, 53, 139, 0.92)',
-                      backdropFilter: 'blur(4px)',
-                      color: '#FFFFFF',
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      padding: '0.28rem 0.75rem',
-                      borderRadius: '9999px',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.04em',
-                      border: '1px solid rgba(255, 255, 255, 0.2)',
-                      cursor: 'pointer',
-                      zIndex: 2,
-                    }}
-                    title={`Filter by ${post.category}`}
-                  >
-                    {post.category}
-                  </button>
-                </div>
-
-                {/* Card Body */}
-                <div
+        {totalPosts > 0 ? (
+          <div id="blog-posts-grid-container">
+            <div
+              className="blogs-grid-3col"
+              style={{
+                marginBottom: totalPages > 1 ? '2.5rem' : '4.5rem',
+              }}
+            >
+              {paginatedPosts.map((post) => (
+                <article
+                  key={post.id}
+                  className="blog-article-card"
                   style={{
-                    padding: '1.5rem',
+                    background: 'var(--theme-bg-surface, #FFFFFF)',
+                    border: '1px solid var(--theme-border, #E2E8F0)',
+                    borderRadius: 'var(--radius-md, 12px)',
+                    overflow: 'hidden',
+                    boxShadow: '0 4px 14px rgba(0, 0, 0, 0.05)',
                     display: 'flex',
                     flexDirection: 'column',
-                    flexGrow: 1,
-                    justifyContent: 'space-between',
+                    transition: 'transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease',
                   }}
                 >
-                  <div>
-                    {/* Meta info */}
-                    <div
+                  {/* Thumbnail Image */}
+                  <div style={{ position: 'relative', width: '100%', height: '220px', background: '#0A1128', overflow: 'hidden' }}>
+                    <Link href={`/blogs/${post.slug}`} style={{ display: 'block', width: '100%', height: '100%', position: 'relative' }}>
+                      <Image
+                        src={post.image}
+                        alt={post.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        style={{ objectFit: 'cover' }}
+                        loading="lazy"
+                      />
+                    </Link>
+                    {/* Category Pill on Image */}
+                    <button
+                      type="button"
+                      onClick={() => handleCategorySelect(post.category as BlogCategory)}
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.75rem',
-                        fontSize: '0.8rem',
-                        color: '#64748B',
-                        marginBottom: '0.75rem',
+                        position: 'absolute',
+                        top: '14px',
+                        left: '14px',
+                        background: 'rgba(1, 53, 139, 0.92)',
+                        backdropFilter: 'blur(4px)',
+                        color: '#FFFFFF',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        padding: '0.28rem 0.75rem',
+                        borderRadius: '9999px',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.04em',
+                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                        cursor: 'pointer',
+                        zIndex: 2,
                       }}
+                      title={`Filter by ${post.category}`}
                     >
-                      <span>{post.date}</span>
-                      <span>&bull;</span>
-                      <span>{post.readTime}</span>
+                      {post.category}
+                    </button>
+                  </div>
+
+                  {/* Card Body */}
+                  <div
+                    style={{
+                      padding: '1.5rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      flexGrow: 1,
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <div>
+                      {/* Meta info */}
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.75rem',
+                          fontSize: '0.8rem',
+                          color: '#64748B',
+                          marginBottom: '0.75rem',
+                        }}
+                      >
+                        <span>{post.date}</span>
+                        <span>&bull;</span>
+                        <span>{post.readTime}</span>
+                      </div>
+
+                      {/* Title */}
+                      <h2
+                        style={{
+                          fontFamily: "'Lexend', sans-serif",
+                          fontSize: 'var(--site-h3-size)',
+                          fontWeight: 800,
+                          lineHeight: 1.35,
+                          marginBottom: '0.75rem',
+                        }}
+                      >
+                        <Link
+                          href={`/blogs/${post.slug}`}
+                          style={{
+                            color: 'var(--color-logo-blue, #01358b)',
+                            textDecoration: 'none',
+                          }}
+                        >
+                          {post.title}
+                        </Link>
+                      </h2>
+
+                      {/* Excerpt */}
+                      <p
+                        style={{
+                          fontSize: '0.875rem',
+                          color: '#475569',
+                          lineHeight: 1.6,
+                          marginBottom: '1.25rem',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 3,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {post.excerpt}
+                      </p>
                     </div>
 
-                    {/* Title */}
-                    <h2
+                    {/* Card Footer */}
+                    <div
                       style={{
-                        fontFamily: "'Lexend', sans-serif",
-                        fontSize: 'var(--site-h3-size)',
-                        fontWeight: 800,
-                        lineHeight: 1.35,
-                        marginBottom: '0.75rem',
+                        paddingTop: '1rem',
+                        borderTop: '1px solid #F1F5F9',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        fontSize: '0.8rem',
                       }}
                     >
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>
+                        {post.author}
+                      </span>
+
                       <Link
                         href={`/blogs/${post.slug}`}
                         style={{
                           color: 'var(--color-logo-blue, #01358b)',
+                          fontWeight: 700,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
                           textDecoration: 'none',
                         }}
                       >
-                        {post.title}
+                        <span>Read More</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <polyline points="9 18 15 12 9 6" />
+                        </svg>
                       </Link>
-                    </h2>
-
-                    {/* Excerpt */}
-                    <p
-                      style={{
-                        fontSize: '0.875rem',
-                        color: '#475569',
-                        lineHeight: 1.6,
-                        marginBottom: '1.25rem',
-                        display: '-webkit-box',
-                        WebkitLineClamp: 3,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      {post.excerpt}
-                    </p>
+                    </div>
                   </div>
+                </article>
+              ))}
+            </div>
 
-                  {/* Card Footer */}
-                  <div
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <nav
+                aria-label="Blog articles pagination"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '1rem',
+                  marginTop: '1rem',
+                  marginBottom: '4.5rem',
+                }}
+              >
+                <div style={{ fontSize: '0.875rem', color: '#64748B', fontWeight: 600 }}>
+                  Showing <strong style={{ color: '#01358B' }}>{startIndex + 1}–{Math.min(startIndex + POSTS_PER_PAGE, totalPosts)}</strong> of{' '}
+                  <strong style={{ color: '#01358B' }}>{totalPosts}</strong> articles (Page {safeCurrentPage} of {totalPages})
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.5rem',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  {/* Previous Page Button */}
+                  <button
+                    type="button"
+                    onClick={() => handlePageChange(safeCurrentPage - 1)}
+                    disabled={safeCurrentPage === 1}
+                    aria-label="Previous Page"
                     style={{
-                      paddingTop: '1rem',
-                      borderTop: '1px solid #F1F5F9',
-                      display: 'flex',
+                      display: 'inline-flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
-                      fontSize: '0.8rem',
+                      gap: '6px',
+                      padding: '0.6rem 1.1rem',
+                      borderRadius: '8px',
+                      border: '1px solid #CBD5E1',
+                      background: safeCurrentPage === 1 ? '#F1F5F9' : '#FFFFFF',
+                      color: safeCurrentPage === 1 ? '#94A3B8' : '#01358B',
+                      fontSize: '0.875rem',
+                      fontWeight: 700,
+                      cursor: safeCurrentPage === 1 ? 'not-allowed' : 'pointer',
+                      transition: 'all 0.2s ease',
+                      boxShadow: safeCurrentPage === 1 ? 'none' : '0 2px 6px rgba(0,0,0,0.04)',
                     }}
                   >
-                    <span style={{ color: '#64748B', fontWeight: 600 }}>
-                      {post.author}
-                    </span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                    <span>Previous</span>
+                  </button>
 
-                    <Link
-                      href={`/blogs/${post.slug}`}
-                      style={{
-                        color: 'var(--color-logo-blue, #01358b)',
-                        fontWeight: 700,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        textDecoration: 'none',
-                      }}
-                    >
-                      <span>Read More</span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <polyline points="9 18 15 12 9 6" />
-                      </svg>
-                    </Link>
-                  </div>
+                  {/* Page Numbers */}
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
+                    const isActive = pageNum === safeCurrentPage;
+                    return (
+                      <button
+                        key={pageNum}
+                        type="button"
+                        onClick={() => handlePageChange(pageNum)}
+                        aria-label={`Go to page ${pageNum}`}
+                        aria-current={isActive ? 'page' : undefined}
+                        style={{
+                          minWidth: '42px',
+                          height: '42px',
+                          padding: '0 0.75rem',
+                          borderRadius: '8px',
+                          border: isActive ? '1px solid #062179' : '1px solid #CBD5E1',
+                          background: isActive ? 'linear-gradient(135deg, #062179 0%, #2d50a1 100%)' : '#FFFFFF',
+                          color: isActive ? '#FFFFFF' : '#1E293B',
+                          fontSize: '0.9rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          transition: 'all 0.2s ease',
+                          boxShadow: isActive ? '0 4px 12px rgba(6, 33, 121, 0.25)' : '0 2px 6px rgba(0,0,0,0.04)',
+                        }}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  })}
+
+                  {/* Next Page Button */}
+                  <button
+                    type="button"
+                    onClick={() => handlePageChange(safeCurrentPage + 1)}
+                    disabled={safeCurrentPage === totalPages}
+                    aria-label="Next Page"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '0.6rem 1.1rem',
+                      borderRadius: '8px',
+                      border: '1px solid #CBD5E1',
+                      background: safeCurrentPage === totalPages ? '#F1F5F9' : '#FFFFFF',
+                      color: safeCurrentPage === totalPages ? '#94A3B8' : '#01358B',
+                      fontSize: '0.875rem',
+                      fontWeight: 700,
+                      cursor: safeCurrentPage === totalPages ? 'not-allowed' : 'pointer',
+                      transition: 'all 0.2s ease',
+                      boxShadow: safeCurrentPage === totalPages ? 'none' : '0 2px 6px rgba(0,0,0,0.04)',
+                    }}
+                  >
+                    <span>Next</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
                 </div>
-              </article>
-            ))}
+              </nav>
+            )}
           </div>
         ) : (
           /* Empty Search / Filter State */
@@ -564,13 +741,10 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
             <button
               type="button"
               className="btn btn-outline"
-              onClick={() => {
-                setSelectedCategory('All');
-                setSearchQuery('');
-              }}
+              onClick={handleResetFilters}
               style={{ padding: '0.65rem 1.5rem' }}
             >
-              Clear Filters &amp; View All 36 Articles
+              Clear Filters &amp; View All Articles
             </button>
           </div>
         )}

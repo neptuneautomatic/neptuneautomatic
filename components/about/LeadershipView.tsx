@@ -35,24 +35,62 @@ const LEADERS: LeaderProfile[] = [
     quote:
       'True security is not just about stopping a threat; it is about building enduring engineering reliability that works flawlessly thousands of times every single day.',
   },
+];
+
+const MILESTONES = [
   {
-    name: 'Mr. Rahul Kumar',
-    role: 'Director of Marketing & Sales — Neptune Automatic',
-    tenure: '20+ Years Fire & Security Expertise',
-    image: '/assets/images/untitled-design-56.webp',
-    bio: [
-      'Mr. Rahul Kumar is the Director of Marketing & Sales at NEPTUNE AUTOMATIC, bringing over two decades of deep commercial and technical expertise across the Fire, Life Safety, and Electronic Security landscape.',
-      'A strategic visionary, Mr. Kumar has spearheaded key product launches under Neptune’s "Make in India" charter, including ASTM M50 crash-rated bollards, high-speed BLDC boom barriers, and cloud-connected telemetry road blockers.',
-      'He also directs Neptune’s longstanding role as the Premium and Longest-Serving Authorized Distributor of FAAC Technologies in India, seamlessly coupling Italian hydraulic precision with nationwide project execution capabilities.',
-      'Under his commercial stewardship, Neptune has successfully expanded its Turnkey Parking Management division nationwide, deploying FASTag electronic parking hubs across major commercial IT parks and airports.',
-    ],
-    focus: [
-      'Turnkey EPC & Large-Scale Infrastructure Commercial Strategy',
-      'Defense & Homeland Security Consultant Engagement (CPWD, NHAI, CISF)',
-      'Nationwide Channel Network & 24/7 SLA Service Operations',
-    ],
-    quote:
-      'Our commitment is simple: provide architects and EPC consultants with world-class engineering solutions backed by an uncompromising PAN-India service presence.',
+    era: 'Foundation',
+    title: 'Neptune Group & Smart Energy',
+    desc: 'Established Neptune Group as a benchmark in intelligent electrical switchboards, power-factor correction, and energy management systems under the "I Love Energy" philosophy.',
+  },
+  {
+    era: '2005',
+    title: 'FAAC India Partnership',
+    desc: 'Formed a strategic partnership with FAAC S.p.A. (Italy), introducing world-class European vehicular barriers, bollards, and automated entrance systems to India.',
+  },
+  {
+    era: '2017',
+    title: 'Neptune Automatic Rebrand',
+    desc: 'Evolved into NEPTUNE AUTOMATIC to spearhead indigenous R&D, domestic manufacturing, and nationwide turnkey perimeter defense for India’s smart city infrastructure.',
+  },
+  {
+    era: 'Today',
+    title: 'Indigenous HVM & Smart Mobility',
+    desc: 'Delivering ISO 9001:2015 certified crash-rated bollards, BLDC barriers, and FASTag smart parking ecosystems across 1,500+ airports, defense bases, and enterprise campuses.',
+  },
+];
+
+const GOVERNANCE_PILLARS = [
+  {
+    title: 'ISO 9001:2015 Quality Assurance',
+    desc: 'Rigorous factory endurance testing, cyclic fatigue validation, and end-to-end quality documentation across every electromechanical and hydraulic unit.',
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <polyline points="9 12 11 14 15 10" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Make-in-India Manufacturing',
+    desc: 'Precision fabrication, custom engineering laboratories, and localized spare-parts inventories built to minimize lead times and lifecycle operating costs.',
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+        <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Global Safety Compliance',
+    desc: 'Infrastructure engineering aligned with ASTM F2656, PAS 68, and IWA 14-1 crash standards alongside pan-India civil commissioning and SLA maintenance.',
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="2" y1="12" x2="22" y2="12" />
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+      </svg>
+    ),
   },
 ];
 
@@ -73,15 +111,16 @@ export default function LeadershipView() {
 
         {/* Hero Section */}
         <section
+          className="category-hero-banner"
           style={{
-            background: 'linear-gradient(135deg, #0A1128 0%, #101F42 60%, #1A2E5A 100%)',
+            background: 'linear-gradient(135deg, #062179 0%, #2d50a1 60%, #385aa4 100%)',
             color: '#FFFFFF',
             borderRadius: 'var(--radius-lg)',
-            padding: '3.5rem 2.5rem',
-            marginBottom: '3rem',
+            padding: 'clamp(2.5rem, 5vw, 3.75rem) clamp(1.5rem, 4vw, 3rem)',
+            marginBottom: '3.25rem',
             position: 'relative',
             overflow: 'hidden',
-            boxShadow: '0 12px 30px rgba(10, 17, 40, 0.15)',
+            boxShadow: '0 20px 45px rgba(6, 33, 121, 0.2)',
           }}
         >
           <div
@@ -91,28 +130,28 @@ export default function LeadershipView() {
               right: '-10%',
               width: '450px',
               height: '450px',
-              background: 'radial-gradient(circle, rgba(86, 172, 221, 0.22) 0%, transparent 70%)',
+              background: 'radial-gradient(circle, rgba(86, 172, 221, 0.24) 0%, transparent 70%)',
               pointerEvents: 'none',
             }}
           />
 
-          <div style={{ position: 'relative', zIndex: 1, maxWidth: '850px' }}>
+          <div style={{ position: 'relative', zIndex: 1, maxWidth: '880px' }}>
             <div
               className="page-badge-eyebrow"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.5rem',
-                background: 'rgba(86, 172, 221, 0.15)',
-                border: '1px solid rgba(86, 172, 221, 0.4)',
+                background: 'rgba(86, 172, 221, 0.16)',
+                border: '1px solid rgba(86, 172, 221, 0.45)',
                 borderRadius: '9999px',
-                padding: '0.35rem 0.85rem',
+                padding: '0.35rem 0.9rem',
                 fontSize: '0.75rem',
                 fontWeight: 700,
                 color: '#56ACDD',
                 textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                marginBottom: '1rem',
+                letterSpacing: '0.06em',
+                marginBottom: '1.1rem',
               }}
             >
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10B981' }}></span>
@@ -120,6 +159,7 @@ export default function LeadershipView() {
             </div>
 
             <h1
+              className="force-white-heading leadership-hero-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
                 fontSize: 'var(--site-h1-size)',
@@ -127,6 +167,7 @@ export default function LeadershipView() {
                 lineHeight: 1.15,
                 marginBottom: '1rem',
                 color: '#FFFFFF',
+                WebkitTextFillColor: '#FFFFFF',
               }}
             >
               Executive Leadership
@@ -134,9 +175,9 @@ export default function LeadershipView() {
 
             <p
               style={{
-                fontSize: '1.125rem',
-                lineHeight: 1.6,
-                color: '#FFFFFF',
+                fontSize: 'clamp(1rem, 1.25vw, 1.125rem)',
+                lineHeight: 1.65,
+                color: '#E2E8F0',
                 marginBottom: '2rem',
                 maxWidth: '780px',
               }}
@@ -149,7 +190,12 @@ export default function LeadershipView() {
                 type="button"
                 className="btn btn-primary"
                 onClick={() => openQuote('Executive Engineering Consultation')}
-                style={{ padding: '0.85rem 1.75rem', fontWeight: 700 }}
+                style={{
+                  background: '#D32628',
+                  borderColor: '#D32628',
+                  padding: '0.85rem 1.75rem',
+                  fontWeight: 700,
+                }}
               >
                 <span>Connect with Leadership Team</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -162,8 +208,8 @@ export default function LeadershipView() {
                 href="/careers"
                 className="btn btn-outline"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  borderColor: 'rgba(255, 255, 255, 0.25)',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  borderColor: 'rgba(255, 255, 255, 0.3)',
                   color: '#FFFFFF',
                   padding: '0.85rem 1.5rem',
                   fontWeight: 600,
@@ -175,77 +221,78 @@ export default function LeadershipView() {
           </div>
         </section>
 
-        {/* Leaders Profiles */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '3.5rem', marginBottom: '4rem' }}>
+        {/* Executive Profiles (2-Column Balanced Layout) */}
+        <section style={{ marginBottom: '4rem' }}>
           {LEADERS.map((leader, idx) => (
-            <div key={idx}>
-              {/* Leader Photo & Accolade */}
-              <div>
-                <div style={{ marginBottom: '1.25rem' }}>
-                  <Image
-                    src={leader.image}
-                    alt={leader.name}
-                    width={341}
-                    height={378}
-                    style={{ maxWidth: '100%', height: 'auto', display: 'block' }}
-                  />
-                  <div
-                    style={{
-                      color: 'var(--color-logo-blue)',
-                      background: 'rgba(1, 53, 139, 0.08)',
-                      border: '1px solid rgba(1, 53, 139, 0.2)',
-                      padding: '0.45rem 0.85rem',
-                      borderRadius: 'var(--radius-sm)',
-                      fontSize: '0.8125rem',
-                      fontWeight: 700,
-                      marginTop: '0.75rem',
-                      display: 'inline-block',
-                    }}
-                  >
-                    {leader.tenure}
+            <div key={idx} className="leadership-profile-card">
+              {/* Left Column: Framed Portrait & Quote */}
+              <div className="leadership-portrait-col">
+                <div className="leadership-photo-frame">
+                  <div className="leadership-photo-inner">
+                    <Image
+                      src={leader.image}
+                      alt={leader.name}
+                      width={341}
+                      height={378}
+                      style={{
+                        width: '100%',
+                        height: 'auto',
+                        display: 'block',
+                        borderRadius: '10px',
+                        objectFit: 'cover',
+                      }}
+                      priority
+                    />
+                  </div>
+                  <div className="leadership-tenure-badge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <circle cx="12" cy="8" r="7" />
+                      <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
+                    </svg>
+                    <span>{leader.tenure}</span>
                   </div>
                 </div>
 
-                {/* Quote Card */}
-                <div
-                  style={{
-                    background: '#F8FAFC',
-                    borderLeft: '4px solid var(--color-logo-blue)',
-                    padding: '1.25rem',
-                    borderRadius: '0 var(--radius-sm) var(--radius-sm) 0',
-                    fontStyle: 'italic',
-                    fontSize: '0.9rem',
-                    lineHeight: 1.6,
-                    color: 'var(--theme-text-primary)',
-                  }}
-                >
-                  &ldquo;{leader.quote}&rdquo;
-                </div>
+                {/* Executive Philosophy Quote */}
+                <blockquote className="leadership-quote-card">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    style={{ color: 'rgba(6, 33, 121, 0.18)', marginBottom: '0.5rem' }}
+                    aria-hidden="true"
+                  >
+                    <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
+                  </svg>
+                  <p style={{ margin: 0 }}>&ldquo;{leader.quote}&rdquo;</p>
+                </blockquote>
               </div>
 
-              {/* Leader Biography & Focus */}
-              <div>
-                <span
+              {/* Right Column: Executive Biography & Strategic Focus */}
+              <div className="leadership-bio-col">
+                <div
                   style={{
-                    fontSize: '0.8rem',
+                    display: 'inline-block',
+                    fontSize: '0.75rem',
                     fontWeight: 700,
-                    color: 'var(--color-logo-blue)',
+                    color: '#D32628',
                     textTransform: 'uppercase',
-                    letterSpacing: '0.06em',
-                    display: 'block',
-                    marginBottom: '0.25rem',
+                    letterSpacing: '0.09em',
+                    marginBottom: '0.4rem',
                   }}
                 >
                   Executive Profile
-                </span>
+                </div>
 
                 <h2
                   style={{
                     fontFamily: "'Lexend', sans-serif",
-                    fontSize: 'var(--site-h2-size)',
+                    fontSize: 'clamp(1.65rem, 2.5vw, 2.15rem)',
                     fontWeight: 800,
-                    color: 'var(--theme-text-primary)',
+                    color: 'var(--color-logo-blue)',
                     marginBottom: '0.35rem',
+                    lineHeight: 1.2,
                   }}
                 >
                   {leader.name}
@@ -255,21 +302,23 @@ export default function LeadershipView() {
                   style={{
                     fontSize: '1rem',
                     fontWeight: 600,
-                    color: 'var(--color-logo-blue)',
+                    color: '#334155',
+                    paddingBottom: '1.25rem',
                     marginBottom: '1.5rem',
+                    borderBottom: '1px solid var(--theme-border)',
                   }}
                 >
                   {leader.role}
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem', marginBottom: '1.75rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
                   {leader.bio.map((paragraph, pIdx) => (
                     <p
                       key={pIdx}
                       style={{
-                        fontSize: '0.925rem',
-                        lineHeight: 1.7,
-                        color: 'var(--theme-text-secondary)',
+                        fontSize: '0.96rem',
+                        lineHeight: 1.75,
+                        color: '#475569',
                         margin: 0,
                       }}
                     >
@@ -278,49 +327,107 @@ export default function LeadershipView() {
                   ))}
                 </div>
 
-                {/* Strategic Focus */}
+                {/* Strategic Focus Areas */}
                 <div
                   style={{
-                    background: '#F1F5F9',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '1.25rem',
-                    border: '1px solid var(--theme-border)',
+                    background: '#F8FAFC',
+                    borderRadius: '12px',
+                    padding: '1.35rem 1.5rem',
+                    border: '1px solid #E2E8F0',
                   }}
                 >
                   <div
                     style={{
-                      fontSize: '0.8rem',
-                      fontWeight: 700,
+                      fontSize: '0.78rem',
+                      fontWeight: 800,
                       textTransform: 'uppercase',
+                      letterSpacing: '0.07em',
                       color: 'var(--color-logo-blue)',
-                      marginBottom: '8px',
+                      marginBottom: '0.85rem',
                     }}
                   >
-                    Strategic Focus Areas:
+                    Strategic Focus Areas
                   </div>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                     {leader.focus.map((fItem, fIdx) => (
-                      <li
+                      <div
                         key={fIdx}
                         style={{
-                          fontSize: '0.85rem',
-                          color: 'var(--theme-text-primary)',
-                          padding: '3px 0',
                           display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
+                          alignItems: 'flex-start',
+                          gap: '0.65rem',
+                          fontSize: '0.9rem',
+                          fontWeight: 600,
+                          color: '#1E293B',
+                          lineHeight: 1.45,
                         }}
                       >
-                        <span style={{ color: '#10B981', fontWeight: 800 }}>&bull;</span>
+                        <span
+                          style={{
+                            width: '20px',
+                            height: '20px',
+                            borderRadius: '50%',
+                            background: 'rgba(16, 185, 129, 0.14)',
+                            color: '#059669',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                            marginTop: '1px',
+                          }}
+                        >
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        </span>
                         <span>{fItem}</span>
-                      </li>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
               </div>
             </div>
           ))}
-        </div>
+        </section>
+
+        {/* Corporate Evolution & Milestones */}
+        <section style={{ marginBottom: '4rem' }}>
+          <div style={{ marginBottom: '1.75rem' }}>
+            <span className="section-eyebrow">Three Decades of Growth</span>
+            <h2 className="section-title" style={{ marginBottom: 0 }}>
+              Key Leadership &amp; Enterprise Milestones
+            </h2>
+          </div>
+
+          <div className="leadership-milestones-grid">
+            {MILESTONES.map((item, idx) => (
+              <div key={idx} className="leadership-milestone-card">
+                <div className="leadership-milestone-era">{item.era}</div>
+                <h3
+                  style={{
+                    fontFamily: "'Lexend', sans-serif",
+                    fontSize: '1.05rem',
+                    fontWeight: 700,
+                    color: 'var(--color-logo-blue)',
+                    marginBottom: '0.5rem',
+                  }}
+                >
+                  {item.title}
+                </h3>
+                <p
+                  style={{
+                    fontSize: '0.875rem',
+                    lineHeight: 1.65,
+                    color: '#475569',
+                    margin: 0,
+                  }}
+                >
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Governance & Quality Pledge */}
         <section
@@ -328,16 +435,52 @@ export default function LeadershipView() {
             background: '#F8FAFC',
             border: '1px solid var(--theme-border)',
             borderRadius: 'var(--radius-lg)',
-            padding: '2.5rem',
-            textAlign: 'center',
+            padding: 'clamp(2rem, 4vw, 3rem)',
           }}
         >
-          <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
-            Corporate Governance &amp; ISO 9001:2015 Quality Commitment
-          </h2>
-          <p style={{ color: 'var(--theme-text-secondary)', maxWidth: '750px', margin: '0 auto 1.5rem auto', lineHeight: 1.6 }}>
-            Our leadership team enforces rigid quality audits across all design, manufacturing, civil installation, and after-sales support tiers, ensuring compliance with international defense and life-safety codes.
-          </p>
+          <div style={{ textAlign: 'center', maxWidth: '760px', margin: '0 auto 2.25rem auto' }}>
+            <span className="section-eyebrow" style={{ textAlign: 'center' }}>
+              Institutional Accountability
+            </span>
+            <h2
+              style={{
+                fontFamily: "'Lexend', sans-serif",
+                fontSize: 'var(--site-h2-size)',
+                fontWeight: 800,
+                color: 'var(--color-logo-blue)',
+                marginBottom: '0.75rem',
+                textAlign: 'center',
+              }}
+            >
+              Corporate Governance &amp; ISO 9001:2015 Quality Commitment
+            </h2>
+            <p style={{ color: '#475569', lineHeight: 1.65, margin: 0, fontSize: '0.96rem' }}>
+              Our leadership team enforces rigid quality audits across all design, manufacturing, civil installation, and after-sales support tiers, ensuring compliance with international defense and life-safety codes.
+            </p>
+          </div>
+
+          <div className="leadership-governance-grid" style={{ marginBottom: '2.25rem' }}>
+            {GOVERNANCE_PILLARS.map((pillar, idx) => (
+              <div key={idx} className="leadership-governance-card">
+                <div className="leadership-governance-icon">{pillar.icon}</div>
+                <h3
+                  style={{
+                    fontFamily: "'Lexend', sans-serif",
+                    fontSize: '1.02rem',
+                    fontWeight: 700,
+                    color: 'var(--color-logo-blue)',
+                    marginBottom: '0.45rem',
+                  }}
+                >
+                  {pillar.title}
+                </h3>
+                <p style={{ fontSize: '0.875rem', lineHeight: 1.6, color: '#475569', margin: 0 }}>
+                  {pillar.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
           <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
             <Link href="/contact" className="btn btn-primary">
               <span>Contact Headquarters &rarr;</span>

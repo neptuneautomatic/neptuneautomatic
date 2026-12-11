@@ -16,6 +16,7 @@ interface SlideData {
   exploreText?: string;
   quoteProduct?: string;
   isPowernPark?: boolean;
+  objectPosition?: string;
 }
 
 const slides: SlideData[] = [
@@ -32,8 +33,20 @@ const slides: SlideData[] = [
   },
   {
     id: 2,
-    label: '2 of 6: High-Security Automatic Bollards for Vehicle Protection',
-    dotLabel: '02 Bollards',
+    label: '2 of 6: Pedestrian Entrance Control: Tripods, Flap Barriers & Swing Gates',
+    dotLabel: '02 Pedestrian Gates',
+    title: 'Pedestrian Entrance Control',
+    bgImage: '/assets/images/slide-pedestrian-entrance-control.jpg?v=2',
+    alt: 'Neptune Pedestrian Entrance Control Tripod Turnstiles, Flap Barriers and Swing Gates',
+    exploreHref: '/products/pedestrian-gates',
+    exploreText: 'Explore Pedestrian Entrance Control',
+    quoteProduct: 'Pedestrian Entrance Control Systems',
+    objectPosition: '88% center',
+  },
+  {
+    id: 3,
+    label: '3 of 6: High-Security Automatic Bollards for Vehicle Protection',
+    dotLabel: '03 Bollards',
     title: 'High-Security Automatic Bollards for Vehicle Protection',
     bgImage: '/assets/images/slide3-bollards-installed.jpg?v=2',
     alt: 'Neptune High Security Crash Rated Automatic Bollards Testing Installation',
@@ -42,37 +55,27 @@ const slides: SlideData[] = [
     quoteProduct: 'Automatic Bollards',
   },
   {
-    id: 3,
-    label: '3 of 6: High-Security Vehicular Access Control & Perimeter Defense',
-    dotLabel: '03 Vehicle Access',
+    id: 4,
+    label: '4 of 6: High-Security Vehicular Access Control & Perimeter Defense',
+    dotLabel: '04 Vehicle Access',
     title: 'High-Security Vehicular Access Control & Road Blockers',
     bgImage: '/assets/images/slide-vehicular-access-control.jpg',
     alt: 'Neptune Heavy Duty Vehicular Access Control Tyre Killer and Road Blocker System',
-    exploreHref: '/products/vehicular-access-control',
+    exploreHref: '/products/hostile-vehicle-mitigation',
     exploreText: 'Explore Vehicular Access',
     quoteProduct: 'Vehicular Access Control Systems',
   },
   {
-    id: 4,
-    label: '4 of 6: Intelligent Parking Management, From Entry to Exit',
-    dotLabel: '04 Parking Mgmt',
+    id: 5,
+    label: '5 of 6: Intelligent Parking Management, From Entry to Exit',
+    dotLabel: '05 Parking Mgmt',
     title: 'Intelligent Parking Management, From Entry to Exit',
-    bgImage: '/assets/images/slide4-parking-management.webp',
+    bgImage: '/assets/images/slide4-parking-management.jpg?v=3',
     alt: 'Modern multi-level parking facility with digital occupancy guidance and space counters',
     exploreHref: '#solutions',
     exploreText: 'Explore Parking Solutions',
     quoteProduct: 'Intelligent Parking Management (PMS)',
-  },
-  {
-    id: 5,
-    label: '5 of 6: One Partner. Complete Access & Parking Automation.',
-    dotLabel: '05 Full Portfolio',
-    title: 'One Partner. Complete Access & Parking Automation.',
-    bgImage: '/assets/images/slide-one-partner-parking.jpg?v=2',
-    alt: 'One Partner Complete Access and Parking Automation Facility Overview',
-    exploreHref: '#solutions',
-    exploreText: 'View All Solutions',
-    quoteProduct: 'Complete Enterprise Automation Portfolio',
+    objectPosition: 'center top',
   },
   {
     id: 6,
@@ -204,7 +207,7 @@ export default function HeroSlider() {
                     alt={s.alt}
                     fill
                     priority={idx === 0}
-                    style={{ objectFit: 'cover', objectPosition: 'center center' }}
+                    style={{ objectFit: 'cover', objectPosition: s.objectPosition || 'center center' }}
                     sizes="100vw"
                   />
                 </div>

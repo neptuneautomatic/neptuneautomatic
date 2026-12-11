@@ -60,6 +60,13 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   return {
     title: `${post.title} | Neptune Automatic Blog`,
     description: post.excerpt,
+    alternates: {
+      canonical: `/blogs/${post.slug}`,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
     keywords: [
       post.category,
       'Neptune Automatic Blog',
@@ -71,6 +78,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     openGraph: {
       title: post.title,
       description: post.excerpt,
+      url: `/blogs/${post.slug}`,
       type: 'article',
       publishedTime: post.rawDate,
       authors: [post.author],
@@ -82,6 +90,12 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
           alt: post.title,
         },
       ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.excerpt,
+      images: [post.image],
     },
   };
 }
@@ -171,18 +185,20 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
     });
     if (seo?.schemaJson) {
       schemaJson = seo.schemaJson;
-    } else {
-      const autoSchema = generateSchemaJsonLd('BlogPosting', {
-        title: post.title,
-        description: post.excerpt,
-        url: `/blogs/${post.slug}`,
-        image: post.image,
-        authorName: post.author,
-        datePublished: post.rawDate,
-      });
-      schemaJson = formatJsonLdScript(autoSchema);
     }
   } catch {}
+
+  if (!schemaJson) {
+    const autoSchema = generateSchemaJsonLd('BlogPosting', {
+      title: post.title,
+      description: post.excerpt,
+      url: `/blogs/${post.slug}/`,
+      image: post.image,
+      authorName: post.author,
+      datePublished: post.rawDate,
+    });
+    schemaJson = formatJsonLdScript(autoSchema);
+  }
 
   const breadcrumbsSchema = generateBreadcrumbSchema({
     breadcrumbs: [

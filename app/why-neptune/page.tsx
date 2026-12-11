@@ -2,7 +2,11 @@ import React from 'react';
 import { Metadata } from 'next';
 import WhyNeptuneView from '@/components/about/WhyNeptuneView';
 import JsonLdHead from '@/components/seo/JsonLdHead';
-import { generateOrganizationSchema, generateBreadcrumbSchema } from '@/lib/seo/schemaGenerator';
+import {
+  generateOrganizationSchema,
+  generateBreadcrumbSchema,
+  generateWebPageSchema,
+} from '@/lib/seo/schemaGenerator';
 
 export const metadata: Metadata = {
   title: 'Why Neptune Automatic | 20+ Years of Excellence | Parking, Security & Access Management',
@@ -30,8 +34,18 @@ export default function WhyNeptunePage() {
     ],
   });
 
+  const aboutPageSchema = generateWebPageSchema({
+    pageType: 'AboutPage',
+    title: 'Why Neptune Automatic | 20+ Years of Engineering Excellence',
+    description:
+      'Established in 2005, Neptune Automatic is a leading Indian company for Parking Management, Security and Access Automation.',
+    url: '/why-neptune/',
+    mainEntity: organizationSchema,
+  });
+
   return (
     <>
+      <JsonLdHead schema={aboutPageSchema} />
       <JsonLdHead schema={organizationSchema} />
       <JsonLdHead schema={breadcrumbSchema} />
       <WhyNeptuneView />

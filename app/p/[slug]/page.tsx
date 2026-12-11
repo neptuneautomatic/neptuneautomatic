@@ -4,6 +4,11 @@ import { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import VisualPageRenderer from '@/components/admin/visual-builder/VisualPageRenderer';
 import { getDefaultStarterSections, PageSection } from '@/components/admin/visual-builder/builderTypes';
+import JsonLdHead from '@/components/seo/JsonLdHead';
+import {
+  generateBreadcrumbSchema,
+  generateWebPageSchema,
+} from '@/lib/seo/schemaGenerator';
 
 interface PageProps {
   params: { slug: string };
@@ -35,10 +40,44 @@ export default async function DynamicVisualPage({ params }: PageProps) {
     notFound();
   }
 
+  let customSchema: string | Record<string, any> | null = null;
+  try {
+    const seo = await prisma.seoMetadata.findUnique({
+      where: {
+        entityType_entitySlug: {
+          entityType: 'page',
+          entitySlug: params.slug,
+        },
+      },
+    });
+    if (seo?.schemaJson) {
+      customSchema = seo.schemaJson;
+    }
+  } catch {}
+
+  const pageSchema =
+    customSchema ||
+    generateWebPageSchema({
+      pageType: 'WebPage',
+      title: `${page.title} — Neptune Automatic`,
+      description: `Learn more about ${page.title} from Neptune Automatic Pvt. Ltd.`,
+      url: `/p/${page.slug}/`,
+    });
+
+  const breadcrumbSchema = generateBreadcrumbSchema({
+    breadcrumbs: [
+      { name: 'Home', url: '/' },
+      { name: page.title },
+    ],
+  });
+
   // If page has custom HTML from editor
   if (page.contentHtml && page.contentHtml.trim().length > 0) {
     return (
-      <main className="dynamic-page-main" style={{ minHeight: '60vh', backgroundColor: '#F8FAFC', padding: '40px 0 80px 0' }}>
+      <>
+        <JsonLdHead schema={pageSchema} />
+        <JsonLdHead schema={breadcrumbSchema} />
+        <main className="dynamic-page-main" style={{ minHeight: '60vh', backgroundColor: '#F8FAFC', padding: '40px 0 80px 0' }}>
         {page.customCss && <style dangerouslySetInnerHTML={{ __html: page.customCss }} />}
         <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 20px' }}>
           <header style={{ marginBottom: '32px', borderBottom: '1px solid #E2E8F0', paddingBottom: '20px' }}>
@@ -62,6 +101,7 @@ export default async function DynamicVisualPage({ params }: PageProps) {
         </div>
         {page.customJs && <script dangerouslySetInnerHTML={{ __html: page.customJs }} />}
       </main>
+      </>
     );
   }
 
@@ -85,12 +125,16 @@ export default async function DynamicVisualPage({ params }: PageProps) {
   }
 
   return (
-    <div className="dynamic-page-wrapper" style={{ minHeight: '60vh', paddingBottom: '3rem' }}>
-      <VisualPageRenderer
-        sections={parsedSections}
-        customCss={page.customCss}
-        customJs={page.customJs}
-      />
-    </div>
+    <>
+      <JsonLdHead schema={pageSchema} />
+      <JsonLdHead schema={breadcrumbSchema} />
+      <div className="dynamic-page-wrapper" style={{ minHeight: '60vh', paddingBottom: '3rem' }}>
+        <VisualPageRenderer
+          sections={parsedSections}
+          customCss={page.customCss}
+          customJs={page.customJs}
+        />
+      </div>
+    </>
   );
 }

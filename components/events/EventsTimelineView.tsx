@@ -1,22 +1,32 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useModal } from '@/context/ModalContext';
-import { ALL_EVENTS, EventDetail } from '@/data/eventsData';
+import { ALL_EVENTS, EventDetail, isEventOver } from '@/data/eventsData';
+
+function getEventMonthShort(evt: EventDetail): string {
+  const d = new Date(evt.isoDate || evt.date);
+  if (!isNaN(d.getTime())) {
+    return d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase();
+  }
+  const match = evt.date.match(/[A-Za-z]{3}/);
+  return match ? match[0].toUpperCase() : '';
+}
 
 export default function EventsTimelineView() {
-  const [filter, setFilter] = useState<'all' | 'upcoming' | 'past'>('all');
   const { openQuote } = useModal();
 
-  const filteredEvents =
-    filter === 'all'
-      ? ALL_EVENTS
-      : ALL_EVENTS.filter((evt) => evt.type === filter);
-
-  const upcomingCount = ALL_EVENTS.filter((e) => e.type === 'upcoming').length;
-  const pastCount = ALL_EVENTS.filter((e) => e.type === 'past').length;
+  // Always sort strictly by date descending (greater / newest to smaller / oldest)
+  const sortedEvents = [...ALL_EVENTS].sort((a, b) => {
+    const timeA = new Date(a.isoDate || a.date).getTime();
+    const timeB = new Date(b.isoDate || b.date).getTime();
+    if (!isNaN(timeA) && !isNaN(timeB) && timeA !== timeB) {
+      return timeB - timeA;
+    }
+    return Number(b.year) - Number(a.year);
+  });
 
   return (
     <div className="events-timeline-page" style={{ paddingTop: '140px', paddingBottom: '90px' }}>
@@ -32,7 +42,7 @@ export default function EventsTimelineView() {
         <section
           className="category-hero-banner"
           style={{
-            background: 'linear-gradient(135deg, #0A1128 0%, #101F42 60%, #1A2E5A 100%)',
+            background: 'linear-gradient(135deg, #062179 0%, #2d50a1 60%, #385aa4 100%)',
             color: '#FFFFFF',
             borderRadius: 'var(--radius-lg)',
             padding: '3rem 2.5rem',
@@ -135,80 +145,6 @@ export default function EventsTimelineView() {
           </div>
         </section>
 
-        {/* Timeline Filter Tabs */}
-        <div
-          style={{
-            display: 'flex',
-            gap: '1rem',
-            borderBottom: '2px solid var(--theme-border)',
-            marginBottom: '3rem',
-            paddingBottom: '0.5rem',
-            flexWrap: 'wrap',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setFilter('all')}
-            style={{
-              padding: '0.65rem 1.25rem',
-              fontSize: '0.95rem',
-              fontWeight: filter === 'all' ? 700 : 500,
-              color: filter === 'all' ? 'var(--color-logo-blue)' : 'var(--theme-text-muted)',
-              background: filter === 'all' ? 'rgba(1, 53, 139, 0.08)' : 'transparent',
-              border: 'none',
-              borderRadius: 'var(--radius-md)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <span>All Events ({ALL_EVENTS.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFilter('upcoming')}
-            style={{
-              padding: '0.65rem 1.25rem',
-              fontSize: '0.95rem',
-              fontWeight: filter === 'upcoming' ? 700 : 500,
-              color: filter === 'upcoming' ? 'var(--color-logo-blue)' : 'var(--theme-text-muted)',
-              background: filter === 'upcoming' ? 'rgba(1, 53, 139, 0.08)' : 'transparent',
-              border: 'none',
-              borderRadius: 'var(--radius-md)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#3B82F6' }}></span>
-            <span>Upcoming Events ({upcomingCount})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFilter('past')}
-            style={{
-              padding: '0.65rem 1.25rem',
-              fontSize: '0.95rem',
-              fontWeight: filter === 'past' ? 700 : 500,
-              color: filter === 'past' ? 'var(--color-logo-blue)' : 'var(--theme-text-muted)',
-              background: filter === 'past' ? 'rgba(1, 53, 139, 0.08)' : 'transparent',
-              border: 'none',
-              borderRadius: 'var(--radius-md)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10B981' }}></span>
-            <span>Past Events ({pastCount})</span>
-          </button>
-        </div>
-
         {/* Timeline Flow */}
         <div className="timeline-container" style={{ position: 'relative', maxWidth: '1000px', margin: '0 auto' }}>
           {/* Vertical central rail */}
@@ -225,7 +161,7 @@ export default function EventsTimelineView() {
           />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
-            {filteredEvents.map((evt) => (
+            {sortedEvents.map((evt) => (
               <div
                 key={evt.id}
                 style={{
@@ -243,7 +179,7 @@ export default function EventsTimelineView() {
                     width: '66px',
                     height: '66px',
                     borderRadius: '50%',
-                    background: evt.type === 'upcoming' ? 'var(--color-logo-blue)' : '#0A1128',
+                    background: isEventOver(evt) ? '#0A1128' : 'var(--color-logo-blue)',
                     border: '4px solid #FFFFFF',
                     boxShadow: '0 4px 14px rgba(0, 0, 0, 0.15)',
                     display: 'flex',
@@ -254,8 +190,8 @@ export default function EventsTimelineView() {
                     flexShrink: 0,
                   }}
                 >
-                  <span style={{ fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', opacity: 0.85 }}>
-                    {evt.type === 'upcoming' ? 'SOON' : 'DONE'}
+                  <span style={{ fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', opacity: 0.9 }}>
+                    {getEventMonthShort(evt)}
                   </span>
                   <span style={{ fontSize: '0.92rem', fontWeight: 800 }}>{evt.year}</span>
                 </div>
@@ -280,33 +216,6 @@ export default function EventsTimelineView() {
                   {/* Card Content Left */}
                   <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                     <div>
-                      {/* Status & Category Eyebrow */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.65rem', flexWrap: 'wrap' }}>
-                        <span
-                          style={{
-                            fontSize: '0.72rem',
-                            fontWeight: 700,
-                            textTransform: 'uppercase',
-                            padding: '0.25rem 0.65rem',
-                            borderRadius: '4px',
-                            background:
-                              evt.type === 'upcoming'
-                                ? 'rgba(1, 53, 139, 0.12)'
-                                : 'rgba(16, 185, 129, 0.12)',
-                            color:
-                              evt.type === 'upcoming'
-                                ? 'var(--color-logo-blue)'
-                                : '#059669',
-                          }}
-                        >
-                          {evt.statusLabel}
-                        </span>
-
-                        <span style={{ fontSize: '0.8rem', color: 'var(--theme-text-muted)' }}>
-                          &bull; {evt.category}
-                        </span>
-                      </div>
-
                       <h2
                         style={{
                           fontFamily: "'Lexend', sans-serif",
@@ -314,11 +223,11 @@ export default function EventsTimelineView() {
                           fontWeight: 800,
                           color: 'var(--theme-text-primary)',
                           lineHeight: 1.3,
-                          marginBottom: '0.5rem',
+                          marginBottom: '0.75rem',
                         }}
                       >
                         <Link href={`/events/${evt.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                          {evt.title}
+                          {evt.shortName}
                         </Link>
                       </h2>
 
@@ -359,108 +268,61 @@ export default function EventsTimelineView() {
                         )}
                       </div>
 
-                      <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: 'var(--theme-text-secondary)', marginBottom: '1.25rem' }}>
+                      <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: 'var(--theme-text-secondary)', marginBottom: '1.5rem' }}>
                         {evt.description}
                       </p>
-
-                      {/* Highlights */}
-                      <div style={{ background: '#F8FAFC', borderRadius: 'var(--radius-md)', padding: '0.9rem', marginBottom: '1.25rem', border: '1px solid var(--theme-border)' }}>
-                        <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-logo-blue)', marginBottom: '6px' }}>
-                          Key Technical Highlights:
-                        </div>
-                        <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                          {evt.achievements.map((item, i) => (
-                            <li key={i} style={{ fontSize: '0.82rem', color: 'var(--theme-text-primary)', padding: '2px 0', display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
-                              <span style={{ color: '#10B981', fontWeight: 800 }}>&bull;</span>
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
                     </div>
 
                     {/* Action Buttons */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
                       <Link
-                        href={`/events/${evt.slug}`}
+                        href={isEventOver(evt) ? `/events/${evt.slug}#event-gallery` : `/events/${evt.slug}`}
                         className="btn btn-primary btn-sm"
                         style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
                       >
-                        <span>{evt.type === 'upcoming' ? 'View Event & Reserve VIP Pass' : 'View Event & Case Study'}</span>
+                        <span>{isEventOver(evt) ? 'See Event Gallery' : 'Book a Meeting'}</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                           <polyline points="9 18 15 12 9 6" />
                         </svg>
                       </Link>
-
-                      {evt.type === 'upcoming' ? (
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => openQuote(`VIP Booth Meeting Registration: ${evt.shortName} (${evt.date})`)}
-                        >
-                          <span>Fast Stall RSVP</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => openQuote(`Technical Inquiry Regarding Past Event: ${evt.shortName}`)}
-                        >
-                          <span>Request Case Study</span>
-                        </button>
-                      )}
                     </div>
                   </div>
 
                   {/* Card Visual Right */}
                   <div
                     style={{
-                      position: 'relative',
-                      minHeight: '260px',
-                      borderRadius: 'var(--radius-md)',
-                      overflow: 'hidden',
-                      background: '#0A1128',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      width: '100%',
                     }}
                   >
-                    <Image
-                      src={evt.image}
-                      alt={evt.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 400px"
-                      style={{ objectFit: 'cover' }}
-                    />
                     <div
                       style={{
-                        position: 'absolute',
-                        inset: 0,
-                        background: 'linear-gradient(to top, rgba(10, 17, 40, 0.75) 0%, transparent 60%)',
-                      }}
-                    />
-                    <div
-                      style={{
-                        position: 'absolute',
-                        bottom: '12px',
-                        left: '12px',
-                        right: '12px',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        color: '#FFFFFF',
-                        fontSize: '0.75rem',
-                        fontWeight: 600,
-                        background: 'rgba(0, 0, 0, 0.7)',
-                        backdropFilter: 'blur(4px)',
-                        padding: '0.4rem 0.75rem',
-                        borderRadius: '4px',
+                        position: 'relative',
+                        width: '100%',
+                        aspectRatio: '1 / 1',
+                        borderRadius: 'var(--radius-md)',
+                        overflow: 'hidden',
+                        background: evt.image.endsWith('-featured.png') ? '#F8FAFC' : '#0A1128',
+                        padding: evt.image.endsWith('-featured.png') ? '1rem' : 0,
+                        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.08)',
                       }}
                     >
-                      <span>{evt.edition}</span>
-                      <Link
-                        href={`/events/${evt.slug}`}
-                        style={{ color: '#56ACDD', textDecoration: 'none', fontWeight: 700, fontSize: '0.72rem' }}
-                      >
-                        Explore &rarr;
-                      </Link>
+                      <Image
+                        src={evt.image}
+                        alt={evt.title}
+                        width={1080}
+                        height={1080}
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 450px"
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: evt.image.endsWith('-featured.png') ? 'contain' : 'cover',
+                          aspectRatio: '1 / 1',
+                        }}
+                      />
                     </div>
                   </div>
                 </div>
@@ -484,16 +346,12 @@ export default function EventsTimelineView() {
             Planning an Infrastructure Summit or High-Security Project?
           </h2>
           <p style={{ color: 'var(--theme-text-secondary)', maxWidth: '650px', margin: '0 auto 1.5rem auto', lineHeight: 1.6 }}>
-            Our Senior Engineering Team provides keynote presentations, live crash barrier demonstrations, and turnkey CAD specifications for EPC consultants, government agencies, and architects.
+            Partner with our senior engineering team for technical keynote sessions, live crash-barrier demonstrations, and ready-to-deploy CAD specifications tailored for EPC consultants, architects, and infrastructure developers.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => openQuote('Conference & Keynote Speaker Invitation')}
-            >
-              <span>Invite Neptune Technical Keynote</span>
-            </button>
+            <Link href="/contact" className="btn btn-primary">
+              <span>Contact Us</span>
+            </Link>
             <a href="tel:+918010807000" className="btn btn-outline">
               <span>Call Direct: +91 8010 807 000</span>
             </a>

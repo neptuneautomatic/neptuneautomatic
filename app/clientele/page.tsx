@@ -1,6 +1,12 @@
 import React from 'react';
 import { Metadata } from 'next';
 import ClienteleView from '@/components/clientele/ClienteleView';
+import JsonLdHead from '@/components/seo/JsonLdHead';
+import {
+  generateBreadcrumbSchema,
+  generateOrganizationSchema,
+  generateWebPageSchema,
+} from '@/lib/seo/schemaGenerator';
 
 export const metadata: Metadata = {
   title: 'Clientele & Landmark Deployments | Neptune Automatic',
@@ -25,5 +31,28 @@ export const metadata: Metadata = {
 };
 
 export default function ClientelePage() {
-  return <ClienteleView />;
+  const organizationSchema = generateOrganizationSchema();
+  const collectionSchema = generateWebPageSchema({
+    pageType: 'CollectionPage',
+    title: 'Clientele & Landmark Deployments | Neptune Automatic',
+    description:
+      'Trusted by 100+ premier establishments across India including AAI, DRDO, RBI, DLF CyberCity, Reliance Industries, and TCS.',
+    url: '/clientele/',
+    mainEntity: organizationSchema,
+  });
+  const breadcrumbSchema = generateBreadcrumbSchema({
+    breadcrumbs: [
+      { name: 'Home', url: '/' },
+      { name: 'Clientele' },
+    ],
+  });
+
+  return (
+    <>
+      <JsonLdHead schema={collectionSchema} />
+      <JsonLdHead schema={organizationSchema} />
+      <JsonLdHead schema={breadcrumbSchema} />
+      <ClienteleView />
+    </>
+  );
 }

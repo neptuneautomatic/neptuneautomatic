@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useCart } from '@/context/CartContext';
+import { useRouter } from 'next/navigation';
 import { useModal } from '@/context/ModalContext';
 
 interface ChatLink {
   label: string;
   href?: string;
-  action?: 'cart' | 'quote' | 'call';
+  action?: 'datasheet' | 'quote' | 'call';
 }
 
 interface ChatMessage {
@@ -27,8 +27,8 @@ const INITIAL_GREETING: ChatMessage = {
   links: [
     { label: '🚧 Boom Barriers', href: '/products/automatic-boom-barrier/' },
     { label: '🛡️ Crash Bollards', href: '/products/automatic-bollards/' },
-    { label: '🅿️ FASTag Parking', href: '/products/parking-management-system/' },
-    { label: '📋 Request Quote', action: 'cart' },
+    { label: '🅿️ FASTag Parking', href: '/products/parking-management-solutions/' },
+    { label: '📄 Download Datasheet', action: 'datasheet' },
   ],
 };
 
@@ -36,17 +36,16 @@ const SUGGESTED_PROMPTS = [
   'What boom barrier is best for high traffic?',
   'Explain K4 vs K12 crash bollard ratings',
   'How does FASTag parking work?',
-  'How do I request a price quotation?',
+  'How do I download a product datasheet?',
   'Connect with an engineer',
 ];
 
 export default function FloatingActions() {
-  const { openCart } = useCart();
-  const { openQuote } = useModal();
+  const router = useRouter();
+  const { openDatasheet } = useModal();
 
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
-  const [isCallOpen, setIsCallOpen] = useState(false);
 
   // Chatbot State
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_GREETING]);
@@ -68,7 +67,6 @@ export default function FloatingActions() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
-  const callCardRef = useRef<HTMLDivElement>(null);
 
   // Restore lead from localStorage if already registered
   useEffect(() => {
@@ -103,14 +101,13 @@ export default function FloatingActions() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (isAiOpen) setIsAiOpen(false);
-        if (isCallOpen) setIsCallOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isAiOpen, isCallOpen]);
+  }, [isAiOpen]);
 
-  // Handle outside clicks to close chat or call card
+  // Handle outside clicks to close chat window
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -122,18 +119,11 @@ export default function FloatingActions() {
           setIsAiOpen(false);
         }
       }
-
-      if (isCallOpen && callCardRef.current && !callCardRef.current.contains(target)) {
-        const callToggleBtn = document.getElementById('floating-call-toggle-btn');
-        if (!callToggleBtn || !callToggleBtn.contains(target)) {
-          setIsCallOpen(false);
-        }
-      }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isAiOpen, isCallOpen]);
+  }, [isAiOpen]);
 
   // Scroll chat messages to bottom
   useEffect(() => {
@@ -154,12 +144,12 @@ export default function FloatingActions() {
     const q = userQuery.toLowerCase();
 
     // 1. Boom Barrier Inquiries
-    if (q.includes('barrier') || q.includes('boom') || q.includes('power fusion') || q.includes('powerlite') || q.includes('f-620') || q.includes('b680') || q.includes('toll')) {
+    if (q.includes('barrier') || q.includes('boom') || q.includes('power fusion') || q.includes('powerlite') || q.includes('b680') || q.includes('toll')) {
       return {
-        text: "Neptune manufactures India's most reliable automatic boom barriers featuring 24V brushless DC motors, up to 10 Million MCBF, and rapid opening speeds from 0.9s to 6.0s. Our flagship models include:\n• Power Fusion XD (High-speed brushless, toll/expressways)\n• PowerLite (Heavy-duty commercial & residential)\n• FAAC F-620 & B680 Hybrid (Industrial hydraulic systems)\nAll barriers include auto-reverse collision sensors and optional battery backup.",
+        text: "Neptune manufactures India's most reliable automatic boom barriers featuring 24V brushless DC motors, up to 10 Million MCBF, and rapid opening speeds from 0.9s to 6.0s. Our flagship models include:\n• Power Fusion XD (High-speed brushless, toll/expressways)\n• PowerLite (Heavy-duty commercial & residential)\n• FAAC B680 Hybrid (Industrial hydraulic systems)\nAll barriers include auto-reverse collision sensors and optional battery backup.",
         links: [
           { label: 'View Boom Barriers', href: '/products/automatic-boom-barrier/' },
-          { label: 'Request Quotation', action: 'quote' },
+          { label: 'Download Datasheet', action: 'datasheet' },
         ],
       };
     }
@@ -170,7 +160,7 @@ export default function FloatingActions() {
         text: "Neptune provides certified crash-rated bollards engineered to stop hostile vehicles:\n• K12 / M50 / PAS 68: Halts a 7.5-ton truck traveling at 80 km/h with zero dynamic penetration.\n• K4 / M30: Designed for medium security perimeters (7.5 tons at 48 km/h).\n• Configurations: Automatic hydraulic, shallow-mount, semi-automatic, and fixed bollards with built-in LED warning rings and IP68 submersible pumps.",
         links: [
           { label: 'View Automatic Bollards', href: '/products/automatic-bollards/' },
-          { label: 'Request Quotation', action: 'quote' },
+          { label: 'Download Datasheet', action: 'datasheet' },
         ],
       };
     }
@@ -180,8 +170,8 @@ export default function FloatingActions() {
       return {
         text: "Neptune's turnkey Smart Parking Management System (PMS) is deployed at Delhi T3 Airport, DLF CyberCity, and NDMC smart cities:\n• NPCI-Compliant FASTag automatic contactless toll deduction.\n• 99.8% accurate ANPR (Automatic Number Plate Recognition) dual-lens cameras.\n• Ultrasonic Parking Guidance (PGS) with green/red occupancy indicators & digital wayfinding LED displays.\n• PowernPark mobile app integration for cashless parking.",
         links: [
-          { label: 'View Parking Systems', href: '/products/parking-management-system/' },
-          { label: 'Request Quotation', action: 'quote' },
+          { label: 'View Parking Systems', href: '/products/parking-management-solutions/' },
+          { label: 'Download Datasheet', action: 'datasheet' },
         ],
       };
     }
@@ -192,7 +182,7 @@ export default function FloatingActions() {
         text: "For crowd and employee access control, Neptune offers:\n• Flap Barriers: Sleek tempered glass wings, high throughput (35-40 persons/min), single & dual lane.\n• Optical Speed Gates: Executive entrance solutions with facial recognition, contactless RFID, and biometric readers.\n• Tripod & Full-Height Turnstiles: Heavy-duty SUS 304 stainless steel with emergency drop-arm release for high-traffic transit and industrial perimeters.",
         links: [
           { label: 'View Pedestrian Gates', href: '/products/pedestrian-gates/' },
-          { label: 'Request Quotation', action: 'quote' },
+          { label: 'Download Datasheet', action: 'datasheet' },
         ],
       };
     }
@@ -203,17 +193,17 @@ export default function FloatingActions() {
         text: "For military bases, embassies, and critical infrastructure, Neptune manufactures hydraulic road blockers (up to 1,000mm lift) and electro-hydraulic spike tyre killers capable of puncturing heavy commercial vehicle tyres instantly in anti-terror deployments.",
         links: [
           { label: 'View Road Blockers', href: '/products/road-blockers/' },
-          { label: 'Request Quotation', action: 'quote' },
+          { label: 'Download Datasheet', action: 'datasheet' },
         ],
       };
     }
 
-    // 6. Quotation / Pricing / Buying / RFQ
-    if (q.includes('quote') || q.includes('price') || q.includes('cost') || q.includes('rfq') || q.includes('buy') || q.includes('order') || q.includes('how to buy')) {
+    // 6. Datasheet / Specs / Pricing / Buying
+    if (q.includes('datasheet') || q.includes('quote') || q.includes('price') || q.includes('cost') || q.includes('rfq') || q.includes('buy') || q.includes('order') || q.includes('how to buy')) {
       return {
-        text: "Getting a formal price quotation is easy!\n1. Browse our catalog and click 'Add to Cart' on your desired models.\n2. Open your Quote Cart to adjust quantities or project specifications.\n3. Submit your contact details. Our engineering sales team delivers official GST-compliant pricing and CAD technical drawings within 2 to 4 business hours.",
+        text: "Downloading a technical datasheet is easy!\n1. Browse our product catalog or click 'Download Datasheet' on any hardware model.\n2. Fill in your Name, Email, Company Name, and Phone Number, then verify the 6-digit Email OTP.\n3. Instant access to the full technical PDF opens right away.",
         links: [
-          { label: 'Open Quote Cart', action: 'cart' },
+          { label: 'Download Datasheet', action: 'datasheet' },
           { label: 'Browse Products', href: '/products/' },
         ],
       };
@@ -244,9 +234,9 @@ export default function FloatingActions() {
 
     // 9. Default Fallback
     return {
-      text: "Thank you for your question. Neptune Automatic is India's leading manufacturer of automated boom barriers, crash-rated bollards, FASTag smart parking management, and pedestrian security turnstiles. Would you like to review product specifications or raise a direct quotation request?",
+      text: "Thank you for your question. Neptune Automatic is India's leading manufacturer of automated boom barriers, crash-rated bollards, FASTag smart parking management, and pedestrian security turnstiles. Would you like to download technical product datasheets or speak with our engineering team?",
       links: [
-        { label: 'Open Quote Cart', action: 'cart' },
+        { label: 'Download Datasheet', action: 'datasheet' },
         { label: 'Browse All Products', href: '/products/' },
         { label: 'Call Engineering Team', action: 'call' },
       ],
@@ -331,9 +321,11 @@ export default function FloatingActions() {
         }),
       });
 
+      let savedSubId = '';
       if (res.ok) {
         const data = await res.json();
         if (data.submissionId) {
+          savedSubId = data.submissionId;
           setSubmissionId(data.submissionId);
           try {
             localStorage.setItem('neptune_ai_submission_id', data.submissionId);
@@ -382,6 +374,11 @@ export default function FloatingActions() {
         setMessages(updatedMsgs);
         syncConversationToBackend(updatedMsgs);
       }
+
+      const params = new URLSearchParams();
+      if (savedSubId) params.set('ref', savedSubId);
+      setIsAiOpen(false);
+      router.push(`/thank-you/chat-lead${params.toString() ? `?${params.toString()}` : ''}`);
     } catch (err) {
       console.error('Failed to register AI lead', err);
       setIsIdentified(true);
@@ -469,12 +466,9 @@ export default function FloatingActions() {
       });
     }
 
-    if (link.action === 'cart') {
+    if (link.action === 'datasheet' || link.action === 'quote') {
       setIsAiOpen(false);
-      openCart();
-    } else if (link.action === 'quote') {
-      setIsAiOpen(false);
-      openQuote('Access Automation Products');
+      openDatasheet('Neptune Product Datasheet');
     } else if (link.action === 'call') {
       window.location.href = 'tel:+918010807000';
     }
@@ -729,7 +723,7 @@ export default function FloatingActions() {
                     />
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                  <div className="responsive-grid-2" style={{ gap: '0.5rem' }}>
                     <input
                       type="email"
                       required
@@ -750,7 +744,7 @@ export default function FloatingActions() {
                     />
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                  <div className="responsive-grid-2" style={{ gap: '0.5rem' }}>
                     <input
                       type="text"
                       placeholder="Company / Facility"
@@ -849,151 +843,7 @@ export default function FloatingActions() {
       )}
 
       {/* =========================================================================
-          2. CALL POPOVER CARD (Quick Phone / WhatsApp / Email Direct)
-         ========================================================================= */}
-      {isCallOpen && (
-        <div ref={callCardRef} className="call-popover-card" role="dialog" aria-label="Quick Contact">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '50%',
-                  background: '#ECFDF5',
-                  color: '#059669',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                </svg>
-              </div>
-              <div>
-                <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 800, color: '#1E293B', fontFamily: "'Lexend', sans-serif" }}>
-                  Engineering Hotline
-                </h4>
-                <span style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 700 }}>
-                  ● Available Mon - Sat
-                </span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsCallOpen(false)}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#94A3B8',
-                fontSize: '1.25rem',
-                cursor: 'pointer',
-                lineHeight: 1,
-              }}
-              title="Close"
-            >
-              &times;
-            </button>
-          </div>
-
-          <p style={{ fontSize: '0.8rem', color: '#64748B', lineHeight: 1.5, margin: '0 0 1rem 0' }}>
-            Speak directly with certified access automation &amp; crash barrier consultants.
-          </p>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {/* Direct Call Button */}
-            <a
-              href="tel:+918010807000"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                background: '#10B981',
-                color: '#FFFFFF',
-                padding: '0.7rem 1rem',
-                borderRadius: '8px',
-                fontSize: '0.875rem',
-                fontWeight: 700,
-                textDecoration: 'none',
-                boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)',
-              }}
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-              </svg>
-              <span>+91 8010 807 000</span>
-            </a>
-
-            {/* WhatsApp Link */}
-            <a
-              href="https://wa.me/918010807000?text=Hello%20Neptune%20Automatic%2C%20I%20would%20like%20to%20inquire%20about%20your%20security%20and%20parking%20systems."
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                background: '#25D366',
-                color: '#FFFFFF',
-                padding: '0.65rem 1rem',
-                borderRadius: '8px',
-                fontSize: '0.84rem',
-                fontWeight: 700,
-                textDecoration: 'none',
-              }}
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 17.58c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a7.994 7.994 0 0 1-1.22-4.22c0-4.41 3.59-8 8-8 2.14 0 4.15.83 5.66 2.34a7.96 7.96 0 0 1 2.34 5.66c0 4.41-3.59 8-8 8zm4.38-6c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.41-.54-.42-.14 0-.3 0-.46 0s-.42.06-.64.3c-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.59 4.12 3.63.58.25 1.02.4 1.38.52.58.18 1.11.16 1.53.1.47-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/>
-              </svg>
-              <span>Chat on WhatsApp</span>
-            </a>
-
-            {/* Email Sales Button */}
-            <a
-              href="mailto:info@neptuneautomatic.com?subject=Technical%20Inquiry%20-%20Neptune%20Automatic"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                background: '#F1F5F9',
-                color: '#334155',
-                padding: '0.65rem 1rem',
-                borderRadius: '8px',
-                fontSize: '0.84rem',
-                fontWeight: 600,
-                textDecoration: 'none',
-              }}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                <polyline points="22,6 12,13 2,6" />
-              </svg>
-              <span>info@neptuneautomatic.com</span>
-            </a>
-          </div>
-
-          <div
-            style={{
-              marginTop: '0.85rem',
-              paddingTop: '0.75rem',
-              borderTop: '1px solid #F1F5F9',
-              fontSize: '0.72rem',
-              color: '#94A3B8',
-              textAlign: 'center',
-            }}
-          >
-            Noida Sector 63 • Pan-India Installation Support
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================================
-          3. FLOATING ACTION BUTTONS ROW (Bottom-Right Horizontal Arrangement)
+          2. FLOATING ACTION BUTTONS ROW (Bottom-Right Horizontal Arrangement)
          ========================================================================= */}
       <aside className="floating-actions-container" aria-label="Quick Actions">
         {/* Button 1: Scroll Up Button (Only visible when user scrolled down > 280px) */}
@@ -1012,25 +862,7 @@ export default function FloatingActions() {
           </button>
         )}
 
-        {/* Button 2: Call Button */}
-        <button
-          id="floating-call-toggle-btn"
-          type="button"
-          className="floating-action-btn floating-call-btn"
-          onClick={() => {
-            setIsCallOpen((prev) => !prev);
-            if (isAiOpen) setIsAiOpen(false);
-          }}
-          aria-label="Direct Phone & Consultation"
-          title="Call Neptune Engineering: +91 8010 807 000"
-        >
-          <span className="floating-tooltip">Call +91 8010 807 000</span>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-          </svg>
-        </button>
-
-        {/* Button 3: AI Chatbot Button */}
+        {/* Button 2: AI Chatbot Button */}
         <button
           id="floating-ai-toggle-btn"
           type="button"
@@ -1043,7 +875,6 @@ export default function FloatingActions() {
               }
               return next;
             });
-            if (isCallOpen) setIsCallOpen(false);
           }}
           aria-label={isAiOpen ? 'Close Neptune AI Chat' : 'Open Neptune AI Chat'}
           title="Chat with Neptune AI"

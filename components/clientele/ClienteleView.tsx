@@ -46,8 +46,9 @@ export default function ClienteleView() {
 
         {/* Hero Section Banner */}
         <section
+          className="category-hero-banner"
           style={{
-            background: 'linear-gradient(135deg, #0A1128 0%, #121F45 55%, #1E3A8A 100%)',
+            background: 'linear-gradient(135deg, #062179 0%, #2d50a1 60%, #385aa4 100%)',
             color: '#FFFFFF',
             borderRadius: 'var(--radius-lg)',
             padding: 'clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3rem)',
@@ -108,6 +109,7 @@ export default function ClienteleView() {
             </span>
 
             <h1
+              className="force-white-heading clientele-hero-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
                 fontSize: 'var(--site-h1-size)',
@@ -115,10 +117,11 @@ export default function ClienteleView() {
                 lineHeight: 1.18,
                 letterSpacing: '-0.025em',
                 marginBottom: '1.25rem',
+                color: '#FFFFFF',
+                WebkitTextFillColor: '#FFFFFF',
               }}
             >
-              Our Esteemed Clientele &amp;<br />
-              <span style={{ color: '#56ACDD' }}>Landmark Perimeter Deployments</span>
+              Our Esteemed Clientele
             </h1>
 
             <p
@@ -301,7 +304,7 @@ export default function ClienteleView() {
                     letterSpacing: '-0.02em',
                   }}
                 >
-                  All 100+ Client Logos &amp; Industry Partners
+                  All Client Logos &amp; Industry Partners
                 </h2>
               </div>
 
@@ -366,198 +369,175 @@ export default function ClienteleView() {
                 )}
               </div>
             </div>
+          </div>
 
-            {/* Category Filter Tabs */}
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '0.5rem',
-                borderBottom: '1px solid var(--theme-border)',
-                paddingBottom: '1rem',
-              }}
-            >
-              {CLIENT_CATEGORIES.map((cat) => {
-                const isActive = selectedCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.id)}
-                    style={{
-                      padding: '0.55rem 1rem',
-                      borderRadius: '9999px',
-                      fontSize: '0.85rem',
-                      fontWeight: isActive ? 700 : 500,
-                      border: isActive
-                        ? '1px solid var(--color-logo-blue)'
-                        : '1px solid var(--theme-border)',
-                      background: isActive
-                        ? 'var(--color-logo-blue)'
-                        : 'var(--theme-bg-surface, #FFFFFF)',
-                      color: isActive ? '#FFFFFF' : 'var(--theme-text-secondary)',
-                      cursor: 'pointer',
-                      transition: 'all 0.18s ease',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                    }}
-                  >
-                    <span>{cat.label}</span>
-                    <span
+          {/* Left Category Sidebar + Right Logo Cards Grid */}
+          <div className="clientele-directory-layout">
+            {/* Left Side: Category Filter Tabs */}
+            <aside className="clientele-filter-sidebar" aria-label="Industry Sector Filters">
+              <div
+                style={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  color: 'var(--color-logo-blue)',
+                  marginBottom: '0.75rem',
+                  paddingBottom: '0.6rem',
+                  borderBottom: '1px solid var(--theme-border)',
+                }}
+              >
+                Filter by Industry
+              </div>
+              <div className="clientele-filter-list">
+                {CLIENT_CATEGORIES.map((cat) => {
+                  const isActive = selectedCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat.id)}
                       style={{
-                        fontSize: '0.72rem',
-                        padding: '0.1rem 0.45rem',
-                        borderRadius: '9999px',
-                        background: isActive ? 'rgba(255,255,255,0.25)' : 'var(--theme-bg-alt, #F1F5F9)',
-                        color: isActive ? '#FFFFFF' : 'var(--theme-text-muted)',
-                        fontWeight: 700,
+                        width: '100%',
+                        padding: '0.65rem 0.9rem',
+                        borderRadius: 'var(--radius-sm)',
+                        fontSize: '0.85rem',
+                        fontWeight: isActive ? 700 : 500,
+                        border: isActive
+                          ? '1px solid var(--color-logo-blue)'
+                          : '1px solid var(--theme-border)',
+                        background: isActive
+                          ? 'var(--color-logo-blue)'
+                          : 'var(--theme-bg-surface, #FFFFFF)',
+                        color: isActive ? '#FFFFFF' : 'var(--theme-text-secondary)',
+                        cursor: 'pointer',
+                        transition: 'all 0.18s ease',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'flex-start',
+                        textAlign: 'left',
                       }}
                     >
-                      {cat.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                      <span>{cat.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </aside>
 
-            {/* Active counter */}
-            <div style={{ fontSize: '0.875rem', color: 'var(--theme-text-muted)' }}>
-              Showing <strong>{filteredClients.length}</strong> of <strong>{CLIENTS_LIST.length}</strong> verified corporate &amp; institutional clients
-              {searchQuery && (
-                <span> matching &ldquo;<strong>{searchQuery}</strong>&rdquo;</span>
+            {/* Right Side: Logo Cards Grid */}
+            <div className="clientele-logos-panel">
+              {filteredClients.length === 0 ? (
+                <div
+                  style={{
+                    textAlign: 'center',
+                    padding: '4rem 1rem',
+                    background: 'var(--theme-bg-surface, #FFFFFF)',
+                    border: '1px dashed var(--theme-border)',
+                    borderRadius: 'var(--radius-md)',
+                  }}
+                >
+                  <p style={{ fontSize: '1.1rem', color: 'var(--theme-text-secondary)', marginBottom: '1rem' }}>
+                    No clients match your filter &ldquo;{searchQuery}&rdquo;.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setSelectedCategory('all');
+                    }}
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))',
+                    gap: '1.25rem',
+                  }}
+                >
+                  {filteredClients.map((client) => (
+                    <div
+                      key={client.id}
+                      style={{
+                        background: 'var(--theme-bg-surface, #FFFFFF)',
+                        border: '1px solid var(--theme-border)',
+                        borderRadius: 'var(--radius-md)',
+                        padding: '1.25rem 1rem',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        minHeight: '170px',
+                        textAlign: 'center',
+                        boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
+                        transition: 'all 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
+                        position: 'relative',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.transform = 'translateY(-5px)';
+                        e.currentTarget.style.boxShadow = '0 12px 24px rgba(45, 72, 151, 0.12)';
+                        e.currentTarget.style.borderColor = 'var(--color-logo-blue)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.transform = 'translateY(0)';
+                        e.currentTarget.style.boxShadow = '0 2px 6px rgba(0,0,0,0.03)';
+                        e.currentTarget.style.borderColor = 'var(--theme-border)';
+                      }}
+                      title={client.highlight || client.name}
+                    >
+                      {/* Logo Container */}
+                      <div
+                        style={{
+                          width: '100%',
+                          height: '75px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          marginBottom: '0.75rem',
+                          padding: '0.5rem',
+                        }}
+                      >
+                        <Image
+                          src={client.src}
+                          alt={client.name}
+                          width={130}
+                          height={55}
+                          style={{
+                            objectFit: 'contain',
+                            maxWidth: '100%',
+                            maxHeight: '52px',
+                            width: 'auto',
+                            height: 'auto',
+                          }}
+                          loading="lazy"
+                        />
+                      </div>
+
+                      {/* Client Name & Sector Badge */}
+                      <div style={{ width: '100%' }}>
+                        <div
+                          style={{
+                            fontFamily: "'Lexend', sans-serif",
+                            fontSize: '0.85rem',
+                            fontWeight: 600,
+                            color: 'var(--theme-text-primary)',
+                            lineHeight: 1.3,
+                            marginBottom: '0.35rem',
+                          }}
+                        >
+                          {client.name}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           </div>
-
-          {/* Logo Cards Grid */}
-          {filteredClients.length === 0 ? (
-            <div
-              style={{
-                textAlign: 'center',
-                padding: '4rem 1rem',
-                background: 'var(--theme-bg-surface, #FFFFFF)',
-                border: '1px dashed var(--theme-border)',
-                borderRadius: 'var(--radius-md)',
-              }}
-            >
-              <p style={{ fontSize: '1.1rem', color: 'var(--theme-text-secondary)', marginBottom: '1rem' }}>
-                No clients match your filter &ldquo;{searchQuery}&rdquo;.
-              </p>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedCategory('all');
-                }}
-              >
-                Reset Filters
-              </button>
-            </div>
-          ) : (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))',
-                gap: '1.25rem',
-              }}
-            >
-              {filteredClients.map((client) => (
-                <div
-                  key={client.id}
-                  style={{
-                    background: 'var(--theme-bg-surface, #FFFFFF)',
-                    border: '1px solid var(--theme-border)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '1.25rem 1rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    minHeight: '170px',
-                    textAlign: 'center',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
-                    transition: 'all 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
-                    position: 'relative',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'translateY(-5px)';
-                    e.currentTarget.style.boxShadow = '0 12px 24px rgba(45, 72, 151, 0.12)';
-                    e.currentTarget.style.borderColor = 'var(--color-logo-blue)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.boxShadow = '0 2px 6px rgba(0,0,0,0.03)';
-                    e.currentTarget.style.borderColor = 'var(--theme-border)';
-                  }}
-                  title={client.highlight || client.name}
-                >
-                  {/* Logo Container */}
-                  <div
-                    style={{
-                      width: '100%',
-                      height: '75px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      marginBottom: '0.75rem',
-                      padding: '0.5rem',
-                    }}
-                  >
-                    <Image
-                      src={client.src}
-                      alt={client.name}
-                      width={130}
-                      height={55}
-                      style={{
-                        objectFit: 'contain',
-                        maxWidth: '100%',
-                        maxHeight: '52px',
-                        width: 'auto',
-                        height: 'auto',
-                      }}
-                      loading="lazy"
-                    />
-                  </div>
-
-                  {/* Client Name & Sector Badge */}
-                  <div style={{ width: '100%' }}>
-                    <div
-                      style={{
-                        fontFamily: "'Lexend', sans-serif",
-                        fontSize: '0.85rem',
-                        fontWeight: 600,
-                        color: 'var(--theme-text-primary)',
-                        lineHeight: 1.3,
-                        marginBottom: '0.35rem',
-                      }}
-                    >
-                      {client.name}
-                    </div>
-                    <span
-                      style={{
-                        display: 'inline-block',
-                        fontSize: '0.68rem',
-                        fontWeight: 600,
-                        color: 'var(--theme-text-muted)',
-                        background: 'var(--theme-bg-alt, #F8FAFC)',
-                        border: '1px solid var(--theme-border)',
-                        padding: '0.15rem 0.5rem',
-                        borderRadius: '9999px',
-                        maxWidth: '100%',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {client.sectorLabel}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
         </section>
 
         {/* Why India's Leaders Partner with Neptune Automatic */}
@@ -740,6 +720,7 @@ export default function ClienteleView() {
             Turnkey Engineering Solutions
           </span>
           <h2
+            className="force-white-heading clientele-cta-heading"
             style={{
               fontFamily: "'Lexend', sans-serif",
               fontSize: 'var(--site-h2-size)',
@@ -747,6 +728,8 @@ export default function ClienteleView() {
               maxWidth: '700px',
               marginBottom: '1rem',
               lineHeight: 1.25,
+              color: '#FFFFFF',
+              WebkitTextFillColor: '#FFFFFF',
             }}
           >
             Ready to Secure Your Perimeter with India’s Most Trusted Partner?

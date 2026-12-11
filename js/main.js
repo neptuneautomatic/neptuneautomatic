@@ -1209,7 +1209,7 @@ function initProductMatrixShowcase() {
     }
 
     function switchCategory(direction) {
-      const tabOrder = ['automation', 'control', 'accessories', 'parking'];
+      const tabOrder = ['automation', 'pedestrian', 'hvm', 'parking'];
       const currentTab = panel.id.replace('panel-', '');
       let tabIdx = tabOrder.indexOf(currentTab);
       if (tabIdx === -1) tabIdx = 0;

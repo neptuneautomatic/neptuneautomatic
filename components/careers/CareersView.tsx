@@ -2,110 +2,57 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-
-interface JobOpening {
-  id: string;
-  title: string;
-  department: string;
-  locations: string[];
-  openings: number;
-  experience: string;
-  description: string;
-  requirements: string[];
-}
-
-const OPENINGS: JobOpening[] = [
-  {
-    id: 'mgr-sales-marketing',
-    title: 'Manager — Sales & Marketing (Access & Parking Automation)',
-    department: 'Sales & Business Development',
-    locations: ['Delhi NCR', 'Mumbai', 'Bengaluru', 'Chennai', 'Ahmedabad'],
-    openings: 7,
-    experience: '5–10 Years',
-    description:
-      'Drive institutional and channel acquisition across MEP consultants, EPC contractors, developers, and government PMCs for boom barriers, crash bollards, road blockers, and FASTag parking systems.',
-    requirements: [
-      'Proven track record in physical security, automation, or electrical building management products.',
-      'Strong network with MEP consultants, architects, system integrators, and corporate developers.',
-      'Experience managing multi-million B2B quotations, tenders, and client relationship pipelines.',
-    ],
-  },
-  {
-    id: 'pre-sales-support-engineer',
-    title: 'Technical Support & Pre-Sales Automation Engineer',
-    department: 'Pre-Sales & Engineering',
-    locations: ['Delhi NCR', 'Mumbai', 'Bengaluru'],
-    openings: 4,
-    experience: '2–6 Years',
-    description:
-      'Assist regional sales teams with equipment technical sizing, boom arm wind-load calculations, bollard hydraulic layout schematics, and single-line integration diagrams.',
-    requirements: [
-      'B.Tech / Diploma in Electrical, Electronics, or Mechanical Engineering.',
-      'Proficiency in AutoCAD for civil foundation drawings and wiring schematics.',
-      'Sound knowledge of vehicle detection loops, access controllers, and relay logic.',
-    ],
-  },
-  {
-    id: 'iot-firmware-engineer',
-    title: 'Embedded Firmware & IoT Systems Engineer',
-    department: 'Research & Development (R&D)',
-    locations: ['Greater Noida (Plant)'],
-    openings: 3,
-    experience: '3–7 Years',
-    description:
-      'Design next-generation embedded firmware for BLDC motor barrier inverters, CAN bus communication, RFID long-range readers, and cloud parking telemetry modules.',
-    requirements: [
-      'Expertise in C/C++ embedded systems, ARM Cortex-M microcontrollers, and RTOS.',
-      'Experience with RS-485, Modbus RTU, MQTT, and secure cloud API telemetry.',
-      'Familiarity with motor control FOC (Field-Oriented Control) algorithms is a plus.',
-    ],
-  },
-  {
-    id: 'project-installation-supervisor',
-    title: 'Senior Project Installation & Commissioning Supervisor',
-    department: 'Project Operations',
-    locations: ['Delhi NCR', 'Mumbai', 'Bengaluru', 'Hyderabad'],
-    openings: 6,
-    experience: '3–8 Years',
-    description:
-      'Supervise on-site turnkey civil excavation, drainage for hydraulic bollards, conduit routing, hardware testing, and final client commissioning handovers.',
-    requirements: [
-      'Hands-on experience installing boom barriers, turnstiles, sliding gates, and road blockers.',
-      'Ability to coordinate with main contractors, civil teams, and safety supervisors.',
-      'Strict adherence to site safety protocols and timely execution timelines.',
-    ],
-  },
-];
+import { useRouter } from 'next/navigation';
 
 export default function CareersView() {
-  const [selectedJob, setSelectedJob] = useState<string>(OPENINGS[0].title);
+  const router = useRouter();
+  const [selectedJob, setSelectedJob] = useState<string>('');
   const [submitted, setSubmitted] = useState(false);
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    experience: '3-5 Years',
-    location: 'Delhi NCR',
+    experience: '',
+    location: '',
     coverNote: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setResumeFile(e.target.files[0]);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    fetch('/api/forms/submit/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        formCode: 'job_application',
-        sourcePage: '/careers',
-        data: {
-          ...formData,
-          role: selectedJob,
-          subject: `Job Application: ${selectedJob} - ${formData.name}`,
-          message: `Position: ${selectedJob}\nExperience: ${formData.experience}\nLocation: ${formData.location}\nCover Note:\n${formData.coverNote}`,
-        },
-      }),
-    }).catch((err) => console.error('Failed to submit career inquiry', err));
+    let refId = '';
+    try {
+      const res = await fetch('/api/forms/submit/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formCode: 'job_application',
+          sourcePage: '/careers',
+          data: {
+            ...formData,
+            role: selectedJob,
+            resumeFileName: resumeFile ? resumeFile.name : 'Not Provided',
+            resumeFileSize: resumeFile ? `${(resumeFile.size / 1024).toFixed(1)} KB` : '',
+            subject: `Job Application: ${selectedJob} - ${formData.name}`,
+            message: `Position: ${selectedJob}\nExperience: ${formData.experience}\nLocation: ${formData.location}\nAttached CV/Resume: ${resumeFile ? resumeFile.name : 'None'}\nCover Note:\n${formData.coverNote}`,
+          },
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      refId = json.submissionId || '';
+    } catch (err) {
+      console.error('Failed to submit career inquiry', err);
+    }
+    const params = new URLSearchParams();
+    if (refId) params.set('ref', refId);
+    if (selectedJob) params.set('role', selectedJob);
+    router.push(`/thank-you/careers?${params.toString()}`);
   };
 
   return (
@@ -169,6 +116,7 @@ export default function CareersView() {
             </div>
 
             <h1
+              className="force-white-heading careers-hero-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
                 fontSize: 'var(--site-h1-size)',
@@ -176,6 +124,7 @@ export default function CareersView() {
                 lineHeight: 1.15,
                 marginBottom: '1rem',
                 color: '#FFFFFF',
+                WebkitTextFillColor: '#FFFFFF',
               }}
             >
               Careers at Neptune Automatic
@@ -190,15 +139,15 @@ export default function CareersView() {
                 maxWidth: '780px',
               }}
             >
-              Join a legacy engineering company with 30+ years of excellence and a strong PAN-India presence. We are hiring talented professionals across Sales, Pre-Sales Engineering, Embedded R&amp;D, and Turnkey Operations.
+              Join a legacy engineering company with 30+ years of excellence and a strong PAN-India presence. Connect with us for future roles across Sales, Pre-Sales Engineering, Embedded R&amp;D, and Turnkey Operations.
             </p>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
-              <a href="#openings" className="btn btn-primary" style={{ padding: '0.85rem 1.75rem', fontWeight: 700 }}>
-                <span>View {OPENINGS.reduce((sum, o) => sum + o.openings, 0)} Current Openings &darr;</span>
+              <a href="#apply" className="btn btn-primary" style={{ padding: '0.85rem 1.75rem', fontWeight: 700 }}>
+                <span>Submit Direct Resume &darr;</span>
               </a>
-              <a href="#apply" className="btn btn-outline" style={{ color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.3)', padding: '0.85rem 1.5rem', fontWeight: 600 }}>
-                <span>Submit Direct Resume</span>
+              <a href="#openings" className="btn btn-outline" style={{ color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.3)', padding: '0.85rem 1.5rem', fontWeight: 600 }}>
+                <span>Check Openings Status</span>
               </a>
             </div>
           </div>
@@ -275,76 +224,68 @@ export default function CareersView() {
                 Current Openings Across India
               </h2>
             </div>
-            <span style={{ background: '#EFF6FF', color: 'var(--color-logo-blue)', padding: '0.45rem 1rem', borderRadius: 'var(--radius-full)', fontWeight: 700, fontSize: '0.85rem' }}>
-              Active Hiring for Q1/Q2 2026
+            <span style={{ background: '#F1F5F9', color: '#475569', padding: '0.45rem 1rem', borderRadius: 'var(--radius-full)', fontWeight: 700, fontSize: '0.85rem', border: '1px solid #E2E8F0' }}>
+              No Active Openings at Present
             </span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            {OPENINGS.map((job) => (
-              <div
-                key={job.id}
-                style={{
-                  background: '#FFFFFF',
-                  border: '1px solid var(--theme-border)',
-                  borderRadius: 'var(--radius-lg)',
-                  padding: '2rem',
-                  boxShadow: '0 4px 14px rgba(10, 17, 40, 0.05)',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
-                  <div>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-logo-blue)', background: '#EFF6FF', padding: '0.2rem 0.6rem', borderRadius: '4px' }}>
-                      {job.department}
-                    </span>
-                    <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginTop: '0.5rem', marginBottom: '0.25rem' }}>
-                      {job.title}
-                    </h3>
-                  </div>
-
-                  <a
-                    href="#apply"
-                    onClick={() => setSelectedJob(job.title)}
-                    className="btn btn-primary btn-sm"
-                  >
-                    <span>Apply for Role &rarr;</span>
-                  </a>
-                </div>
-
-                {/* Job Metadata Chips */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontSize: '0.82rem', color: 'var(--theme-text-secondary)', marginBottom: '1rem' }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                    <strong>Locations:</strong> {job.locations.join(', ')}
-                  </span>
-                  <span>&bull;</span>
-                  <span>
-                    <strong>Experience:</strong> {job.experience}
-                  </span>
-                  <span>&bull;</span>
-                  <span style={{ color: '#059669', fontWeight: 700 }}>
-                    {job.openings} Open Position(s)
-                  </span>
-                </div>
-
-                <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: 'var(--theme-text-secondary)', marginBottom: '1rem' }}>
-                  {job.description}
-                </p>
-
-                <div style={{ background: '#F8FAFC', padding: '0.85rem 1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--theme-border)' }}>
-                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--theme-text-primary)', textTransform: 'uppercase', marginBottom: '6px' }}>
-                    Key Qualifications:
-                  </div>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                    {job.requirements.map((req, rIdx) => (
-                      <li key={rIdx} style={{ fontSize: '0.85rem', color: 'var(--theme-text-primary)', padding: '2px 0', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ color: '#10B981', fontWeight: 800 }}>&bull;</span>
-                        <span>{req}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
+          <div
+            style={{
+              background: '#FFFFFF',
+              border: '1px solid var(--theme-border)',
+              borderRadius: 'var(--radius-lg)',
+              padding: '3.5rem 2rem',
+              textAlign: 'center',
+              boxShadow: '0 4px 14px rgba(10, 17, 40, 0.04)',
+            }}
+          >
+            <div
+              style={{
+                width: '64px',
+                height: '64px',
+                borderRadius: '50%',
+                background: '#F1F5F9',
+                color: 'var(--color-logo-blue)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '1.25rem',
+              }}
+            >
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+              </svg>
+            </div>
+            <h3
+              style={{
+                fontFamily: "'Lexend', sans-serif",
+                fontSize: '1.35rem',
+                fontWeight: 700,
+                color: 'var(--theme-text-primary)',
+                marginBottom: '0.65rem',
+              }}
+            >
+              No Current Openings Available
+            </h3>
+            <p
+              style={{
+                fontSize: '0.95rem',
+                lineHeight: 1.65,
+                color: 'var(--theme-text-secondary)',
+                maxWidth: '640px',
+                margin: '0 auto 1.75rem auto',
+              }}
+            >
+              There are currently no active job openings available across our regional offices or manufacturing plants. However, as Neptune Automatic expands its nationwide projects, we are always interested in connecting with passionate talent in access automation, physical perimeter security, and engineering.
+            </p>
+            <a
+              href="#apply"
+              className="btn btn-primary"
+              style={{ padding: '0.8rem 1.75rem', fontWeight: 600 }}
+            >
+              <span>Submit Resume for Future Opportunities &darr;</span>
+            </a>
           </div>
         </section>
 
@@ -389,12 +330,15 @@ export default function CareersView() {
                 Application Submitted Successfully!
               </h3>
               <p style={{ fontSize: '0.9rem', color: '#047857', maxWidth: '500px', margin: '0 auto 1.5rem auto' }}>
-                Thank you <strong>{formData.name}</strong>. Our Human Resources and Technical Hiring committee will review your profile for <strong>{selectedJob}</strong> and contact you within 48 business hours.
+                Thank you <strong>{formData.name}</strong>. Our Human Resources and Technical Hiring committee will review your profile for <strong>{selectedJob}</strong>{resumeFile ? ` along with your uploaded CV / Resume (${resumeFile.name})` : ''} and contact you within 48 business hours.
               </p>
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => setSubmitted(false)}
+                onClick={() => {
+                  setSubmitted(false);
+                  setResumeFile(null);
+                }}
               >
                 Submit Another Application
               </button>
@@ -409,7 +353,7 @@ export default function CareersView() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Vikram Malhotra"
+                    placeholder=""
                     style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -423,7 +367,7 @@ export default function CareersView() {
                   <input
                     type="email"
                     required
-                    placeholder="name@email.com"
+                    placeholder=""
                     style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -439,7 +383,7 @@ export default function CareersView() {
                   <input
                     type="tel"
                     required
-                    placeholder="+91 98765 43210"
+                    placeholder=""
                     style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -450,18 +394,14 @@ export default function CareersView() {
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--theme-text-primary)', marginBottom: '4px' }}>
                     Position Applied For *
                   </label>
-                  <select
-                    style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none', background: '#FFFFFF' }}
+                  <input
+                    type="text"
+                    required
+                    placeholder=""
+                    style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
                     value={selectedJob}
                     onChange={(e) => setSelectedJob(e.target.value)}
-                  >
-                    {OPENINGS.map((o) => (
-                      <option key={o.id} value={o.title}>
-                        {o.title}
-                      </option>
-                    ))}
-                    <option value="General Open Application">Other / General Technical Application</option>
-                  </select>
+                  />
                 </div>
               </div>
 
@@ -470,36 +410,161 @@ export default function CareersView() {
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--theme-text-primary)', marginBottom: '4px' }}>
                     Total Relevant Experience
                   </label>
-                  <select
-                    style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none', background: '#FFFFFF' }}
+                  <input
+                    type="text"
+                    placeholder=""
+                    style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
                     value={formData.experience}
                     onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
-                  >
-                    <option value="1-3 Years">1–3 Years</option>
-                    <option value="3-5 Years">3–5 Years</option>
-                    <option value="5-8 Years">5–8 Years</option>
-                    <option value="8-12 Years">8–12 Years</option>
-                    <option value="12+ Years">12+ Years (Executive)</option>
-                  </select>
+                  />
                 </div>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--theme-text-primary)', marginBottom: '4px' }}>
                     Preferred Base Location
                   </label>
-                  <select
-                    style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none', background: '#FFFFFF' }}
+                  <input
+                    type="text"
+                    placeholder=""
+                    style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
                     value={formData.location}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  >
-                    <option value="Delhi NCR">Delhi NCR (HQ / Plant)</option>
-                    <option value="Mumbai">Mumbai (Western Region)</option>
-                    <option value="Bengaluru">Bengaluru (Southern Hub)</option>
-                    <option value="Chennai">Chennai</option>
-                    <option value="Ahmedabad">Ahmedabad</option>
-                    <option value="Hyderabad">Hyderabad</option>
-                  </select>
+                  />
                 </div>
+              </div>
+
+              {/* CV / Resume Upload Field */}
+              <div style={{ marginBottom: '1.25rem' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--theme-text-primary)', marginBottom: '6px' }}>
+                  Upload Your CV or Resume (PDF, DOC, DOCX) *
+                </label>
+                
+                {!resumeFile ? (
+                  <label
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.6rem',
+                      padding: '1.5rem 1.25rem',
+                      border: '2px dashed var(--theme-border)',
+                      borderRadius: 'var(--radius-md)',
+                      background: '#F8FAFC',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                      textAlign: 'center',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--color-logo-blue)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--theme-border)')}
+                  >
+                    <input
+                      type="file"
+                      required
+                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      style={{ display: 'none' }}
+                      onChange={handleFileChange}
+                    />
+                    <div
+                      style={{
+                        width: '44px',
+                        height: '44px',
+                        borderRadius: '50%',
+                        background: '#EFF6FF',
+                        color: 'var(--color-logo-blue)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                      </svg>
+                    </div>
+                    <div>
+                      <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--color-logo-blue)', textDecoration: 'underline' }}>
+                        Click to browse and upload your CV / Resume
+                      </span>
+                      <p style={{ margin: '4px 0 0 0', fontSize: '0.78rem', color: 'var(--theme-text-secondary)' }}>
+                        Supported formats: PDF, DOC, DOCX (Max 10 MB)
+                      </p>
+                    </div>
+                  </label>
+                ) : (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '1rem 1.25rem',
+                      background: '#F0FDF4',
+                      border: '1px solid #BBF7D0',
+                      borderRadius: 'var(--radius-md)',
+                      gap: '1rem',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                      <div
+                        style={{
+                          width: '40px',
+                          height: '40px',
+                          borderRadius: '8px',
+                          background: '#DCFCE7',
+                          color: '#16A34A',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <polyline points="14 2 14 8 20 8" />
+                          <line x1="16" y1="13" x2="8" y2="13" />
+                          <line x1="16" y1="17" x2="8" y2="17" />
+                          <polyline points="10 9 9 9 8 9" />
+                        </svg>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#166534', wordBreak: 'break-all' }}>
+                          {resumeFile.name}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', color: '#15803D' }}>
+                          {(resumeFile.size / 1024).toFixed(1)} KB &bull; Attached successfully
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setResumeFile(null)}
+                      style={{
+                        background: '#FFFFFF',
+                        border: '1px solid #FCA5A5',
+                        borderRadius: 'var(--radius-sm)',
+                        padding: '0.4rem 0.85rem',
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                        color: '#DC2626',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        transition: 'all 0.2s',
+                      }}
+                      title="Remove or replace file"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                      <span>Remove / Change</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div style={{ marginBottom: '1.5rem' }}>
@@ -508,7 +573,7 @@ export default function CareersView() {
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Mention your background in automation, boom barriers, bollards, RFID, MEP projects, or embedded hardware..."
+                  placeholder=""
                   style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
                   value={formData.coverNote}
                   onChange={(e) => setFormData({ ...formData, coverNote: e.target.value })}

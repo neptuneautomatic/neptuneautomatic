@@ -808,18 +808,19 @@ body,
   transform: translateX(-50%) translateY(0);
 }
 
-/* Products Mega Menu (3 Columns: Access Automation, Access Control, Accessories) */
+/* Products Mega Menu (4 Columns: Access Automation, Pedestrian Entrance Control, Hostile Vehicle Mitigation, Accessories) */
 .mega-menu-products {
-  width: min(880px, calc(100vw - 2rem));
+  width: min(1080px, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);
   padding: 2rem 2.25rem;
   box-sizing: border-box;
 }
 
-.products-three-grid {
+.products-three-grid,
+.products-four-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
   align-items: start;
 }
 
@@ -3136,6 +3137,11 @@ body,
   overflow: hidden;
   transition: background-color var(--transition-normal);
   display: block;
+  font-family: 'Lexend', sans-serif !important;
+}
+
+.powernpark-app-section * {
+  font-family: 'Lexend', sans-serif !important;
 }
 
 .powernpark-app-section::before {
@@ -6160,6 +6166,7 @@ body,
 }
 .hardware-card-content {
   padding: 1.5rem;
+  background: #f1f9ff;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -6168,7 +6175,7 @@ body,
 .hardware-card-img-wrap {
   position: relative;
   aspect-ratio: 4/3;
-  background: #F8FAFC;
+  background: #ffffff;
   border: 1px solid #E2E8F0;
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -6185,19 +6192,6 @@ body,
 }
 .hardware-model-card:hover .hardware-card-img-wrap img {
   transform: scale(1.05);
-}
-.hardware-badge-code {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  background: var(--color-logo-blue);
-  color: #FFFFFF;
-  font-family: monospace;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  padding: 0.25rem 0.6rem;
-  border-radius: 9999px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
 }
 .hardware-badge-flagship {
   position: absolute;
@@ -6265,7 +6259,7 @@ body,
 }
 .hardware-card-actions {
   padding: 0.85rem 1.25rem;
-  background: #FFFFFF !important;
+  background: #f1f9ff !important;
   border-top: 1px solid var(--theme-border-subtle);
   display: flex;
   align-items: center;
@@ -7728,4 +7722,21 @@ img[src*="assets/images/"],
 
 .video-card:hover .video-card-thumb-wrap img {
   filter: brightness(0.92) !important;
+}
+
+.category-hero-banner {
+  background: linear-gradient(135deg, #062179 0%, #2d50a1 60%, #385aa4 100%);
+}
+
+/* Cart Drawer Panel 40% Width */
+.cart-drawer-panel {
+  width: 40%;
+  min-width: 400px;
+  max-width: 100vw;
+}
+@media (max-width: 768px) {
+  .cart-drawer-panel {
+    width: 100% !important;
+    min-width: 100% !important;
+  }
 }

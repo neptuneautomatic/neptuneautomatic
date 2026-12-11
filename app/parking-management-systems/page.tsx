@@ -5,6 +5,7 @@ import { getParentCategoryBySlug } from '@/data/productsData';
 import ParentCategoryDetailView from '@/components/products/ParentCategoryDetailView';
 import JsonLdHead from '@/components/seo/JsonLdHead';
 import { generateSoftwareAppSchema, generateBreadcrumbSchema } from '@/lib/seo/schemaGenerator';
+import { buildParentDivisionJsonLd } from '@/lib/seo/productSchemaHelper';
 
 const parent = getParentCategoryBySlug('parking-management-systems')!;
 
@@ -46,8 +47,14 @@ export default function ParkingManagementSystemsPage() {
     ],
   });
 
+  const divisionSchema = buildParentDivisionJsonLd(
+    parentCategory,
+    '/parking-management-systems/'
+  );
+
   return (
     <>
+      <JsonLdHead schema={divisionSchema} />
       <JsonLdHead schema={softwareAppSchema} />
       <JsonLdHead schema={breadcrumbSchema} />
       <ParentCategoryDetailView parentCategory={parentCategory} />

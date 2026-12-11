@@ -3,9 +3,11 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useCart, CartItem } from '@/context/CartContext';
 
 export default function CartPageView() {
+  const router = useRouter();
   const {
     cart,
     wishlist,
@@ -60,8 +62,9 @@ export default function CartPageView() {
     };
 
     // Save directly to database under Product Enquiry
+    let submittedRef = ref;
     try {
-      await fetch('/api/forms/submit/', {
+      const res = await fetch('/api/forms/submit/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -71,13 +74,15 @@ export default function CartPageView() {
           data: orderData,
         }),
       });
+      const json = await res.json().catch(() => ({}));
+      if (json.submissionId) submittedRef = json.submissionId;
     } catch (err) {
       console.error('Failed to save cart RFQ to database', err);
     } finally {
       setIsSubmitting(false);
       setSubmittedData(orderData);
-      setRfqSubmitted(true);
       clearCart();
+      router.push(`/thank-you/rfq?ref=${encodeURIComponent(submittedRef)}`);
     }
   };
 
@@ -320,7 +325,7 @@ export default function CartPageView() {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))',
                   gap: '2.5rem',
                   alignItems: 'start',
                 }}
@@ -507,7 +512,7 @@ export default function CartPageView() {
                         type="text"
                         id="pageRfqName"
                         className="form-input"
-                        placeholder="e.g. Vikram Malhotra"
+                        placeholder=""
                         required
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -520,7 +525,7 @@ export default function CartPageView() {
                         type="text"
                         id="pageRfqCompany"
                         className="form-input"
-                        placeholder="e.g. DLF CyberCity, L&amp;T Realty"
+                        placeholder=""
                         required
                         value={formData.company}
                         onChange={(e) => setFormData({ ...formData, company: e.target.value })}
@@ -534,7 +539,7 @@ export default function CartPageView() {
                           type="email"
                           id="pageRfqEmail"
                           className="form-input"
-                          placeholder="name@company.com"
+                          placeholder=""
                           required
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -547,7 +552,7 @@ export default function CartPageView() {
                           type="tel"
                           id="pageRfqPhone"
                           className="form-input"
-                          placeholder="+91 98765 43210"
+                          placeholder=""
                           required
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -562,7 +567,7 @@ export default function CartPageView() {
                           type="text"
                           id="pageRfqCity"
                           className="form-input"
-                          placeholder="e.g. Bengaluru, Karnataka"
+                          placeholder=""
                           required
                           value={formData.city}
                           onChange={(e) => setFormData({ ...formData, city: e.target.value })}
@@ -607,7 +612,7 @@ export default function CartPageView() {
                         id="pageRfqNotes"
                         className="form-textarea"
                         rows={3}
-                        placeholder="Specific boom lengths, loop positions, RFID range requirements, or custom integration details..."
+                        placeholder=""
                         value={formData.notes}
                         onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                       />

@@ -3,9 +3,8 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useModal } from '@/context/ModalContext';
 
-type TabKey = 'automation' | 'control' | 'parking' | 'accessories';
+type TabKey = 'automation' | 'pedestrian' | 'hvm' | 'parking';
 
 interface ProductItem {
   id: string;
@@ -14,6 +13,7 @@ interface ProductItem {
   imgSrc: string;
   tabKey: TabKey;
   categorySlug: string;
+  subcategories?: { label: string; href: string }[];
 }
 
 const matrixData: Record<TabKey, { label: string; icon: React.ReactNode; items: ProductItem[] }> = {
@@ -28,221 +28,192 @@ const matrixData: Record<TabKey, { label: string; icon: React.ReactNode; items: 
     items: [
       {
         id: 'boom-barrier',
-        title: 'Automatic Boom Barrier',
+        title: 'Boom Barrier',
         desc: 'High-speed, 100% continuous duty electromechanical barriers designed for toll plazas, tech parks, and commercial entrances.',
-        imgSrc: '/assets/images/product-boom-barrier.png',
+        imgSrc: '/assets/images/products/2-1.jpg',
         tabKey: 'automation',
         categorySlug: 'automatic-boom-barrier',
       },
       {
-        id: 'automatic-bollards',
-        title: 'High Security Automatic Bollards',
-        desc: 'Retractable crash-resistant hydraulic bollards tested to halt hostile vehicle attacks for embassies and military zones.',
-        imgSrc: '/assets/images/product-automatic-bollard.png',
-        tabKey: 'automation',
-        categorySlug: 'automatic-bollards',
-      },
-      {
-        id: 'crash-drop-arm',
-        title: 'Crash Rated Drop Arm Barrier',
-        desc: 'Certified heavy impact drop arm barrier systems designed to neutralize hostile trucks at government checkpoints.',
-        imgSrc: '/assets/images/product-crash-drop-arm-barrier.png',
-        tabKey: 'automation',
-        categorySlug: 'crash-rated-barrier',
-      },
-      {
         id: 'strong-arm-barrier',
-        title: 'Strong Arm Automatic Barrier',
+        title: 'Strong Arm Barrier',
         desc: 'Rugged, reinforced arm barrier systems built for multi-lane industrial corridors and logistics freight gates.',
         imgSrc: '/assets/images/product-strong-arm-barrier.png',
         tabKey: 'automation',
         categorySlug: 'strong-arm-barrier',
       },
       {
-        id: 'swing-gate',
-        title: 'Swing Gate Automation',
-        desc: 'Whisper-quiet electro-mechanical operators designed for architectural, residential, and industrial swing gates.',
-        imgSrc: '/assets/images/product-swing-gate-operator.jpg',
-        tabKey: 'automation',
-        categorySlug: 'swing-gate-operators',
-      },
-      {
-        id: 'sliding-gate',
-        title: 'Sliding Gate Automation',
-        desc: 'High-load motorized oil-bath gearboxes for industrial cantilever and tracked sliding gates with continuous 24/7 duty.',
+        id: 'motors',
+        title: 'Motor',
+        desc: 'High-torque Sliding Motors for industrial sliding gates and electromechanical or hydraulic Swing Motors for leaf gates.',
         imgSrc: '/assets/images/product-sliding-gate-operator.jpg',
         tabKey: 'automation',
-        categorySlug: 'sliding-gate-operators',
+        categorySlug: 'gate-motors',
+        subcategories: [
+          { label: 'Sliding Motor', href: '/products/motors/sliding-motor' },
+          { label: 'Swing Motor', href: '/products/motors/swing-motor' },
+        ],
       },
       {
-        id: 'rolling-shutters',
-        title: 'Automatic Rolling Shutters',
-        desc: 'Industrial motorized rolling shutters and insulated sectional overhead doors engineered for warehouses and hangars.',
-        imgSrc: '/assets/images/product-rolling-shutter-motor.jpg',
+        id: 'rfid-anpr',
+        title: 'RFID + ANPR',
+        desc: 'Integrated long-range UHF RFID vehicle readers and smart AI number plate recognition cameras for frictionless hands-free access.',
+        imgSrc: '/assets/images/product-uhf-reader.jpg',
         tabKey: 'automation',
-        categorySlug: 'automatic-rolling-shutters',
+        categorySlug: 'uhf-reader-rfid-long-range',
       },
     ],
   },
-  control: {
-    label: 'Access Control',
+  pedestrian: {
+    label: 'Pedestrian Entrance Control',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="matrix-tab-icon">
-        <rect x="2" y="4" width="20" height="16" rx="2" />
-        <circle cx="8" cy="12" r="2" />
-        <line x1="14" y1="10" x2="18" y2="10" />
-        <line x1="14" y1="14" x2="18" y2="14" />
+        <circle cx="12" cy="5" r="2.5" />
+        <path d="M7 21v-4l2-3 2 1.5V21" />
+        <path d="M17 21v-5l-2-2.5 1-4.5-3-2H10" />
+        <path d="M6 10l3 1" />
       </svg>
     ),
     items: [
       {
-        id: 'uhf-reader',
-        title: 'UHF Reader - RFID Long Range',
-        desc: 'High-frequency RFID vehicle detection antennas enabling non-stop barrier clearance for commercial parking and gated societies.',
-        imgSrc: '/assets/images/product-uhf-reader.jpg',
-        tabKey: 'control',
-        categorySlug: 'uhf-reader-rfid-long-range',
+        id: 'tripod',
+        title: 'Tripod Turnstiles',
+        desc: 'Bi-directional electromechanical tripod turnstiles engineered for high-throughput passenger and employee access control.',
+        imgSrc: '/assets/images/products/untitled-design-47.png',
+        tabKey: 'pedestrian',
+        categorySlug: 'pedestrian-gates/tripod-turnstiles',
       },
       {
-        id: 'smart-card-reader',
-        title: 'Smart Card Readers',
-        desc: 'High-security Mifare DesFire EV1/2/3, NFC, and Bluetooth contactless readers with encrypted OSDP v2 protocol support.',
-        imgSrc: '/assets/images/product-smart-card-reader.jpg',
-        tabKey: 'control',
-        categorySlug: 'proximity-readers',
+        id: 'flap-barriers',
+        title: 'Flap Barriers',
+        desc: 'Retractable optical flap barriers with illuminated LED wings and precision anti-tailgating multi-sensor matrices.',
+        imgSrc: '/assets/images/products/sb-202-compact.png',
+        tabKey: 'pedestrian',
+        categorySlug: 'pedestrian-gates/flap-barrier',
       },
       {
-        id: 'speed-gates',
-        title: 'Pedestrian Access Gates',
-        desc: 'Architectural optical speed gates, flap barriers, and full-height turnstiles with seamless biometric and credential integration.',
-        imgSrc: '/assets/images/product-speed-gates.png',
-        tabKey: 'control',
-        categorySlug: 'pedestrian-gates',
+        id: 'swing-barrier',
+        title: 'Swing Barrier',
+        desc: 'Architectural motorized glass swing barriers offering wide-lane ADA compliance and whisper-quiet brushless drives.',
+        imgSrc: '/assets/images/products/speed-gate-st-303.png',
+        tabKey: 'pedestrian',
+        categorySlug: 'pedestrian-gates/swing-barriers',
       },
       {
-        id: 'vehicular-access',
-        title: 'Vehicular Access Control',
-        desc: 'End-to-end vehicular access control combining AI number plate recognition, inductive loop logic, and master lane controllers.',
-        imgSrc: '/assets/images/product-road-blocker.png',
-        tabKey: 'control',
-        categorySlug: 'vehicular-access-control',
+        id: 'full-height-turnstile',
+        title: 'Full Height Turnstile',
+        desc: 'Heavy-duty 304/316 stainless steel full-height security turnstiles built to eliminate tailgating at critical perimeter gates.',
+        imgSrc: '/assets/images/products/full-height-turnstile-nep-536-1.png',
+        tabKey: 'pedestrian',
+        categorySlug: 'pedestrian-gates/full-height-turnstile',
+      },
+      {
+        id: 'p-gate',
+        title: 'P Gate',
+        desc: 'Motorized stainless steel cylindrical and column P-Gates engineered for ADA wheelchair, trolley, and VIP corridor access.',
+        imgSrc: '/assets/images/products/neptune-p-gate.png',
+        tabKey: 'pedestrian',
+        categorySlug: 'pedestrian-gates/p-gate',
+      },
+    ],
+  },
+  hvm: {
+    label: 'Hostile Vehicle Mitigation',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="matrix-tab-icon">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      </svg>
+    ),
+    items: [
+      {
+        id: 'bollards',
+        title: 'Bollards',
+        desc: 'Retractable crash-resistant hydraulic bollards tested and certified to stop hostile truck attacks at high-risk zones.',
+        imgSrc: '/assets/images/products/bollard-234.png.webp',
+        tabKey: 'hvm',
+        categorySlug: 'vehicular-access-control/automatic-bollard',
+      },
+      {
+        id: 'tyre-killer',
+        title: 'Tyre Killer',
+        desc: 'Heavy-duty electro-hydraulic spiked tyre deflators designed to disable unauthorized vehicles attempting forced entry.',
+        imgSrc: '/assets/images/products/tyer-killer.png',
+        tabKey: 'hvm',
+        categorySlug: 'vehicular-access-control/automatic-tyre-killer',
+      },
+      {
+        id: 'axle-breaker',
+        title: 'Axle Breaker',
+        desc: 'Reinforced defense obstacles engineered to shatter heavy vehicular axles at military bases and government perimeters.',
+        imgSrc: '/assets/images/products/untitled-design-59.png',
+        tabKey: 'hvm',
+        categorySlug: 'vehicular-access-control/axle-breaker',
+      },
+      {
+        id: 'road-block',
+        title: 'Road Blocker',
+        desc: 'Heavy-duty wedge road blockers with emergency fast operation (EFO) for anti-ram perimeter protection.',
+        imgSrc: '/assets/images/products/road-blocker.png',
+        tabKey: 'hvm',
+        categorySlug: 'vehicular-access-control/road-blocker',
+      },
+      {
+        id: 'crash-barrier',
+        title: 'Crash Rated Drop Arm Barrier',
+        desc: 'Certified high-impact crash-rated drop arm barrier systems designed to neutralize hostile trucks at access checkpoints.',
+        imgSrc: '/assets/images/products/crash-barrier.png.webp',
+        tabKey: 'hvm',
+        categorySlug: 'crash-rated-barrier',
       },
     ],
   },
   parking: {
-    label: 'Parking Management Systems',
+    label: 'Parking Management Solution',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="matrix-tab-icon">
-        <rect x="2" y="5" width="20" height="14" rx="2" />
-        <line x1="2" y1="10" x2="22" y2="10" />
+        <rect x="3" y="3" width="18" height="18" rx="4" />
+        <path d="M9 17V7h4a3 3 0 0 1 0 6H9" />
       </svg>
     ),
     items: [
       {
-        id: 'pms-solutions',
+        id: 'pms-solution',
         title: 'Parking Management Solutions',
-        desc: 'End-to-end contactless parking automation with ticket dispensing, automated pay stations, FASTag processing, and real-time revenue cloud.',
-        imgSrc: '/assets/images/product-parking-management.png',
+        desc: 'Complete contactless parking automation with ticket dispensing, automated pay stations, FASTag, and cloud revenue analytics.',
+        imgSrc: '/assets/images/products/fully-automatic-parking-management-system.png',
         tabKey: 'parking',
-        categorySlug: 'parking-management-system',
+        categorySlug: 'parking-management-solutions',
       },
       {
-        id: 'pgs-solutions',
-        title: 'Parking Guidance Solutions',
-        desc: 'Real-time ultrasonic & camera-based spot detection with dynamic RGB bay indicators and floor-level digital wayfinding signs.',
-        imgSrc: '/assets/images/product-camera-parking-guidance.png',
+        id: 'pgs-solution',
+        title: 'Parking Guidance System',
+        desc: 'Real-time ultrasonic and camera-based bay detection with dynamic RGB occupancy indicators and digital wayfinding signs.',
+        imgSrc: '/assets/images/products/parking-guidance-system.jpg',
         tabKey: 'parking',
         categorySlug: 'parking-guidance-solutions',
       },
       {
-        id: 'parking-counting',
-        title: 'Parking Counting Solutions',
-        desc: 'Lane-by-lane bidirectional vehicle counting systems using inductive loops and laser counting radar for multi-deck structures.',
-        imgSrc: '/assets/images/product-parking-counting-display.png',
+        id: 'pcs-solution',
+        title: 'Parking Information System',
+        desc: 'Lane-by-lane bidirectional vehicle counting displays, automated barrier interlocks, and master capacity controls.',
+        imgSrc: '/assets/images/products/vehicle-counting-controller-in-parking-counting-systems.png',
         tabKey: 'parking',
         categorySlug: 'parking-counting-solutions',
-      },
-      {
-        id: 'fastag-anpr',
-        title: 'Vehicular Access Control Solutions',
-        desc: 'Cloud-managed vehicular access control tailored for residential gated communities and corporate tech parks with whitelist ANPR.',
-        imgSrc: '/assets/images/product-fastag-pms.png',
-        tabKey: 'parking',
-        categorySlug: 'vehicular-access-control-solution',
-      },
-    ],
-  },
-  accessories: {
-    label: 'Accessories',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="matrix-tab-icon">
-        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-      </svg>
-    ),
-    items: [
-      {
-        id: 'safety-devices',
-        title: 'Safety Devices',
-        desc: 'Synchronized infrared photocell beams, inductive ground loops, and pneumatic safety rubber edges.',
-        imgSrc: '/assets/images/product-photocell-safety.jpg',
-        tabKey: 'accessories',
-        categorySlug: 'safety-devices',
-      },
-      {
-        id: 'simple-pulse-gen',
-        title: 'Simple Pulse Generator',
-        desc: 'Industrial-grade momentary push switches and key-operated manual override selectors for gate and barrier control.',
-        imgSrc: '/assets/images/product-simple-pulse-gen.png',
-        tabKey: 'accessories',
-        categorySlug: 'simple-pulse-generators',
-      },
-      {
-        id: 'electronic-pulse-gen',
-        title: 'Electronic Pulse Generator',
-        desc: 'Programmable electronic timer relays and synchronization logic units for automated gate sequence trigger.',
-        imgSrc: '/assets/images/product-radio-transmitter.png',
-        tabKey: 'accessories',
-        categorySlug: 'electronic-pulse-generators',
-      },
-      {
-        id: 'gate-locks',
-        title: 'Gate Locks',
-        desc: 'Weatherproof electromagnetic shear locks and fail-safe electric strikes engineered for exterior perimeter gates.',
-        imgSrc: '/assets/images/product-electric-locks.png',
-        tabKey: 'accessories',
-        categorySlug: 'electric-gate-locks',
-      },
-      {
-        id: 'traffic-lights',
-        title: 'Traffic Lights',
-        desc: 'High-visibility 100mm and 200mm dual red/green LED signaling lamps with solar sun hoods for lane flow control.',
-        imgSrc: '/assets/images/product-traffic-signal.png',
-        tabKey: 'accessories',
-        categorySlug: 'traffic-signal-lights-flashing-lights',
-      },
-      {
-        id: 'misc-accessories',
-        title: 'Miscellaneous Accessories',
-        desc: 'DIN-rail power supplies, anchor cage templates, 90° articulated basement joints, and flashing beacons.',
-        imgSrc: '/assets/images/product-loop-detector.png',
-        tabKey: 'accessories',
-        categorySlug: 'safety-devices',
       },
     ],
   },
 };
 
 export default function ProductMatrix() {
-  const { openQuote } = useModal();
   const [activeTab, setActiveTab] = useState<TabKey>('automation');
   const [slideOffsets, setSlideOffsets] = useState<Record<TabKey, number>>({
     automation: 0,
-    control: 0,
+    pedestrian: 0,
+    hvm: 0,
     parking: 0,
-    accessories: 0,
   });
 
-  const tabKeys: TabKey[] = ['automation', 'control', 'parking', 'accessories'];
+  const tabKeys: TabKey[] = ['automation', 'pedestrian', 'hvm', 'parking'];
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -308,7 +279,7 @@ export default function ProductMatrix() {
             </h2>
           </div>
           <p className="section-subtitle">
-            Explore Neptune Automatic&apos;s integrated product lineup organized by core engineering divisions. Inspect subcategory models in interactive 3D perspective or sliding carousel view.
+            Discover precision-engineered vehicular barriers, pedestrian access gates, crash-rated perimeter security, and intelligent parking systems built for continuous, high-throughput operation.
           </p>
         </div>
 
@@ -374,7 +345,12 @@ export default function ProductMatrix() {
                     <div key={item.id} className="matrix-slide-item">
                       <article className="matrix-card-3d card-3d">
                         <div className="matrix-card-glare card-3d-glare" />
-                        <div className="matrix-card-img-wrap">
+                        <Link
+                          href={`/products/${item.categorySlug}`}
+                          className="matrix-card-img-wrap"
+                          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
+                          aria-label={`Explore ${item.title}`}
+                        >
                           <Image
                             src={item.imgSrc}
                             alt={item.title}
@@ -383,7 +359,7 @@ export default function ProductMatrix() {
                             style={{ objectFit: 'contain', width: '100%', height: '100%' }}
                             loading="lazy"
                           />
-                        </div>
+                        </Link>
                         <div className="matrix-card-body">
                           <h4 className="matrix-card-title">
                             <Link href={`/products/${item.categorySlug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
@@ -391,6 +367,31 @@ export default function ProductMatrix() {
                             </Link>
                           </h4>
                           <p className="matrix-card-desc">{item.desc}</p>
+                          {item.subcategories && item.subcategories.length > 0 && (
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '0.75rem' }}>
+                              {item.subcategories.map((sub) => (
+                                <Link
+                                  key={sub.href}
+                                  href={sub.href}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '0.25rem',
+                                    padding: '0.25rem 0.65rem',
+                                    borderRadius: '9999px',
+                                    background: '#F1F5F9',
+                                    border: '1px solid #CBD5E1',
+                                    color: 'var(--color-logo-blue)',
+                                    fontSize: '0.75rem',
+                                    fontWeight: 700,
+                                    textDecoration: 'none',
+                                  }}
+                                >
+                                  <span>{sub.label}</span>
+                                </Link>
+                              ))}
+                            </div>
+                          )}
                           <div className="matrix-card-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <Link
                               href={`/products/${item.categorySlug}`}
@@ -402,23 +403,6 @@ export default function ProductMatrix() {
                                 <polyline points="9 18 15 12 9 6" />
                               </svg>
                             </Link>
-
-                            <button
-                              type="button"
-                              onClick={() => openQuote(item.title)}
-                              style={{
-                                background: 'none',
-                                border: '1px solid var(--theme-border, #CBD5E1)',
-                                borderRadius: '4px',
-                                padding: '0.25rem 0.5rem',
-                                fontSize: '0.75rem',
-                                fontWeight: 600,
-                                color: 'var(--color-logo-blue)',
-                                cursor: 'pointer'
-                              }}
-                            >
-                              Quote
-                            </button>
                           </div>
                         </div>
                       </article>

@@ -4,12 +4,13 @@ import React from 'react';
 import { usePathname } from 'next/navigation';
 import Header from './Header';
 import Footer from './Footer';
-import CartDrawer from '@/components/cart/CartDrawer';
 import QuoteModal from '@/components/modals/QuoteModal';
 import DatasheetModal from '@/components/modals/DatasheetModal';
+import TenderCadModal from '@/components/modals/TenderCadModal';
 import SearchModal from '@/components/modals/SearchModal';
 import VideoModal from '@/components/modals/VideoModal';
 import FloatingActions from './FloatingActions';
+import AnimationOrchestrator from './AnimationOrchestrator';
 import { useModal } from '@/context/ModalContext';
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
@@ -17,11 +18,13 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const isAdmin = pathname?.startsWith('/admin');
   const { openDatasheet } = useModal();
 
-  // Global listener for any [data-download-datasheet] or [data-datasheet] attribute in the DOM
+  // Global listener for any datasheet/sheet/PDF download trigger in the DOM
   React.useEffect(() => {
     const handleGlobalClick = (e: MouseEvent) => {
+      if (!e.isTrusted) return;
       const target = e.target as HTMLElement | null;
       if (!target) return;
+
       const datasheetBtn = target.closest('[data-download-datasheet], [data-datasheet]');
       if (datasheetBtn) {
         e.preventDefault();
@@ -33,6 +36,24 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         const modelCode = datasheetBtn.getAttribute('data-model') || undefined;
         const datasheetUrl = datasheetBtn.getAttribute('data-url') || undefined;
         openDatasheet({ productName, modelCode, datasheetUrl });
+        return;
+      }
+
+      const anchor = target.closest('a[href]') as HTMLAnchorElement | null;
+      if (anchor && !anchor.hasAttribute('data-bypass-otp')) {
+        const href = anchor.getAttribute('href') || '';
+        const isSheetDownload =
+          anchor.hasAttribute('download') ||
+          /\.(pdf)($|\?)/i.test(href) ||
+          href.includes('/api/datasheet');
+        if (isSheetDownload) {
+          e.preventDefault();
+          const label =
+            anchor.getAttribute('title') ||
+            anchor.textContent?.trim() ||
+            'Neptune Technical Datasheet';
+          openDatasheet({ productName: label, datasheetUrl: href });
+        }
       }
     };
 
@@ -46,12 +67,17 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <AnimationOrchestrator pathname={pathname} />
       <Header />
-      <main id="main-content">{children}</main>
+      <main id="main-content">
+        <div key={pathname || 'root'} className="page-transition-enter">
+          {children}
+        </div>
+      </main>
       <Footer />
-      <CartDrawer />
       <QuoteModal />
       <DatasheetModal />
+      <TenderCadModal />
       <SearchModal />
       <VideoModal />
       <FloatingActions />

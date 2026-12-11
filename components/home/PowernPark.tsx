@@ -14,7 +14,7 @@ export default function PowernPark() {
             </h2>
           </div>
           <p className="section-subtitle">
-            Instant FASTag automated boom barrier clearance under 2.5 seconds, live bay guidance, and ticketless digital payments integrated directly with Neptune controllers.
+            POWERnPARK is your all-in-one smart parking solution, designed to make every trip faster, easier, and hassle-free. Whether you&apos;re heading to a shopping mall, office campus, airport, or residential complex, find available parking spaces in real time, reserve your spot ahead, and enjoy seamless contactless entry and exit.
           </p>
         </div>
 

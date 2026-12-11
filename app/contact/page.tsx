@@ -2,7 +2,11 @@ import React from 'react';
 import { Metadata } from 'next';
 import ContactView from '@/components/contact/ContactView';
 import JsonLdHead from '@/components/seo/JsonLdHead';
-import { generateOrganizationSchema, generateBreadcrumbSchema } from '@/lib/seo/schemaGenerator';
+import {
+  generateOrganizationSchema,
+  generateBreadcrumbSchema,
+  generateWebPageSchema,
+} from '@/lib/seo/schemaGenerator';
 
 export const metadata: Metadata = {
   title: 'Contact Neptune Automatic | Headquarters & Regional Branch Offices',
@@ -29,8 +33,18 @@ export default function ContactPage() {
     ],
   });
 
+  const contactPageSchema = generateWebPageSchema({
+    pageType: 'ContactPage',
+    title: 'Contact Neptune Automatic | Headquarters & Regional Branch Offices',
+    description:
+      'Contact Neptune Automatic for turnkey access automation, crash bollard specifications, and FASTag parking inquiries across India.',
+    url: '/contact/',
+    mainEntity: organizationSchema,
+  });
+
   return (
     <>
+      <JsonLdHead schema={contactPageSchema} />
       <JsonLdHead schema={organizationSchema} />
       <JsonLdHead schema={breadcrumbSchema} />
       <ContactView />

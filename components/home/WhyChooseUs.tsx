@@ -11,11 +11,11 @@ export default function WhyChooseUs() {
           <div className="section-header-left">
             <span className="section-eyebrow">Why Neptune Automatic?</span>
             <h2 className="section-title">
-              Why Enterprise Leaders Choose<br />Neptune Automatic
+              Why Choose<br />Neptune Automatic
             </h2>
           </div>
           <p className="section-subtitle">
-            For over 20 years, Neptune Automatic has been a trusted name in Boom Barriers, entrance automation, and parking management systems across India.
+            For over 20 years, Neptune Automatic has been a trusted name in Boom Barriers, entrance automation, and Parking Management Systems across India.
           </p>
         </div>
 
@@ -30,7 +30,7 @@ export default function WhyChooseUs() {
             <h4 className="feature-title">Exceptional Market Expertise</h4>
             <span className="feature-subtitle-tag">Market Experts in Security &amp; Access Automation</span>
             <p className="feature-text">
-              For over 20 years, Neptune Automatic has been a trusted name in Boom Barriers, entrance automation, and parking management systems across India.
+              For over 20 years, Neptune Automatic has been a trusted name in Boom Barriers, entrance automation, and Parking Management Systems across India.
             </p>
           </div>
 
@@ -156,12 +156,10 @@ export default function WhyChooseUs() {
                       <circle cx="12" cy="12" r="2" />
                     </svg>
                   </div>
-                  <span className="future-pillar-strip-num">01</span>
                 </div>
                 <div className="future-pillar-strip-body">
                   <div className="future-pillar-strip-header">
                     <h4 className="future-pillar-strip-title">01 — Mission</h4>
-                    <span className="future-pillar-strip-badge">Mission</span>
                   </div>
                   <p className="future-pillar-strip-desc">
                     To provide innovative security and access solutions that ensure safety and convenience for every client.
@@ -178,12 +176,10 @@ export default function WhyChooseUs() {
                       <circle cx="12" cy="12" r="3" />
                     </svg>
                   </div>
-                  <span className="future-pillar-strip-num">02</span>
                 </div>
                 <div className="future-pillar-strip-body">
                   <div className="future-pillar-strip-header">
                     <h4 className="future-pillar-strip-title">02 — Vision</h4>
-                    <span className="future-pillar-strip-badge">Vision</span>
                   </div>
                   <p className="future-pillar-strip-desc">
                     To be the global leader in advanced security and access control systems, Parking management solutions.
@@ -199,12 +195,10 @@ export default function WhyChooseUs() {
                       <path d="M12 3v18M5 8l7-5 7 5M5 8v6a4 4 0 0 0 8 0V8M19 8v6a4 4 0 0 1-8 0V8M2 19h20" />
                     </svg>
                   </div>
-                  <span className="future-pillar-strip-num">03</span>
                 </div>
                 <div className="future-pillar-strip-body">
                   <div className="future-pillar-strip-header">
                     <h4 className="future-pillar-strip-title">03 — Value</h4>
-                    <span className="future-pillar-strip-badge">Value</span>
                   </div>
                   <p className="future-pillar-strip-desc">
                     Commitment to excellence, customer satisfaction, innovation, and integrity in every product and service.
@@ -224,12 +218,10 @@ export default function WhyChooseUs() {
                       <path d="M6 4h12v7a6 6 0 0 1-12 0V4z" />
                     </svg>
                   </div>
-                  <span className="future-pillar-strip-num">04</span>
                 </div>
                 <div className="future-pillar-strip-body">
                   <div className="future-pillar-strip-header">
                     <h4 className="future-pillar-strip-title">04 — Goals</h4>
-                    <span className="future-pillar-strip-badge">Goals</span>
                   </div>
                   <p className="future-pillar-strip-desc">
                     To continually innovate, expand our product range, and maintain the highest standards of quality and customer service.

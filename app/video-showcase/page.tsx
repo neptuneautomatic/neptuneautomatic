@@ -1,4 +1,3 @@
-import VideosPage, { metadata } from '../videos/page';
+import VideosPage from '../videos/page';
 
-export { metadata };
 export default VideosPage;

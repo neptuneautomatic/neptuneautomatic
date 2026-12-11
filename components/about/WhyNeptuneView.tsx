@@ -22,7 +22,7 @@ export default function WhyNeptuneView() {
         <section
           className="category-hero-banner"
           style={{
-            background: 'linear-gradient(135deg, #0A1128 0%, #101F42 60%, #1A2E5A 100%)',
+            background: 'linear-gradient(135deg, #062179 0%, #2d50a1 60%, #385aa4 100%)',
             color: '#FFFFFF',
             borderRadius: 'var(--radius-lg)',
             padding: '3rem 2.5rem',
@@ -178,10 +178,10 @@ export default function WhyNeptuneView() {
           <div
             className="prod-overview-card"
             style={{
-              padding: '2.5rem',
+              padding: 'clamp(1.25rem, 4vw, 2.5rem)',
               marginBottom: 0,
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
               gap: '2.5rem',
               alignItems: 'center',
             }}
@@ -584,7 +584,7 @@ export default function WhyNeptuneView() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
               gap: '1.5rem',
             }}
           >

@@ -1,6 +1,11 @@
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
+import JsonLdHead from '@/components/seo/JsonLdHead';
+import {
+  generateBreadcrumbSchema,
+  generateWebPageSchema,
+} from '@/lib/seo/schemaGenerator';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | Neptune Automatic Pvt. Ltd.',
@@ -15,8 +20,25 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPolicyPage() {
+  const webPageSchema = generateWebPageSchema({
+    pageType: 'WebPage',
+    title: 'Privacy Policy | Neptune Automatic Pvt. Ltd.',
+    description:
+      'Neptune Automatic Privacy Policy detailing customer and organizational inquiry data safeguards under DPDPA compliance.',
+    url: '/privacy-policy/',
+  });
+  const breadcrumbSchema = generateBreadcrumbSchema({
+    breadcrumbs: [
+      { name: 'Home', url: '/' },
+      { name: 'Privacy Policy' },
+    ],
+  });
+
   return (
-    <div className="privacy-policy-page" style={{ paddingTop: '140px', paddingBottom: '90px' }}>
+    <>
+      <JsonLdHead schema={webPageSchema} />
+      <JsonLdHead schema={breadcrumbSchema} />
+      <div className="privacy-policy-page" style={{ paddingTop: '140px', paddingBottom: '90px' }}>
       <div className="layout-container" style={{ maxWidth: '960px', margin: '0 auto' }}>
         {/* Breadcrumb Navigation */}
         <nav className="breadcrumb-nav" aria-label="Breadcrumb" style={{ marginBottom: '1.5rem' }}>
@@ -138,5 +160,6 @@ export default function PrivacyPolicyPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

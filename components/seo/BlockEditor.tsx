@@ -605,7 +605,7 @@ export default function BlockEditor({ initialHtml, initialJson, onChange }: Bloc
                         value={block.data.text || ''}
                         onChange={(e) => updateBlockData(block.id, { text: e.target.value })}
                         className="admin-input"
-                        placeholder="Button Label (e.g. Request Quote)..."
+                        placeholder="Button Label (e.g. Download Datasheet)..."
                       />
                       <input
                         type="text"

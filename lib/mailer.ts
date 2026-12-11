@@ -1,5 +1,46 @@
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import { prisma } from '@/lib/prisma';
+
+/**
+ * Generates an unambiguous alphanumeric Reference ID containing both letters and digits
+ * (e.g. NAPL-DS-7K4M92).
+ */
+export function generateReferenceId(prefix: string = 'INQ'): string {
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const digits = '23456789';
+  const alnum = letters + digits;
+  const pick = (pool: string) => pool.charAt(crypto.randomInt(pool.length));
+  const chars = [
+    pick(digits),
+    pick(letters),
+    pick(digits),
+    pick(letters),
+    pick(digits),
+    pick(alnum),
+  ];
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return `NAPL-${prefix.toUpperCase()}-${chars.join('')}`;
+}
+
+function formatReferenceId(rawId?: string | null, prefix: string = 'INQ'): string {
+  const trimmed = rawId?.trim() || '';
+  if (/^NAPL-[A-Z0-9-]+$/i.test(trimmed) && /[A-Z]/i.test(trimmed) && /\d/.test(trimmed)) {
+    return trimmed.toUpperCase();
+  }
+  if (trimmed && !trimmed.toLowerCase().startsWith('local-')) {
+    const cleaned = trimmed.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    if (cleaned.length >= 6 && /[A-Z]/.test(cleaned) && /\d/.test(cleaned)) {
+      return `NAPL-${prefix.toUpperCase()}-${cleaned.slice(-6)}`;
+    }
+  }
+  return generateReferenceId(prefix);
+}
 
 export interface EmailSettings {
   mailerType: 'smtp' | 'google_oauth2' | 'google_app_password';
@@ -22,33 +63,44 @@ export interface EmailSettings {
 
 export async function getEmailSettings(): Promise<EmailSettings> {
   // Read from WebsiteSetting in database with environment variable fallbacks
-  const settingsRows = await prisma.websiteSetting.findMany({
-    where: {
-      group: { in: ['email', 'general', 'contact', 'integrations'] },
-    },
-  });
+  let settingsRows: { key: string; value: string }[] = [];
+  try {
+    settingsRows = await prisma.websiteSetting.findMany({
+      where: {
+        group: { in: ['email', 'general', 'contact', 'integrations'] },
+      },
+    });
+  } catch {
+    settingsRows = [];
+  }
 
   const map = new Map<string, string>();
   settingsRows.forEach((row) => map.set(row.key, row.value));
 
-  const mailerType = (map.get('mailer_type') as any) || 'smtp';
-  const googleClientId = map.get('google_client_id') || process.env.GOOGLE_CLIENT_ID || '';
-  const googleClientSecret = map.get('google_client_secret') || process.env.GOOGLE_CLIENT_SECRET || '';
+  const envHasAppPassword = Boolean(process.env.SMTP_PASS && (process.env.SMTP_USER || process.env.MAIL_FROM_ADDRESS));
+  const mailerType =
+    (process.env.MAILER_TYPE as any) ||
+    (envHasAppPassword ? 'google_app_password' : undefined) ||
+    (map.get('mailer_type') as any) ||
+    'smtp';
+  const googleClientId = process.env.GOOGLE_CLIENT_ID || map.get('google_client_id') || '';
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET || map.get('google_client_secret') || '';
   const googleRedirectUri =
-    map.get('google_redirect_uri') ||
     process.env.GOOGLE_REDIRECT_URI ||
+    map.get('google_redirect_uri') ||
     'http://localhost:8080/api/auth/google/callback';
-  const googleRefreshToken = map.get('google_refresh_token') || process.env.GOOGLE_REFRESH_TOKEN || '';
-  const googleAccessToken = map.get('google_access_token') || process.env.GOOGLE_ACCESS_TOKEN || '';
+  const googleRefreshToken = process.env.GOOGLE_REFRESH_TOKEN || map.get('google_refresh_token') || '';
+  const googleAccessToken = process.env.GOOGLE_ACCESS_TOKEN || map.get('google_access_token') || '';
 
-  const smtpHost = map.get('smtp_host') || process.env.SMTP_HOST || '';
-  const smtpPort = parseInt(map.get('smtp_port') || process.env.SMTP_PORT || '587', 10);
-  const smtpSecure = map.get('smtp_secure') === 'true' || smtpPort === 465;
-  const smtpUser = map.get('smtp_user') || process.env.SMTP_USER || '';
-  const smtpPass = map.get('smtp_pass') || process.env.SMTP_PASS || '';
+  const smtpHost = process.env.SMTP_HOST || map.get('smtp_host') || '';
+  const smtpPort = parseInt(process.env.SMTP_PORT || map.get('smtp_port') || '587', 10);
+  const smtpSecure =
+    process.env.SMTP_SECURE === 'true' || map.get('smtp_secure') === 'true' || smtpPort === 465;
+  const smtpUser = process.env.SMTP_USER || map.get('smtp_user') || '';
+  const smtpPass = process.env.SMTP_PASS || map.get('smtp_pass') || '';
 
-  const fromEmail = map.get('mail_from_address') || process.env.MAIL_FROM_ADDRESS || 'connect@neptuneautomatic.com';
-  const fromName = map.get('mail_from_name') || process.env.MAIL_FROM_NAME || 'Neptune Automatic';
+  const fromEmail = process.env.MAIL_FROM_ADDRESS || map.get('mail_from_address') || 'connect@neptuneautomatic.com';
+  const fromName = process.env.MAIL_FROM_NAME || map.get('mail_from_name') || 'Neptune Automatic';
   const internalRecipient =
     map.get('mail_internal_recipient') ||
     process.env.INTERNAL_NOTIFICATION_EMAIL ||
@@ -78,7 +130,7 @@ export async function getEmailSettings(): Promise<EmailSettings> {
   };
 }
 
-function createTransporter(settings: EmailSettings) {
+export function createTransporter(settings: EmailSettings) {
   // 1. Google OAuth2 Transport
   if (
     (settings.mailerType === 'google_oauth2' || (!settings.smtpPass && settings.googleClientId)) &&
@@ -154,8 +206,6 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
     const subject = submission.subject || 'Website Inquiry';
     const message = submission.message || 'No additional comments provided.';
     const sourcePage = submission.sourcePage || '/';
-    const refId = submission.id ? submission.id.substring(0, 8).toUpperCase() : 'NAPL-' + Date.now().toString().slice(-6);
-
     const extraData = submission.data || {};
     const product = extraData.product || extraData.eventName || '';
     const facility = extraData.facility || '';
@@ -164,13 +214,36 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
       submission.formSlug === 'datasheet-download' ||
       Boolean(extraData.isDatasheet) ||
       (typeof subject === 'string' && subject.toLowerCase().includes('datasheet'));
+    const isTenderCad =
+      submission.formSlug === 'cad-tender-request' ||
+      Boolean(extraData.isTenderCad) ||
+      (typeof subject === 'string' && (subject.includes('CAD') || subject.includes('Tender')));
+    const refPrefix = isTenderCad ? 'CAD' : isDatasheet ? 'DS' : 'INQ';
+    const refId = formatReferenceId(submission.id, refPrefix);
+
+    const logoFilePath = path.join(process.cwd(), 'public', 'assets', 'images', 'logo.png');
+    const hasLocalLogo = fs.existsSync(logoFilePath);
+    const logoSrc = hasLocalLogo
+      ? 'cid:neptune-logo'
+      : 'https://www.neptuneautomatic.com/assets/images/logo.png';
+    const logoAttachments = hasLocalLogo
+      ? [
+          {
+            filename: 'neptune-logo.png',
+            path: logoFilePath,
+            cid: 'neptune-logo',
+          },
+        ]
+      : undefined;
 
     // =========================================================================
     // 1. Internal Notification Email (to Neptune Internal Team)
     // =========================================================================
     if (settings.notificationsEnabled) {
-      const internalSubject = isDatasheet
-        ? `[Datasheet Download] ${product || subject} — From ${submitterName} (${submitterCompany})`
+      const internalSubject = isTenderCad
+        ? `[Custom CAD / Tender Specs Request] ${product || subject} — From ${submitterName} (${submitterCompany})`
+        : isDatasheet
+        ? `[Datasheet Request] ${product || subject} — ${submitterName} from ${submitterCompany}`
         : `[New Website Lead] ${subject} — From ${submitterName} (${submitterCompany})`;
 
       const internalHtml = `
@@ -178,7 +251,7 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
 <html>
 <head>
   <meta charset="utf-8">
-  <title>${isDatasheet ? 'Technical Datasheet Download' : 'New Website Lead'}</title>
+  <title>${isTenderCad ? 'Custom CAD / Tender Specs Request' : isDatasheet ? 'Technical Datasheet Download' : 'New Website Lead'}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
     .card { background-color: #ffffff; max-width: 650px; margin: 0 auto; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
@@ -204,6 +277,12 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
       <div class="subtitle">Received via Neptune Automatic Portal (${sourcePage})</div>
     </div>
     <div class="content">
+      ${isDatasheet
+        ? `<div class="message-box" style="background-color: #EFF6FF; border-left-color: #D32628; color: #0F172A;">
+            <strong>Datasheet Request Notification:</strong><br/>
+            <strong>${submitterName}</strong> from <strong>${submitterCompany}</strong> wants the datasheet of <strong>${product || subject}</strong>. Kindly provide it.
+          </div>`
+        : ''}
       <table class="data-table">
         <tr>
           <td class="label">Full Name</td>
@@ -271,10 +350,12 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
     }
 
     // =========================================================================
-    // 2. Auto-Confirmation Email (to Submitter)
+    // 2. Auto-Confirmation Email (to Submitter) — skipped for newsletter because lib/newsletter sends blog promo
     // =========================================================================
-    if (settings.userConfirmationEnabled && submitterEmail) {
-      const userSubject = isDatasheet
+    if (settings.userConfirmationEnabled && submitterEmail && submission.formSlug !== 'newsletter') {
+      const userSubject = isTenderCad
+        ? `CAD Drawings & Tender Specs Request — Neptune Automatic [Ref #${refId}]`
+        : isDatasheet
         ? `Technical Datasheet: Neptune Automatic [${product || 'Solution Specs'}] (Ref #${refId})`
         : `Enquiry Received — Neptune Automatic [Ref #${refId}]`;
 
@@ -283,20 +364,23 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
 <html>
 <head>
   <meta charset="utf-8">
-  <title>${isDatasheet ? 'Datasheet Access Confirmation' : 'Enquiry Confirmation'}</title>
+  <title>${isTenderCad ? 'CAD & Tender Request Confirmation' : isDatasheet ? 'Datasheet Access Confirmation' : 'Enquiry Confirmation'}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 20px; color: #0f172a; }
     .card { background-color: #ffffff; max-width: 620px; margin: 0 auto; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
-    .header { background: linear-gradient(135deg, #0A1128 0%, #01358B 100%); padding: 32px 28px; color: #ffffff; text-align: center; }
-    .brand { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; color: #ffffff; margin-bottom: 6px; }
-    .brand span { color: #D32628; }
-    .subtitle { font-size: 14px; color: #cbd5e1; margin: 0; }
+    .header { background-color: #ffffff; padding: 28px 28px 22px; text-align: center; border-top: 4px solid #01358B; border-bottom: 1px solid #e2e8f0; }
+    .logo-wrap { margin-bottom: 10px; }
+    .subtitle { font-size: 13px; color: #475569; font-weight: 600; margin: 0; }
     .content { padding: 32px 28px; }
     .greeting { font-size: 18px; font-weight: 800; color: #01358B; margin-bottom: 14px; }
-    .intro { font-size: 14.5px; line-height: 1.65; color: #334155; margin-bottom: 24px; }
-    .summary-card { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 24px; }
-    .summary-title { font-size: 12px; font-weight: 800; text-transform: uppercase; color: #64748b; letter-spacing: 0.08em; margin-bottom: 12px; }
-    .summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13.5px; border-bottom: 1px dashed #e2e8f0; }
+    .intro { font-size: 14.5px; line-height: 1.65; color: #334155; margin: 0 0 16px; }
+    .summary-card { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px 20px; margin: 22px 0 24px; }
+    .summary-title { font-size: 12px; font-weight: 800; text-transform: uppercase; color: #64748b; letter-spacing: 0.08em; margin-bottom: 10px; }
+    .summary-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .summary-table td { padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
+    .summary-table tr:last-child td { border-bottom: none; }
+    .summary-key { color: #64748b; width: 42%; }
+    .summary-val { color: #0f172a; font-weight: 700; text-align: right; }
     .hotline-card { background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border: 1px solid #bfdbfe; border-radius: 8px; padding: 18px; text-align: center; margin-bottom: 24px; }
     .hotline-num { font-size: 18px; font-weight: 800; color: #01358B; margin-top: 4px; }
     .footer { background-color: #0A1128; padding: 24px; text-align: center; font-size: 12px; color: #94a3b8; line-height: 1.6; }
@@ -306,30 +390,45 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
 <body>
   <div class="card">
     <div class="header">
-      <div class="brand">NEPTUNE<span>AUTOMATIC</span></div>
+      <div class="logo-wrap">
+        <img src="${logoSrc}" alt="Neptune Automatic" width="210" style="display: inline-block; max-width: 210px; height: auto; border: 0; outline: none;" />
+      </div>
       <p class="subtitle">Access Automation, Perimeter Security &amp; Smart Parking</p>
     </div>
     <div class="content">
       <div class="greeting">Dear ${submitterName},</div>
-      <p class="intro">
-        ${isDatasheet
-          ? `Thank you for requesting the official engineering datasheet for <strong>${product || 'Neptune Automatic Solutions'}</strong>. Your download request has been logged under Reference <strong>#${refId}</strong>.`
-          : `Thank you for contacting <strong>Neptune Automatic</strong>. We have successfully logged your inquiry under Reference <strong>#${refId}</strong>.`
-        }
-      </p>
-      <p class="intro">
-        ${isDatasheet
-          ? `Our engineering support division has verified documentation access for <strong>${submitterCompany}</strong>. If you require CAD architectural drawings, custom BOQ sizing, or tender specification assistance, our application engineers are standing by.`
-          : `Our certified systems engineering team is currently reviewing your project layout, duty requirements, and technical specifications. A dedicated systems specialist will connect with you within <strong>1 business day</strong>.`
-        }
-      </p>
+      ${isDatasheet
+        ? `
+      <p class="intro">Thank you for downloading the technical datasheet from Neptune Automatic.</p>
+      <p class="intro">We appreciate your interest in our products and solutions. We hope the information provided helps you understand our product specifications and capabilities.</p>
+      <p class="intro">For any further technical details, product-related queries, or assistance, please feel free to contact our team.</p>
+      <p class="intro">We look forward to connecting with you!</p>
+        `
+        : isTenderCad
+        ? `
+      <p class="intro">Thank you for requesting Custom CAD drawings and Tender Specifications for <strong>${product || 'Neptune Automatic Solutions'}</strong>. Your engineering request has been logged under Reference <strong>${refId}</strong>.</p>
+      <p class="intro">Our systems engineering and tender documentation division is preparing the custom CAD foundation layouts, tender BOQ specifications, and compliance dossiers for <strong>${submitterCompany}</strong>. A dedicated systems specialist will email these files and connect with you shortly.</p>
+        `
+        : `
+      <p class="intro">Thank you for contacting <strong>Neptune Automatic</strong>. We have successfully logged your inquiry under Reference <strong>${refId}</strong>.</p>
+      <p class="intro">Our certified systems engineering team is currently reviewing your project layout, duty requirements, and technical specifications. A dedicated systems specialist will connect with you within <strong>1 business day</strong>.</p>
+        `
+      }
 
       <div class="summary-card">
         <div class="summary-title">Summary of Your Request</div>
-        <div class="summary-row"><span>Subject:</span> <strong>${subject}</strong></div>
-        ${product ? `<div class="summary-row"><span>Requested Solution:</span> <strong>${product}</strong></div>` : ''}
-        ${submitterCompany !== 'Not Specified' ? `<div class="summary-row"><span>Organization:</span> <strong>${submitterCompany}</strong></div>` : ''}
-        <div class="summary-row"><span>Reference ID:</span> <strong>#${refId}</strong></div>
+        <table class="summary-table">
+          <tr>
+            <td class="summary-key">Subject</td>
+            <td class="summary-val">${subject}</td>
+          </tr>
+          ${product ? `<tr><td class="summary-key">Requested Solution</td><td class="summary-val">${product}</td></tr>` : ''}
+          ${submitterCompany !== 'Not Specified' ? `<tr><td class="summary-key">Organization</td><td class="summary-val">${submitterCompany}</td></tr>` : ''}
+          <tr>
+            <td class="summary-key">Reference ID</td>
+            <td class="summary-val" style="color: #01358B; font-family: monospace; letter-spacing: 0.04em;">${refId}</td>
+          </tr>
+        </table>
       </div>
 
       <div class="hotline-card">
@@ -342,10 +441,9 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
         </div>
       </div>
 
-      <p style="font-size: 13px; color: #64748b; line-height: 1.5; margin: 0;">
+      <p style="font-size: 13.5px; color: #334155; line-height: 1.6; margin: 0;">
         Warm regards,<br/>
-        <strong>Technical Secretariat</strong><br/>
-        Neptune Automatic Private Limited
+        <strong>Neptune Automatic Private Limited</strong>
       </p>
     </div>
     <div class="footer">
@@ -365,6 +463,7 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
           replyTo: settings.fromEmail,
           subject: userSubject,
           html: userHtml,
+          attachments: logoAttachments,
         });
         console.log(`[Mailer] Confirmation email dispatched to submitter: ${submitterEmail}`);
       } else {
@@ -427,4 +526,51 @@ export async function sendTestEmail(targetEmail: string) {
   });
 
   return res;
+}
+
+/**
+ * Send a 6-digit OTP verification email for Datasheet Downloads
+ */
+export async function sendOtpEmail(
+  targetEmail: string,
+  name: string,
+  otp: string,
+  productName?: string
+): Promise<boolean> {
+  try {
+    const settings = await getEmailSettings();
+    const transporter = createTransporter(settings);
+    if (!transporter) {
+      console.log(`[OTP Mock/Log] Datasheet verification OTP for ${targetEmail}: ${otp}`);
+      return false;
+    }
+
+    await transporter.sendMail({
+      from: `"${settings.fromName}" <${settings.fromEmail}>`,
+      to: targetEmail,
+      subject: `${otp} is your Neptune Datasheet Verification Code`,
+      html: `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 28px; background: #f8fafc; color: #0f172a; max-width: 560px; margin: 0 auto; border-radius: 12px; border: 1px solid #e2e8f0;">
+          <div style="background: linear-gradient(135deg, #062179 0%, #2d50a1 60%, #385aa4 100%); color: #ffffff; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <h2 style="margin: 0; color: #ffffff; font-size: 19px;">Datasheet Verification Code</h2>
+            <p style="margin: 6px 0 0; color: #dbeafe; font-size: 13px;">Neptune Automatic Pvt. Ltd.</p>
+          </div>
+          <p style="font-size: 14.5px; line-height: 1.6; color: #334155;">
+            Hello <strong>${name || 'Customer'}</strong>,<br/>
+            Use the 6-digit verification code below to unlock and download the technical datasheet${productName ? ` for <strong>${productName}</strong>` : ''}:
+          </p>
+          <div style="background: #ffffff; border: 2px dashed #01358b; border-radius: 10px; padding: 16px; margin: 18px 0; text-align: center; font-size: 30px; font-weight: 800; letter-spacing: 0.35em; color: #01358b;">
+            ${otp}
+          </div>
+          <p style="font-size: 12.5px; color: #64748b; margin: 0;">
+            This verification code is valid for 10 minutes. Please do not share it with anyone.
+          </p>
+        </div>
+      `,
+    });
+    return true;
+  } catch (err) {
+    console.warn('[OTP Mailer] Email dispatch failed, falling back cleanly:', err);
+    return false;
+  }
 }

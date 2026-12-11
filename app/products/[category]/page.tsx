@@ -1,17 +1,25 @@
 import React from 'react';
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import {
   PRODUCT_CATEGORIES,
   PARENT_CATEGORIES,
   getCategoryBySlug,
   getParentCategoryBySlug,
   ProductCategory,
-  ProductItem,
 } from '@/data/productsData';
 import CategoryDetailView from '@/components/products/CategoryDetailView';
 import ParentCategoryDetailView from '@/components/products/ParentCategoryDetailView';
+import ProductDetailView from '@/components/products/ProductDetailView';
+import JsonLdHead from '@/components/seo/JsonLdHead';
+import {
+  buildCategoryJsonLd,
+  buildParentDivisionJsonLd,
+  buildProductBreadcrumbJsonLd,
+  buildProductDetailJsonLd,
+} from '@/lib/seo/productSchemaHelper';
 import prisma from '@/lib/prisma';
+import { fetchMergedCategoryFromDb } from '@/lib/products/dbCategoryMapper';
 
 interface PageProps {
   params: {
@@ -23,9 +31,18 @@ interface PageProps {
 }
 
 export function generateStaticParams() {
-  const categoryParams = PRODUCT_CATEGORIES.map((cat) => ({
-    category: cat.categorySlug,
-  }));
+  const categoryParams = [
+    ...PRODUCT_CATEGORIES.map((cat) => ({
+      category: cat.categorySlug,
+    })),
+    { category: 'sliding-motor' },
+    { category: 'gate-motor' },
+    { category: 'swing-motor' },
+    { category: 'SwingBarriers' },
+    { category: 'vehicular-access-control' },
+    { category: 'parking-management-system' },
+    { category: 'traffic-signal-lights-flashing-lights' },
+  ];
 
   const parentCategoryParams = PARENT_CATEGORIES.flatMap((p) => [
     { category: p.slug },
@@ -41,6 +58,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title: parentCategory.title,
       description: parentCategory.description,
+      alternates: {
+        canonical: `/products/${params.category}`,
+      },
+      robots: {
+        index: true,
+        follow: true,
+      },
       keywords: [
         parentCategory.name,
         'Neptune Automatic',
@@ -49,6 +73,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         'Enterprise Turnkey Systems',
       ],
       openGraph: {
+        title: parentCategory.title,
+        description: parentCategory.description,
+        url: `/products/${params.category}`,
+        images: [parentCategory.heroImage],
+      },
+      twitter: {
+        card: 'summary_large_image',
         title: parentCategory.title,
         description: parentCategory.description,
         images: [parentCategory.heroImage],
@@ -83,6 +114,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${category.categoryName} — Turnkey Access Automation & Perimeter Security | Neptune Automatic`,
     description: category.description || category.tagline,
+    alternates: {
+      canonical: `/products/${category.categorySlug}`,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
     keywords: [
       category.categoryName,
       category.division,
@@ -93,99 +131,116 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title: `${category.categoryName} | Neptune Automatic`,
       description: category.description,
+      url: `/products/${category.categorySlug}`,
+      images: [category.heroImage],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${category.categoryName} | Neptune Automatic`,
+      description: category.description || category.tagline,
       images: [category.heroImage],
     },
   };
 }
 
 export default async function CategoryPage({ params, searchParams }: PageProps) {
+  if (params.category === 'road-blocker') {
+    redirect('/products/hostile-vehicle-mitigation/road-blocker/');
+  }
+  if (params.category === 'motors') {
+    redirect('/products/gate-motors');
+  }
+  if (params.category === 'vehicular-access-control') {
+    redirect('/products/hostile-vehicle-mitigation');
+  }
+  if (params.category === 'SwingBarriers') {
+    redirect('/products/pedestrian-gates/swing-barriers');
+  }
+  if (params.category === 'parking-management-system') {
+    redirect('/products/parking-management-solutions');
+  }
+  if (params.category === 'traffic-signal-lights-flashing-lights') {
+    redirect('/products/signal-and-flashing-lights');
+  }
+  if (params.category === 'strong-arm-barrier') {
+    const strongArmCat = await fetchMergedCategoryFromDb(
+      'strong-arm-barrier',
+      getCategoryBySlug('strong-arm-barrier')
+    );
+    if (strongArmCat && strongArmCat.products.length > 0) {
+      const prod = strongArmCat.products[0];
+      const productSchema = buildProductDetailJsonLd(
+        prod,
+        strongArmCat,
+        '/products/strong-arm-barrier/'
+      );
+      const breadcrumbSchema = buildProductBreadcrumbJsonLd([
+        { name: 'Home', url: '/' },
+        { name: 'Products', url: '/products/' },
+        { name: strongArmCat.division, url: `/products/${strongArmCat.divisionSlug}/` },
+        { name: prod.name },
+      ]);
+      return (
+        <>
+          <JsonLdHead schema={productSchema} />
+          <JsonLdHead schema={breadcrumbSchema} />
+          <ProductDetailView category={strongArmCat} product={prod} />
+        </>
+      );
+    }
+  }
   const parentCategory = getParentCategoryBySlug(params.category);
   if (parentCategory) {
-    return <ParentCategoryDetailView parentCategory={parentCategory} />;
+    const divisionSchema = buildParentDivisionJsonLd(
+      parentCategory,
+      `/products/${params.category}/`
+    );
+    const breadcrumbSchema = buildProductBreadcrumbJsonLd([
+      { name: 'Home', url: '/' },
+      { name: 'Products', url: '/products/' },
+      { name: parentCategory.name },
+    ]);
+    return (
+      <>
+        <JsonLdHead schema={divisionSchema} />
+        <JsonLdHead schema={breadcrumbSchema} />
+        <ParentCategoryDetailView parentCategory={parentCategory} />
+      </>
+    );
   }
 
-  let category = getCategoryBySlug(params.category);
-
-  try {
-    const dbCat = await prisma.productCategory.findUnique({
-      where: { slug: params.category },
-      include: {
-        products: true,
-      },
-    });
-
-    if (dbCat) {
-      const mappedProducts: ProductItem[] = dbCat.products.map((p) => {
-        let imgs: string[] = [];
-        if (p.imagesJson) {
-          try { imgs = JSON.parse(p.imagesJson); } catch {}
-        }
-        let specs: { key: string; value: string }[] = [];
-        if (p.specsJson) {
-          try { specs = JSON.parse(p.specsJson); } catch {}
-        }
-        let features: string[] = [];
-        if (p.featuresJson) {
-          try { features = JSON.parse(p.featuresJson); } catch {}
-        }
-        let fastFacts: { label: string; value: string }[] = [];
-        if (p.fastFactsJson) {
-          try { fastFacts = JSON.parse(p.fastFactsJson); } catch {}
-        }
-        return {
-          slug: p.slug,
-          name: p.name,
-          modelCode: p.modelCode || 'STD',
-          categorySlug: dbCat.slug,
-          categoryName: dbCat.name,
-          division: dbCat.division || 'Access Automation',
-          divisionSlug: dbCat.divisionSlug || 'access-automation',
-          tagline: p.tagline || '',
-          shortDesc: p.shortDesc || '',
-          description: p.description || '',
-          features: features,
-          specs: specs,
-          images: imgs.length > 0 ? imgs : ['/assets/images/products/hero.jpg'],
-          fastFacts: fastFacts,
-          brochureUrl: p.brochureUrl || undefined,
-        };
-      });
-
-      if (category) {
-        category = {
-          ...category,
-          categoryName: dbCat.name || category.categoryName,
-          title: `${dbCat.name} | Neptune Automatic`,
-          h1: dbCat.name,
-          description: dbCat.description || category.description,
-          heroImage: dbCat.heroImage || category.heroImage,
-          products: mappedProducts.length > 0 ? mappedProducts : category.products,
-        };
-      } else {
-        category = {
-          categorySlug: dbCat.slug,
-          categoryName: dbCat.name,
-          division: dbCat.division || 'Access Automation',
-          divisionSlug: dbCat.divisionSlug || 'access-automation',
-          title: `${dbCat.name} | Neptune Automatic`,
-          h1: dbCat.name,
-          tagline: dbCat.tagline || 'Engineered Access Control & Security Systems',
-          description: dbCat.description || '',
-          heroImage: dbCat.heroImage || '/assets/images/products/hero.jpg',
-          highlights: ['Industrial Duty Cycle', 'Heavy Duty Steel Chassis', 'Turnkey Integration'],
-          overviewSpecs: [],
-          products: mappedProducts,
-        };
-      }
-    }
-  } catch (err) {
-    console.error('Error fetching category from db:', err);
-  }
+  const category = await fetchMergedCategoryFromDb(
+    params.category,
+    getCategoryBySlug(params.category)
+  );
 
   if (!category) {
     notFound();
   }
 
-  return <CategoryDetailView category={category} />;
+  const categorySchema = buildCategoryJsonLd(category, `/products/${params.category}/`);
+  const flagshipProductSchema =
+    category.categorySlug === 'crash-rated-barrier' && category.products[0]
+      ? buildProductDetailJsonLd(
+          category.products[0],
+          category,
+          '/products/crash-rated-barrier/'
+        )
+      : null;
+  const breadcrumbSchema = buildProductBreadcrumbJsonLd([
+    { name: 'Home', url: '/' },
+    { name: 'Products', url: '/products/' },
+    { name: category.division, url: `/products/${category.divisionSlug}/` },
+    { name: category.categoryName },
+  ]);
+
+  return (
+    <>
+      {flagshipProductSchema && <JsonLdHead schema={flagshipProductSchema} />}
+      <JsonLdHead schema={categorySchema} />
+      <JsonLdHead schema={breadcrumbSchema} />
+      <CategoryDetailView category={category} />
+    </>
+  );
 }
 

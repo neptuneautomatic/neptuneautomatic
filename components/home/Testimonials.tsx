@@ -152,7 +152,7 @@ export default function Testimonials() {
                     <path fill="url(#google-star-half)" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
                   </svg>
                 </div>
-                <span className="google-reviews-count">307 Google Reviews</span>
+                <span className="google-reviews-count">307+ Google Reviews</span>
               </div>
               <div className="google-business-meta">
                 <strong>Neptune Automatic Pvt. Ltd.</strong> · A-11, A Block, Sector 59, Noida, Uttar Pradesh 201309

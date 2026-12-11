@@ -3,22 +3,104 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ParentCategory, getCategoryBySlug, getAllParentCategories } from '@/data/productsData';
+import {
+  ParentCategory,
+  getCategoryBySlug,
+  getParentCategoryBySlug,
+  getProductBySlugs,
+  getAllParentCategories,
+} from '@/data/productsData';
+import { useModal } from '@/context/ModalContext';
 
 interface Props {
   parentCategory: ParentCategory;
 }
 
+interface DivisionCardItem {
+  slug: string;
+  name: string;
+  href: string;
+  heroImage: string;
+  summary: string;
+  highlights: string[];
+  subcategories?: { label: string; href: string }[];
+}
+
 export default function ParentCategoryDetailView({ parentCategory }: Props) {
+  const { openQuote } = useModal();
+  // Retrieve full category or nested sub-division objects for all listed slugs
+  const divisionCards: DivisionCardItem[] = parentCategory.categorySlugs
+    .map((slug): DivisionCardItem | null => {
+      const cat = getCategoryBySlug(slug);
+      if (cat) {
+        return {
+          slug: cat.categorySlug,
+          name: cat.categoryName,
+          href:
+            cat.categorySlug === 'strong-arm-barrier'
+              ? '/products/strong-arm-barrier'
+              : parentCategory.slug === 'swing-motor'
+                ? `/products/motors/swing-motor/${cat.categorySlug}`
+                : parentCategory.slug === 'gate-motors' || parentCategory.slug === 'motors'
+                  ? `/products/motors/${cat.categorySlug}`
+                  : parentCategory.slug === 'pedestrian-gates'
+                    ? `/products/${parentCategory.slug}/${cat.categorySlug}`
+                    : `/products/${cat.categorySlug}`,
+          heroImage: cat.heroImage,
+          summary: cat.tagline || cat.description,
+          highlights: cat.highlights || [],
+        };
+      }
+      const subDiv = getParentCategoryBySlug(slug);
+      if (subDiv) {
+        const subItems = subDiv.categorySlugs
+          .map((subSlug) => {
+            const subCat = getCategoryBySlug(subSlug);
+            return subCat
+              ? {
+                  label: subCat.categoryName,
+                  href: `/products/${subDiv.slug}/${subCat.categorySlug}`,
+                }
+              : null;
+          })
+          .filter((item): item is { label: string; href: string } => Boolean(item));
 
-  // Retrieve full category objects for all listed slugs
-  const childCategories = parentCategory.categorySlugs
-    .map((slug) => getCategoryBySlug(slug))
-    .filter((cat): cat is NonNullable<typeof cat> => Boolean(cat));
+        return {
+          slug: subDiv.slug,
+          name: subDiv.name,
+          href: `/products/${subDiv.slug}`,
+          heroImage: subDiv.heroImage,
+          summary: subDiv.tagline || subDiv.description,
+          highlights: subDiv.highlights || [],
+          subcategories: subDiv.slug === 'swing-motor'
+            ? subItems.map((s) => ({
+                label: s.label,
+                href: `/products/motors/swing-motor/${s.href.split('/').pop()}`,
+              }))
+            : subItems,
+        };
+      }
+      if (slug.includes('/')) {
+        const [catSlug, prodSlug] = slug.split('/');
+        const found = getProductBySlugs(catSlug, prodSlug);
+        if (found) {
+          return {
+            slug,
+            name: found.product.name,
+            href: `/products/${found.category.categorySlug}/${found.product.slug}`,
+            heroImage: found.product.images[0] || found.category.heroImage,
+            summary: found.product.shortDesc || found.product.tagline,
+            highlights: found.category.highlights || [],
+          };
+        }
+      }
+      return null;
+    })
+    .filter((item): item is DivisionCardItem => Boolean(item));
 
-  // Other parent categories for cross-navigation
+  // Other top-level divisions for cross-navigation
   const siblingDivisions = getAllParentCategories().filter(
-    (p) => p.slug !== parentCategory.slug
+    (p) => p.slug !== parentCategory.slug && p.slug !== 'gate-motors' && p.slug !== 'motors' && p.slug !== 'swing-motor'
   );
 
   // Keyword-rich educational and technical SEO content tailored for each parent division
@@ -142,6 +224,34 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
         },
       ],
     },
+    'motors': {
+      keyword: 'Automated Sliding Motors & Swing Motors',
+      eyebrow: 'Sliding & Swing Motor Engineering',
+      title: 'Heavy-Duty Sliding Motors & Swing Motors for Industrial & Architectural Perimeters',
+      subtitle: 'Oil-bath sliding gearmotors up to 4,000 kg and electromechanical or hydraulic swing actuators engineered for silent 24/7 duty.',
+      paragraphs: [
+        'Neptune Automatic’s Motors line brings together European-engineered Sliding Motors and architectural Swing Motors designed for residential compounds, corporate tech parks, and heavy logistics yards across India. Whether automating heavy tracked industrial gates or sleek ornamental double-leaf doors, our drive mechanisms ensure precision soft-start, soft-stop control and anti-crush protection.',
+        'Our Sliding Motor series (sliding & cantilever operators) features continuous-duty oil-bath gearboxes, magnetic/inductive non-contact limit switches, and steel rack transmissions engineered to drive gates up to 4,000 kg reliably under dust, heat, and monsoon conditions.',
+        'Our Swing Motor series offers articulated, linear electromechanical, hydraulic, and invisible IP67 underground foundation actuators that automate leaf spans up to 5 meters while integrating seamlessly with UHF RFID, FASTag, ANPR cameras, and manual key release overrides.'
+      ],
+      features: [
+        {
+          title: 'Sliding Motor (Up to 4,000 kg)',
+          desc: 'Oil-bath and low-voltage gearmotors engineered for continuous commercial and industrial sliding perimeter gates.',
+          icon: '⚙️',
+        },
+        {
+          title: 'Swing Motor (Linear, Hydraulic & Underground)',
+          desc: 'Architectural surface-mounted and invisible IP67 underground actuators for single and double-leaf swing gates.',
+          icon: '🔄',
+        },
+        {
+          title: 'Anti-Crush & Smart Access Interfacing',
+          desc: 'Integrated obstacle reversal encoders, photocell safety loops, and universal dry-contact controller compatibility.',
+          icon: '🛡️',
+        },
+      ],
+    },
   };
 
   const activeContent = keywordContent[parentCategory.slug] || keywordContent['access-automation'];
@@ -154,6 +264,12 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
           <Link href="/">Home</Link>
           <span className="breadcrumb-separator">/</span>
           <Link href="/products">Products</Link>
+          {parentCategory.slug === 'motors' && (
+            <>
+              <span className="breadcrumb-separator">/</span>
+              <Link href="/products/access-automation">Access Automation</Link>
+            </>
+          )}
           <span className="breadcrumb-separator">/</span>
           <span className="breadcrumb-current">{parentCategory.name}</span>
         </nav>
@@ -162,7 +278,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
         <section
           className="category-hero-banner"
           style={{
-            background: 'linear-gradient(135deg, #0A1128 0%, #101F42 60%, #1A2E5A 100%)',
+            background: 'linear-gradient(135deg, #062179 0%, #2d50a1 60%, #385aa4 100%)',
             color: '#FFFFFF',
             borderRadius: 'var(--radius-lg)',
             padding: '3.5rem 2.5rem',
@@ -241,12 +357,49 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                 fontSize: '0.9375rem',
                 lineHeight: 1.65,
                 color: '#FFFFFF',
-                marginBottom: '1rem',
+                marginBottom: '1.75rem',
                 maxWidth: '800px',
               }}
             >
               {parentCategory.description}
             </p>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
+              <button
+                type="button"
+                className="btn btn-accent"
+                onClick={() => openQuote(parentCategory.name)}
+                style={{
+                  padding: '0.85rem 1.75rem',
+                  fontSize: '0.9375rem',
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  borderRadius: '8px',
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>Enquire Now</span>
+              </button>
+              <a
+                href="#product-categories"
+                className="btn btn-outline"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  borderColor: 'rgba(255, 255, 255, 0.35)',
+                  color: '#FFFFFF',
+                  padding: '0.85rem 1.6rem',
+                  fontSize: '0.9375rem',
+                  fontWeight: 600,
+                  borderRadius: '8px',
+                }}
+              >
+                <span>Explore Categories</span>
+              </a>
+            </div>
           </div>
         </section>
 
@@ -295,13 +448,13 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))',
               gap: '2rem',
             }}
           >
-            {childCategories.map((cat) => (
+            {divisionCards.map((cat) => (
               <div
-                key={cat.categorySlug}
+                key={cat.slug}
                 style={{
                   background: '#FFFFFF',
                   borderRadius: 'var(--radius-lg)',
@@ -316,7 +469,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
               >
                 {/* Card Image Area */}
                 <Link
-                  href={`/products/${cat.categorySlug}`}
+                  href={cat.href}
                   style={{
                     position: 'relative',
                     height: '220px',
@@ -330,7 +483,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                 >
                   <Image
                     src={cat.heroImage}
-                    alt={cat.categoryName}
+                    alt={cat.name}
                     width={320}
                     height={190}
                     style={{ objectFit: 'contain', maxHeight: '100%', width: 'auto' }}
@@ -351,10 +504,10 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                       }}
                     >
                       <Link
-                        href={`/products/${cat.categorySlug}`}
+                        href={cat.href}
                         style={{ color: 'var(--color-logo-blue)', textDecoration: 'none' }}
                       >
-                        {cat.categoryName}
+                        {cat.name}
                       </Link>
                     </h3>
                     <p
@@ -369,8 +522,60 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                         overflow: 'hidden',
                       }}
                     >
-                      {cat.tagline || cat.description}
+                      {cat.summary}
                     </p>
+
+                    {/* Nested Subcategories Pills (e.g., Gate Motor & Swing Motor under Motors) */}
+                    {cat.subcategories && cat.subcategories.length > 0 && (
+                      <div
+                        style={{
+                          marginBottom: '1.15rem',
+                          padding: '0.75rem 0.9rem',
+                          background: '#F8FAFC',
+                          border: '1px solid #E2E8F0',
+                          borderRadius: '10px',
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.06em',
+                            color: '#475569',
+                            marginBottom: '0.5rem',
+                          }}
+                        >
+                          Sub Categories
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                          {cat.subcategories.map((sub) => (
+                            <Link
+                              key={sub.href}
+                              href={sub.href}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.35rem',
+                                padding: '0.4rem 0.85rem',
+                                borderRadius: '9999px',
+                                background: '#FFFFFF',
+                                border: '1px solid #CBD5E1',
+                                color: 'var(--color-logo-blue)',
+                                fontSize: '0.8125rem',
+                                fontWeight: 700,
+                                textDecoration: 'none',
+                              }}
+                            >
+                              <span>{sub.label}</span>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                <polyline points="9 18 15 12 9 6" />
+                              </svg>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                     {/* Top Highlights List */}
                     {cat.highlights && cat.highlights.length > 0 && (
@@ -411,6 +616,25 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                       </ul>
                     )}
                   </div>
+                </div>
+
+                {/* Card Footer Actions */}
+                <div className="hardware-card-actions">
+                  <Link
+                    href={cat.href}
+                    className="btn btn-outline"
+                    style={{ flex: '1 1 auto', justifyContent: 'center' }}
+                  >
+                    <span>Explore Models</span>
+                  </Link>
+                  <button
+                    type="button"
+                    className="btn btn-accent"
+                    onClick={() => openQuote(cat.name)}
+                    style={{ flex: '1 1 auto', justifyContent: 'center' }}
+                  >
+                    <span>Enquire Now</span>
+                  </button>
                 </div>
               </div>
             ))}
@@ -600,73 +824,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
           </div>
         </section>
 
-        {/* 5. Key Industry Applications */}
-        <section style={{ marginBottom: '4.5rem' }}>
-          <div style={{ maxWidth: '800px', marginBottom: '2.5rem' }}>
-            <span
-              style={{
-                color: 'var(--color-logo-red)',
-                fontWeight: 800,
-                fontSize: '0.8125rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                display: 'block',
-                marginBottom: '0.25rem',
-              }}
-            >
-              Field Deployments
-            </span>
-            <h2
-              style={{
-                fontFamily: "'Lexend', sans-serif",
-                fontSize: 'var(--site-h2-size)',
-                fontWeight: 800,
-                color: 'var(--color-logo-blue)',
-                lineHeight: 1.25,
-                margin: 0,
-              }}
-            >
-              Key Sectors &amp; Mission-Critical Applications
-            </h2>
-          </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-              gap: '1.5rem',
-            }}
-          >
-            {parentCategory.applications.map((app, idx) => (
-              <div
-                key={idx}
-                style={{
-                  background: '#FFFFFF',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: 'var(--radius-lg)',
-                  padding: '1.75rem',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
-                  borderTop: '4px solid var(--color-logo-blue)',
-                }}
-              >
-                <h3
-                  style={{
-                    fontFamily: "'Lexend', sans-serif",
-                    fontSize: '1.125rem',
-                    fontWeight: 700,
-                    color: 'var(--color-logo-blue)',
-                    marginBottom: '0.5rem',
-                  }}
-                >
-                  {app.title}
-                </h3>
-                <p style={{ fontSize: '0.875rem', color: '#64748B', lineHeight: 1.6, margin: 0 }}>
-                  {app.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
 
         {/* 6. Explore Other Core Divisions */}
         <section
@@ -732,22 +890,6 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                 className="hardware-model-card"
               >
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                    <span
-                      style={{
-                        background: '#EFF6FF',
-                        color: 'var(--color-logo-blue)',
-                        fontSize: '0.6875rem',
-                        fontWeight: 700,
-                        padding: '0.2rem 0.5rem',
-                        borderRadius: '4px',
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      {sib.categorySlugs.length} Categories
-                    </span>
-                    <span style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>Division</span>
-                  </div>
                   <h3
                     style={{
                       fontFamily: "'Lexend', sans-serif",
@@ -800,8 +942,9 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
 
         {/* 7. Bottom Lead Capture Banner */}
         <section
+          className="category-hero-banner"
           style={{
-            background: 'linear-gradient(135deg, #0A1128 0%, #1A2E5A 100%)',
+            background: 'linear-gradient(135deg, #062179 0%, #2d50a1 60%, #385aa4 100%)',
             color: '#FFFFFF',
             borderRadius: 'var(--radius-lg)',
             padding: '3rem 2.5rem',
@@ -846,30 +989,42 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
               Speak with certified systems specialists to review facility layouts, lane geometry, duty requirements, and custom software integration.
             </p>
           </div>
-          <div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', alignItems: 'center' }}>
+            <button
+              type="button"
+              className="btn btn-accent"
+              onClick={() => openQuote(parentCategory.name)}
+              style={{
+                padding: '0.95rem 2rem',
+                borderRadius: '8px',
+                fontWeight: 700,
+                fontSize: '0.95rem',
+              }}
+            >
+              <span>Enquire Now</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
             <Link
               href="/contact"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.65rem',
-                background: '#D32628',
+                background: 'rgba(255, 255, 255, 0.14)',
+                border: '1px solid rgba(255, 255, 255, 0.35)',
                 color: '#FFFFFF',
-                padding: '0.95rem 2rem',
+                padding: '0.95rem 1.75rem',
                 borderRadius: '8px',
                 fontWeight: 700,
                 fontSize: '0.95rem',
                 textDecoration: 'none',
-                boxShadow: '0 4px 14px rgba(211, 38, 40, 0.35)',
-                transition: 'all 0.2s ease',
               }}
               className="banner-contact-btn"
             >
               <span>Contact Us</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
             </Link>
           </div>
         </section>

@@ -42,8 +42,13 @@ cloudflared.exe
 dev.db
 /prisma/dev.db*
 
-# Backups
+# Local runtime subscriber cache
+/data/newsletterSubscribers.json
+
+# Backups & temp files
 /backups/*.json
+*.bak
+*.bak_*
 
 # Scratch scripts
 scratch/

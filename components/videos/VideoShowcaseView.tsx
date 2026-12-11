@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCart } from '@/context/CartContext';
 import { useModal } from '@/context/ModalContext';
 
 interface VideoItem {
@@ -60,25 +59,6 @@ const VIDEOS: VideoItem[] = [
     productName: 'Power Fusion XD',
   },
   {
-    id: 'smart-parking-fastag',
-    title: 'Turnkey FASTag Electronic Parking Management & ANPR Guidance Architecture',
-    category: 'parking',
-    categoryLabel: 'Smart Parking',
-    duration: '04:15',
-    thumbnail: '/assets/images/video-thumb-smart-parking.jpg',
-    youtubeId: '3JZ_D3ELwOQ',
-    summary:
-      'End-to-end walkthrough of Neptune PowernPark cloud IoT architecture, showing overhead ultrasonic parking space detection, automated NPCI FASTag wallet deductions, and digital signage.',
-    kinematics: [
-      'Throughput: 800+ Vehicles per Lane / Hour',
-      'FASTag Processing Latency: < 120ms',
-      'ANPR OCR Accuracy: 99.4% Dual-Illumination Camera',
-      'Integration: ERP, SAP, NPCI NETC, UPI Dynamic QR',
-    ],
-    productLink: '/products/parking-management-systems',
-    productName: 'Parking Management Systems',
-  },
-  {
     id: 'elecrama-showcase',
     title: 'Elecrama World Trade Expo — Live Automation & Security Display',
     category: 'expos',
@@ -87,28 +67,12 @@ const VIDEOS: VideoItem[] = [
     thumbnail: '/assets/images/video-thumb-elecrama.jpg',
     youtubeId: 'L_LUpnjgPso',
     summary:
-      'Highlights from Neptune Automatic exhibition pavilion at Elecrama, featuring interviews with MD Mr. Deepak Kapoor, Director Mr. Rahul Kumar, and live demonstrations to Ministry & EPC delegates.',
+      'Highlights from Neptune Automatic exhibition pavilion at Elecrama, featuring interviews with MD Mr. Deepak Kapoor, the executive leadership team, and live demonstrations to Ministry & EPC delegates.',
     kinematics: [
       'Exhibition Footprint: 250+ sq. meters Pavilion',
       'Delegates Consulted: 1,500+ EPC & Security Architects',
       'Technologies Unveiled: Make in India HVM Defense Line',
       'FAAC Strategic Alignment: 20+ Years Global Synergy',
-    ],
-  },
-  {
-    id: 'fsie-mumbai-summit',
-    title: 'Fire & Security India Expo (FSIE) — Hostile Vehicle Mitigation Keynote',
-    category: 'expos',
-    categoryLabel: 'Summits & Leadership',
-    duration: '03:50',
-    thumbnail: '/assets/images/video-thumb-fsie-mumbai.jpg',
-    youtubeId: 'kXYiU_JCYtU',
-    summary:
-      'Deep dive into perimeter hardening standards for critical national infrastructure, data centers, and corporate headquarters presented by Neptune senior structural and access engineers.',
-    kinematics: [
-      'Standard: ASTM F2656-20 / IWA 14-1',
-      'Focus: Deep Mount vs. Ultra Shallow Foundation',
-      'Safety Integration: Fire Alarm Override & UPS Fail-Open',
     ],
   },
   {
@@ -135,8 +99,7 @@ const VIDEOS: VideoItem[] = [
 export default function VideoShowcaseView() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
-  const { openQuote } = useModal();
-  const { addToCart } = useCart();
+  const { openQuote, openDatasheet } = useModal();
 
   const filteredVideos =
     selectedCategory === 'all'
@@ -155,8 +118,9 @@ export default function VideoShowcaseView() {
 
         {/* Hero Banner */}
         <section
+          className="category-hero-banner"
           style={{
-            background: 'linear-gradient(135deg, #0A1128 0%, #101F42 60%, #1A2E5A 100%)',
+            background: 'linear-gradient(135deg, #062179 0%, #2d50a1 60%, #385aa4 100%)',
             color: '#FFFFFF',
             borderRadius: 'var(--radius-lg)',
             padding: '3rem 2.5rem',
@@ -202,6 +166,7 @@ export default function VideoShowcaseView() {
             </div>
 
             <h1
+              className="force-white-heading video-showcase-hero-heading"
               style={{
                 fontFamily: "'Lexend', sans-serif",
                 fontSize: 'var(--site-h1-size)',
@@ -209,6 +174,7 @@ export default function VideoShowcaseView() {
                 lineHeight: 1.2,
                 marginBottom: '1rem',
                 color: '#FFFFFF',
+                WebkitTextFillColor: '#FFFFFF',
               }}
             >
               Video Showcase &amp; Live Hardware Kinematics
@@ -276,7 +242,9 @@ export default function VideoShowcaseView() {
             { id: 'boom-barriers', label: 'Boom Barriers & Speed Gates' },
             { id: 'parking', label: 'FASTag Smart Parking' },
             { id: 'expos', label: 'Summits & Exhibitions' },
-          ].map((tab) => (
+          ]
+            .filter((tab) => tab.id === 'all' || VIDEOS.some((v) => v.category === tab.id))
+            .map((tab) => (
             <button
               key={tab.id}
               type="button"
@@ -302,7 +270,7 @@ export default function VideoShowcaseView() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
             gap: '2rem',
           }}
         >
@@ -584,11 +552,12 @@ export default function VideoShowcaseView() {
                     type="button"
                     className="btn btn-primary btn-sm"
                     onClick={() => {
+                      const title = activeVideo.title;
                       setActiveVideo(null);
-                      openQuote(`Inquiry regarding video: ${activeVideo.title}`);
+                      openDatasheet({ productName: title });
                     }}
                   >
-                    <span>Request Quotation</span>
+                    <span>Download Datasheet</span>
                   </button>
                   <button
                     type="button"
