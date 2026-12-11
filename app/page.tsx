@@ -5,7 +5,6 @@ import ProductMatrix from '@/components/home/ProductMatrix';
 import PowernPark from '@/components/home/PowernPark';
 import WhyChooseUs from '@/components/home/WhyChooseUs';
 import Testimonials from '@/components/home/Testimonials';
-import VideoShowcase from '@/components/home/VideoShowcase';
 import FaqSection from '@/components/home/FaqSection';
 import CtaBanner from '@/components/home/CtaBanner';
 import JsonLdHead from '@/components/seo/JsonLdHead';
@@ -85,7 +84,6 @@ export default function HomePage() {
       <PowernPark />
       <WhyChooseUs />
       <Testimonials />
-      <VideoShowcase />
       <FaqSection />
       <CtaBanner />
     </>
