@@ -4877,7 +4877,7 @@ a.topbar-dropdown-link:hover {
   }
 
   .slide-bg img {
-    object-position: center center !important;
+    object-position: center right !important;
   }
 
   .slide.active .slide-bg img {
