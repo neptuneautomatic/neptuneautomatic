@@ -72,7 +72,7 @@ export default function BlogPostLivePreview({
   const blocks = Array.isArray(contentJson) ? contentJson : null;
 
   return (
-    <div style={{ backgroundColor: '#FFFFFF', minHeight: '100%', color: '#1E293B', fontFamily: "'Lexend', sans-serif" }}>
+    <div style={{ backgroundColor: '#FFFFFF', minHeight: '100%', color: '#1E293B', fontFamily: "'IBM Plex Sans', sans-serif" }}>
       {/* Top Breadcrumb Bar */}
       <div style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', padding: '12px 24px', fontSize: '0.8rem', color: '#64748B', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -269,7 +269,7 @@ export default function BlogPostLivePreview({
                 </span>
                 <h3
                   style={{
-                    fontFamily: "'Lexend', sans-serif",
+                    fontFamily: "'IBM Plex Sans', sans-serif",
                     fontSize: '1.1rem',
                     fontWeight: 800,
                     color: '#01358b',

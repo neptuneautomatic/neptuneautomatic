@@ -100,13 +100,43 @@ export async function GET(request: NextRequest) {
       details: { exportType: type, format, recordCount: data.length },
     });
 
-    // Format as JSON or CSV
+    // Format as JSON, Excel (.xls), or CSV
     if (format === 'json') {
       return new NextResponse(JSON.stringify(data, null, 2), {
         status: 200,
         headers: {
           'Content-Type': 'application/json',
           'Content-Disposition': `attachment; filename="${filename}.json"`,
+        },
+      });
+    }
+
+    if (format === 'xls') {
+      if (data.length === 0) {
+        return new NextResponse('<table><tr><td>No records found</td></tr></table>', {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/vnd.ms-excel; charset=utf-8',
+            'Content-Disposition': `attachment; filename="${filename}.xls"`,
+          },
+        });
+      }
+      const headers = Object.keys(data[0]);
+      const esc = (v: any) =>
+        String(v ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      const tableHtml = `<html><head><meta charset="utf-8"/></head><body><table border="1"><thead><tr>${headers
+        .map((h) => `<th>${esc(h)}</th>`)
+        .join('')}</tr></thead><tbody>${data
+        .map((row) => `<tr>${headers.map((h) => `<td>${esc(row[h])}</td>`).join('')}</tr>`)
+        .join('')}</tbody></table></body></html>`;
+      return new NextResponse(tableHtml, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/vnd.ms-excel; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${filename}.xls"`,
         },
       });
     }

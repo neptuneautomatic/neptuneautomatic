@@ -7,6 +7,10 @@ import {
   generateLeadershipProfileSchema,
   generateOrganizationSchema,
 } from '@/lib/seo/schemaGenerator';
+import { getCmsPageOverride } from '@/lib/cms/pageOverride';
+import CmsOverrideRenderer from '@/components/cms/CmsOverrideRenderer';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Executive Leadership Team | Neptune Automatic',
@@ -20,7 +24,8 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function LeadershipPage() {
+export default async function LeadershipPage({ searchParams }: { searchParams?: { preview?: string } }) {
+  const cmsOverride = await getCmsPageOverride('leadership', searchParams?.preview === 'true');
   const leadershipSchema = generateLeadershipProfileSchema();
   const organizationSchema = generateOrganizationSchema();
   const breadcrumbSchema = generateBreadcrumbSchema({
@@ -35,7 +40,7 @@ export default function LeadershipPage() {
       <JsonLdHead schema={leadershipSchema} />
       <JsonLdHead schema={organizationSchema} />
       <JsonLdHead schema={breadcrumbSchema} />
-      <LeadershipView />
+      {cmsOverride ? <CmsOverrideRenderer page={cmsOverride} /> : <LeadershipView />}
     </>
   );
 }

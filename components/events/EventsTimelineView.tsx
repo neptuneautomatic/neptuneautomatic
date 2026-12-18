@@ -15,11 +15,11 @@ function getEventMonthShort(evt: EventDetail): string {
   return match ? match[0].toUpperCase() : '';
 }
 
-export default function EventsTimelineView() {
+export default function EventsTimelineView({ events }: { events?: EventDetail[] }) {
   const { openQuote } = useModal();
 
   // Always sort strictly by date descending (greater / newest to smaller / oldest)
-  const sortedEvents = [...ALL_EVENTS].sort((a, b) => {
+  const sortedEvents = [...(events && events.length > 0 ? events : ALL_EVENTS)].sort((a, b) => {
     const timeA = new Date(a.isoDate || a.date).getTime();
     const timeB = new Date(b.isoDate || b.date).getTime();
     if (!isNaN(timeA) && !isNaN(timeB) && timeA !== timeB) {
@@ -90,7 +90,7 @@ export default function EventsTimelineView() {
             <h1
               className="force-white-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.2,
@@ -218,7 +218,7 @@ export default function EventsTimelineView() {
                     <div>
                       <h2
                         style={{
-                          fontFamily: "'Lexend', sans-serif",
+                          fontFamily: "'IBM Plex Sans', sans-serif",
                           fontSize: 'var(--site-h2-size)',
                           fontWeight: 800,
                           color: 'var(--theme-text-primary)',
@@ -268,7 +268,7 @@ export default function EventsTimelineView() {
                         )}
                       </div>
 
-                      <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: 'var(--theme-text-secondary)', marginBottom: '1.5rem' }}>
+                      <p style={{ fontSize: '0.9rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', marginBottom: '1.5rem' }}>
                         {evt.description}
                       </p>
                     </div>
@@ -342,10 +342,10 @@ export default function EventsTimelineView() {
             textAlign: 'center',
           }}
         >
-          <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+          <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
             Planning an Infrastructure Summit or High-Security Project?
           </h2>
-          <p style={{ color: 'var(--theme-text-secondary)', maxWidth: '650px', margin: '0 auto 1.5rem auto', lineHeight: 1.6 }}>
+          <p style={{ color: '#000000', maxWidth: '650px', margin: '0 auto 1.5rem auto', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)' }}>
             Partner with our senior engineering team for technical keynote sessions, live crash-barrier demonstrations, and ready-to-deploy CAD specifications tailored for EPC consultants, architects, and infrastructure developers.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>

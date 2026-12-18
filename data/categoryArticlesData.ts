@@ -19,7 +19,7 @@ export const CATEGORY_ARTICLES: Record<string, CategoryArticle> = {
       "Neptune Automatic, as a boom barrier manufacturer and supplier in India, provides high-performance automatic boom barrier solutions for demanding operating conditions and extreme weather. These barriers are designed to enhance perimeter security and automate access control systems effectively while supporting seamless movement of authorized vehicles and preventing unauthorized access."
     ]
   },
-  "automatic-bollards": {
+  "premium-high-security-bollards": {
     "title": "Automatic Bollards for High-Security Access Control",
     "paragraphs": [
       "Automatic traffic bollards are security and access-control devices designed to regulate vehicle movement, control parking access, and protect restricted areas. They provide an effective solution for securing sensitive buildings, public spaces, market areas, commercial premises, and high-traffic zones against unauthorized vehicle access.",
@@ -54,12 +54,6 @@ export const CATEGORY_ARTICLES: Record<string, CategoryArticle> = {
     "title": "Automated Systems for Sliding Gates",
     "paragraphs": [
       "Sliding Gate automation is Serving as both an invitation and protection, Sliding Gate immediately indicates the style of the home it is protecting. Sliding Gate automation is very much convenient for heavy gate of factories etc."
-    ]
-  },
-  "automatic-rolling-shutters": {
-    "title": "Automated systems for rolling shutters",
-    "paragraphs": [
-      "The widespread and broadly used amongst all the categories of doors is the motorized rolling shutter the figurative feature of our motorized rolling shutters is its hard assembly gained due to the use of sturdy metals in the formation of slate and guide profile. This feature performances as a shield and safeguard against theft, damage & hurricanes."
     ]
   },
   "uhf-reader-rfid-long-range": {
@@ -114,7 +108,7 @@ export const CATEGORY_ARTICLES: Record<string, CategoryArticle> = {
       "Powered by 24V brushless DC servo drives with microprocessor digital controllers, every Neptune P Gate supports bi-directional motorized swing, anti-crush infrared safety photocells, automatic fail-safe power-off egress, and universal dry-contact / RS485 / Wiegand interfacing for RFID cards, QR scanners, and biometric facial recognition terminals."
     ]
   },
-  "pedestrian-gates": {
+  "pedestrian-entrance-control": {
     "title": "PEDESTRIAN GATES",
     "paragraphs": [
       "A pedestrian gate is a type of gate specifically designed for the use of pedestrians. It controls or restricts access to a particular area, allowing people to pass through while preventing unauthorized entry. Pedestrian gates are commonly used in various settings, such as residential properties, parks, commercial buildings, schools, and other public spaces.",
@@ -165,15 +159,6 @@ export const CATEGORY_ARTICLES: Record<string, CategoryArticle> = {
       "Vehicle Counting Controllers – Precisely count incoming and outgoing vehicles to monitor space availability in real-time."
     ]
   },
-  "vehicular-access-control-solution": {
-    "title": "Vehicular Access Control Solution",
-    "paragraphs": [
-      "A vehicular access control solution refers to a comprehensive system designed to regulate and manage the entry and exit of vehicles within a designated area. These systems employ a combination of physical barriers, identification technologies, and management software to ensure that only authorized vehicles can access specific premises, thereby enhancing security and operational efficiency.",
-      "ANPR Based Vehicular Access Control Systems",
-      "FASTag Based Vehicular Access Control Systems",
-      "RFID Based Vehicular Access Control Systems & Smart Card Reader"
-    ]
-  },
   "safety-devices": {
     "title": "Safety Devices",
     "paragraphs": [
@@ -222,10 +207,10 @@ export const CATEGORY_ARTICLES: Record<string, CategoryArticle> = {
 };
 
 const ARTICLE_ALIASES: Record<string, string> = {
-  'gate-motor': 'sliding-gate-operators',
+  'sliding-motor': 'sliding-gate-operators',
   'swing-motor': 'swing-gate-operators',
-  'parking-management-system': 'parking-management-solutions',
-  'traffic-signal-lights-flashing-lights': 'signal-and-flashing-lights',
+  'electromechanical-operators': 'swing-gate-operators',
+  'hydraulic-operators': 'swing-gate-operators',
 };
 
 export function getCategoryArticle(slug: string): CategoryArticle | undefined {

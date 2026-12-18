@@ -24,52 +24,85 @@
   --admin-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
   --admin-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
   --admin-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --cds-body-02-letter-spacing: 0;
+  --cds-body-02-line-height: 1.5;
 }
 
 .admin-body {
   margin: 0;
   padding: 0;
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-ibm-plex-sans), 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14.5px;
+  letter-spacing: var(--cds-body-02-letter-spacing, 0);
+  line-height: var(--cds-body-02-line-height, 1.5);
   background-color: var(--admin-body-bg);
   color: var(--admin-text-main);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1, "cv02" 1;
 }
 
-/* Admin Headings Scale Reset (Ensures Admin Panel Header / Titles remain compact) */
+.admin-body *, .admin-body *::before, .admin-body *::after {
+  font-family: inherit;
+  letter-spacing: var(--cds-body-02-letter-spacing, 0);
+  line-height: var(--cds-body-02-line-height, 1.5);
+}
+
+.admin-body code, .admin-body pre, .admin-body kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+/* Admin Headings Scale Reset (Crisp IBM Plex Sans Typography) */
 .admin-body h1 {
   font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  letter-spacing: var(--cds-body-02-letter-spacing, 0) !important;
   color: #0F172A !important;
   -webkit-text-fill-color: #0F172A !important;
   margin: 0 !important;
-  line-height: 1.3 !important;
+  line-height: var(--cds-body-02-line-height, 1.5) !important;
 }
 
 .admin-body h2 {
   font-size: 1.35rem !important;
-  color: #111827 !important;
-  -webkit-text-fill-color: #111827 !important;
+  font-weight: 700 !important;
+  letter-spacing: var(--cds-body-02-letter-spacing, 0) !important;
+  color: #0F172A !important;
+  -webkit-text-fill-color: #0F172A !important;
   margin: 0 !important;
-  line-height: 1.3 !important;
+  line-height: var(--cds-body-02-line-height, 1.5) !important;
 }
 
 .admin-body h3,
 .admin-body .admin-card-title {
   font-size: 1.05rem !important;
-  color: #111827 !important;
-  -webkit-text-fill-color: #111827 !important;
+  font-weight: 700 !important;
+  letter-spacing: var(--cds-body-02-letter-spacing, 0) !important;
+  color: #0F172A !important;
+  -webkit-text-fill-color: #0F172A !important;
   margin: 0 !important;
-  line-height: 1.35 !important;
+  line-height: var(--cds-body-02-line-height, 1.5) !important;
 }
 
 .admin-body h4 {
   font-size: 0.95rem !important;
+  font-weight: 600 !important;
   color: #111827 !important;
   -webkit-text-fill-color: #111827 !important;
 }
 
 .admin-body h5 {
   font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  color: #374151 !important;
+  -webkit-text-fill-color: #374151 !important;
+}
+
+.admin-body h6 {
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
   color: #374151 !important;
   -webkit-text-fill-color: #374151 !important;
 }
@@ -122,29 +155,63 @@
   gap: 0.25rem;
 }
 
+/* Global Admin Smoothness, Custom Scrollbars & Accessibility Focus Rings */
+.admin-body *:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar {
+  width: 6px;
+}
+.admin-sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+.admin-sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+.admin-sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
 .admin-nav-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.65rem 0.85rem;
+  padding: 0.62rem 0.82rem;
   border-radius: var(--admin-radius);
-  color: var(--admin-sidebar-text);
+  color: #CBD5E1;
   text-decoration: none;
-  font-size: 0.88rem;
+  font-size: 0.855rem;
   font-weight: 500;
-  transition: all 0.15s ease;
+  letter-spacing: -0.005em;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  position: relative;
 }
 
 .admin-nav-item:hover {
-  background-color: var(--admin-sidebar-hover);
-  color: #FFFFFF;
+  background-color: rgba(30, 41, 59, 0.9);
+  color: #F8FAFC;
+  transform: translateX(2px);
 }
 
 .admin-nav-item.is-active {
-  background-color: var(--admin-sidebar-active);
+  background: linear-gradient(90deg, rgba(1, 53, 139, 0.95) 0%, rgba(2, 132, 199, 0.82) 100%);
   color: #FFFFFF;
-  font-weight: 600;
-  box-shadow: 0 2px 4px rgba(1, 53, 139, 0.4);
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(1, 53, 139, 0.35);
+}
+
+.admin-nav-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 999px;
+  background-color: #38BDF8;
 }
 
 .admin-nav-item-left {
@@ -308,12 +375,13 @@
 }
 
 .admin-kpi-num {
-  font-size: 2rem;
-  font-weight: 800;
+  font-size: 1.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--admin-text-main);
-  line-height: 1;
+  line-height: 1.05;
   margin: 0.4rem 0 0.25rem 0;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .admin-kpi-label {
@@ -324,46 +392,102 @@
   letter-spacing: 0.05em;
 }
 
-/* Tables */
+/* Tables & Complete Variable Previews */
 .admin-table-container {
   overflow-x: auto;
+  overflow-y: visible;
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-lg);
   background-color: #FFFFFF;
   box-shadow: var(--admin-shadow);
+  scrollbar-width: thin;
+}
+
+.admin-table-container::-webkit-scrollbar,
+.admin-table-container.excel-view::-webkit-scrollbar {
+  height: 9px;
+  width: 9px;
+}
+
+.admin-table-container::-webkit-scrollbar-thumb,
+.admin-table-container.excel-view::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
 }
 
 .admin-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.875rem;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-table th {
   background-color: #F8FAFC;
-  padding: 0.95rem 1.25rem;
-  color: #475569;
+  padding: 0.85rem 1.05rem;
+  color: #334155;
   font-weight: 700;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.055em;
   border-bottom: 1px solid var(--admin-border);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  white-space: nowrap;
 }
 
 .admin-table td {
-  padding: 1.05rem 1.25rem;
-  border-bottom: 1px solid var(--admin-border);
-  color: #334155;
-  vertical-align: middle;
+  padding: 0.9rem 1.05rem;
+  border-bottom: 1px solid #F1F5F9;
+  color: #1E293B;
+  vertical-align: top;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  letter-spacing: var(--cds-body-02-letter-spacing, 0);
+  line-height: var(--cds-body-02-line-height, 1.5);
+}
+
+.admin-table tbody tr:nth-child(even) td {
+  background-color: #FAFBFD;
 }
 
 .admin-table tr:hover td {
-  background-color: #F8FAFC;
+  background-color: #EFF6FF;
 }
 
 .admin-table tr:last-child td {
   border-bottom: none;
+}
+
+/* Complete inline variable chips inside tables */
+.var-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.var-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  background-color: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.73rem;
+  line-height: 1.35;
+  color: #0F172A;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.var-chip strong {
+  color: #01358b;
+  font-weight: 700;
 }
 
 /* =========================================================================
@@ -445,13 +569,16 @@
 }
 
 .admin-table.excel-table tbody td {
-  padding: 0.55rem 0.75rem;
+  padding: 0.65rem 0.85rem;
   border-bottom: 1px solid #E2E8F0;
   border-right: 1px solid #F1F5F9;
   color: #334155;
   font-size: 0.8rem;
-  vertical-align: middle;
-  white-space: nowrap;
+  vertical-align: top;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 340px;
 }
 
 .admin-table.excel-table tbody td:last-child {

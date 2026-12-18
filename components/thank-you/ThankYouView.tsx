@@ -11,6 +11,23 @@ export default function ThankYouView({ type }: { type: string }) {
 
   const refId = searchParams.get('ref') || '';
   const product = searchParams.get('product') || searchParams.get('event') || searchParams.get('role') || '';
+  const rawDownloadUrl = searchParams.get('download') || '';
+  const downloadUrl = rawDownloadUrl.startsWith('/') ? rawDownloadUrl : '';
+  const hasUploadedDatasheet = config.type === 'datasheet' && Boolean(downloadUrl);
+
+  const displayTitle = hasUploadedDatasheet
+    ? 'Thank You — Your Technical Datasheet Is Ready'
+    : config.title;
+  const displaySubtitle = hasUploadedDatasheet
+    ? 'Your email has been verified and your technical datasheet PDF download has started. You can also re-download it below anytime.'
+    : config.subtitle;
+  const displayNextSteps = hasUploadedDatasheet
+    ? [
+        'Your technical datasheet PDF download has been initiated automatically.',
+        'Use the download button above if your browser blocked the automatic download.',
+        'Our engineering desk is available at +91 8010 807 000 for site sizing or tender support.',
+      ]
+    : config.nextSteps;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -96,7 +113,7 @@ export default function ThankYouView({ type }: { type: string }) {
             <h1
               className="force-white-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 color: '#FFFFFF',
@@ -105,7 +122,7 @@ export default function ThankYouView({ type }: { type: string }) {
                 lineHeight: 1.2,
               }}
             >
-              {config.title}
+              {displayTitle}
             </h1>
             <p
               style={{
@@ -113,10 +130,11 @@ export default function ThankYouView({ type }: { type: string }) {
                 color: '#E2E8F0',
                 maxWidth: '580px',
                 margin: '0 auto',
-                lineHeight: 1.6,
+                letterSpacing: 'var(--cds-body-02-letter-spacing, 0)',
+                lineHeight: 'var(--cds-body-02-line-height, 1.5)',
               }}
             >
-              {config.subtitle}
+              {displaySubtitle}
             </p>
           </div>
 
@@ -151,7 +169,38 @@ export default function ThankYouView({ type }: { type: string }) {
               </div>
             )}
 
-            {config.type === 'datasheet' && (
+            {config.type === 'datasheet' && hasUploadedDatasheet && (
+              <div
+                style={{
+                  background: '#ECFDF5',
+                  border: '1px solid #A7F3D0',
+                  borderRadius: '10px',
+                  padding: '1.15rem 1.25rem',
+                  marginBottom: '1.75rem',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '1rem',
+                }}
+              >
+                <div style={{ fontSize: '0.9rem', color: '#065F46', fontWeight: 600, lineHeight: 1.5 }}>
+                  Your verified technical datasheet PDF is ready for immediate download.
+                </div>
+                <a
+                  href={downloadUrl}
+                  download={`${(product || 'Datasheet').replace(/[^a-z0-9-_]+/gi, '_')}_Datasheet.pdf`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary"
+                  style={{ whiteSpace: 'nowrap' }}
+                >
+                  <span>Download Datasheet (PDF)</span>
+                </a>
+              </div>
+            )}
+
+            {config.type === 'datasheet' && !hasUploadedDatasheet && (
               <div
                 style={{
                   background: '#FFFBEB',
@@ -165,13 +214,13 @@ export default function ThankYouView({ type }: { type: string }) {
                   lineHeight: 1.55,
                 }}
               >
-                Our team will share the technical datasheet soon to your verified email. The datasheet downloading feature will be enabled soon.
+                Our team will share the technical datasheet soon to your verified email.
               </div>
             )}
 
             <h2
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: '1.1rem',
                 fontWeight: 800,
                 color: '#01358B',
@@ -190,7 +239,7 @@ export default function ThankYouView({ type }: { type: string }) {
                 gap: '0.7rem',
               }}
             >
-              {config.nextSteps.map((step, idx) => (
+              {displayNextSteps.map((step, idx) => (
                 <li
                   key={idx}
                   style={{

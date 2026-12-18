@@ -24,6 +24,14 @@ export default function AdminDashboardPage() {
   // Selected Submission Modal State
   const [selectedSubmission, setSelectedSubmission] = useState<any | null>(null);
 
+  // Dashboard Widget Customization (Module 16 persisted per user)
+  const [showCustomize, setShowCustomize] = useState(false);
+  const [dashPrefs, setDashPrefs] = useState<{
+    showQuickActions: boolean;
+    showKpis: boolean;
+    defaultRange: string;
+  }>({ showQuickActions: true, showKpis: true, defaultRange: '30d' });
+
   const fetchStats = async (silent = false) => {
     if (!silent) setLoading(true);
     setSyncing(true);
@@ -44,12 +52,27 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     fetchStats();
+    adminFetch('/api/preferences/?scope=dashboard_widgets')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.config) setDashPrefs((prev) => ({ ...prev, ...d.config }));
+      })
+      .catch(() => {});
     // Real-time silent sync every 5 seconds for 100% live telemetry
     const timer = setInterval(() => {
       fetchStats(true);
     }, 5000);
     return () => clearInterval(timer);
   }, []);
+
+  const saveDashPrefs = async (next: typeof dashPrefs) => {
+    setDashPrefs(next);
+    await adminFetch('/api/preferences/', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope: 'dashboard_widgets', config: next }),
+    });
+  };
 
   const handleQuickDraft = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -173,23 +196,26 @@ export default function AdminDashboardPage() {
         gap: '1.25rem',
         boxShadow: '0 2px 8px rgba(10, 17, 40, 0.04)'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
-          {/* Official Neptune Logo */}
-          <Link href="/admin" title="Neptune Administration Home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/images/neptune-logo.png"
-              alt="Neptune Automatic Logo"
-              style={{
-                height: '42px',
-                width: 'auto',
-                objectFit: 'contain',
-                display: 'block',
-              }}
-            />
-          </Link>
-
-          <div style={{ height: '36px', width: '1px', backgroundColor: '#E2E8F0' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1.15rem', flexWrap: 'wrap' }}>
+          <div style={{
+            width: 44,
+            height: 44,
+            borderRadius: 12,
+            background: 'linear-gradient(135deg, #01358b 0%, #0284C7 100%)',
+            color: '#FFFFFF',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 6px 16px rgba(1, 53, 139, 0.22)',
+            flexShrink: 0,
+          }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+          </div>
 
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.25rem' }}>
@@ -309,6 +335,15 @@ export default function AdminDashboardPage() {
             )}
           </Link>
 
+          <button
+            type="button"
+            onClick={() => setShowCustomize(!showCustomize)}
+            className="admin-btn admin-btn-secondary admin-btn-sm"
+            style={{ padding: '0.45rem 0.75rem' }}
+          >
+            Customize Widgets
+          </button>
+
           <a
             href="/"
             target="_blank"
@@ -326,6 +361,55 @@ export default function AdminDashboardPage() {
           </a>
         </div>
       </div>
+
+      {/* Dashboard Customization Drawer */}
+      {showCustomize && (
+        <div className="admin-card" style={{ padding: '1rem 1.25rem', marginBottom: '1.25rem', display: 'flex', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <strong style={{ fontSize: '0.84rem', color: '#01358b' }}>Dashboard Layout Preferences:</strong>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', fontWeight: 600 }}>
+            <input
+              type="checkbox"
+              checked={dashPrefs.showQuickActions}
+              onChange={(e) => saveDashPrefs({ ...dashPrefs, showQuickActions: e.target.checked })}
+            />
+            Show Quick Actions Bar
+          </label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', fontWeight: 600 }}>
+            <span>Default Analytics Window:</span>
+            <select
+              value={dashPrefs.defaultRange}
+              onChange={(e) => saveDashPrefs({ ...dashPrefs, defaultRange: e.target.value })}
+              className="admin-select"
+              style={{ width: 120 }}
+            >
+              <option value="today">Today</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+              <option value="90d">Last 90 Days</option>
+            </select>
+          </div>
+        </div>
+      )}
+
+      {/* Module 16 Unified Quick Actions Bar */}
+      {dashPrefs.showQuickActions && (
+        <div className="admin-card" style={{ padding: '0.85rem 1.15rem', marginBottom: '1.5rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', marginRight: '0.35rem' }}>
+            Quick Actions:
+          </span>
+          <Link href="/admin/pages" className="admin-btn admin-btn-secondary admin-btn-sm">+ Page / Visual Builder</Link>
+          <Link href="/admin/posts" className="admin-btn admin-btn-secondary admin-btn-sm">+ New Blog</Link>
+          <Link href="/admin/products" className="admin-btn admin-btn-secondary admin-btn-sm">+ New Product</Link>
+          <Link href="/admin/events" className="admin-btn admin-btn-secondary admin-btn-sm">+ New Event</Link>
+          <Link href="/admin/authors" className="admin-btn admin-btn-secondary admin-btn-sm">+ New Author</Link>
+          <Link href="/admin/comments" className="admin-btn admin-btn-secondary admin-btn-sm">Moderate Comments</Link>
+          <Link href="/admin/templates" className="admin-btn admin-btn-secondary admin-btn-sm">Header / Templates</Link>
+          <Link href="/admin/seo" className="admin-btn admin-btn-secondary admin-btn-sm">SEO Audit &amp; llms.txt</Link>
+          <Link href={`/admin/analytics?range=${dashPrefs.defaultRange}`} className="admin-btn admin-btn-secondary admin-btn-sm">Live Analytics</Link>
+          <Link href="/admin/integrations" className="admin-btn admin-btn-secondary admin-btn-sm">Google Hub</Link>
+          <Link href="/admin/revisions" className="admin-btn admin-btn-secondary admin-btn-sm">Revisions</Link>
+        </div>
+      )}
 
       {/* 6-Card Live KPI Grid */}
       <div style={{

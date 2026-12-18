@@ -143,7 +143,7 @@ export function serializeBlocksToHtml(blocks: EditorBlock[]): string {
           return `<blockquote style="border-left:4px solid #01358b;padding:0.75rem 1.25rem;margin:1.5rem 0;background-color:#F8FAFC;border-radius:0 8px 8px 0;"><p style="margin:0;font-style:italic;">"${b.data.text || ''}"</p>${authorHtml}</blockquote>`;
         }
         case 'faq': {
-          return `<div class="faq-accordion-item" style="border:1px solid #E2E8F0;border-radius:8px;padding:1rem;margin-bottom:0.75rem;"><h4 style="margin:0 0 0.5rem 0;color:#01358b;">${b.data.question || ''}</h4><p style="margin:0;color:#475569;">${b.data.answer || ''}</p></div>`;
+          return `<div class="faq-accordion-item" style="border:1px solid #E2E8F0;border-radius:8px;padding:1rem;margin-bottom:0.75rem;"><h4 style="margin:0 0 0.5rem 0;color:#01358b;">${b.data.question || ''}</h4><p style="margin:0;color:#000000;">${b.data.answer || ''}</p></div>`;
         }
         case 'button': {
           return `<div style="margin:1.5rem 0;text-align:${b.data.align || 'left'};"><a href="${b.data.url || '#'}" style="display:inline-block;background-color:#01358b;color:#ffffff;padding:0.75rem 1.5rem;border-radius:6px;font-weight:700;text-decoration:none;">${b.data.text || 'Learn More'}</a></div>`;

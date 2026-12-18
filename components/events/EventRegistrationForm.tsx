@@ -55,6 +55,14 @@ export default function EventRegistrationForm({ event }: EventRegistrationFormPr
         throw new Error(data.error || 'Failed to submit registration. Please try again.');
       }
 
+      if (typeof window !== 'undefined' && typeof (window as any).naplTrack === 'function') {
+        (window as any).naplTrack('form_submit', {
+          formSlug: 'event-registration',
+          submissionId: data.submissionId || undefined,
+          eventSlug: event.slug,
+        });
+      }
+
       const params = new URLSearchParams();
       if (data.submissionId) params.set('ref', data.submissionId);
       params.set('event', event.shortName);
@@ -83,7 +91,7 @@ export default function EventRegistrationForm({ event }: EventRegistrationFormPr
       <div style={{ marginBottom: '1.5rem', borderBottom: '1px solid #E2E8F0', paddingBottom: '1rem' }}>
         <h2
           style={{
-            fontFamily: "'Lexend', sans-serif",
+            fontFamily: "'IBM Plex Sans', sans-serif",
             fontSize: 'var(--site-h2-size)',
             fontWeight: 800,
             color: '#0F172A',
@@ -93,7 +101,7 @@ export default function EventRegistrationForm({ event }: EventRegistrationFormPr
         >
           Event Registration
         </h2>
-        <p style={{ fontSize: '0.85rem', color: '#64748B', marginTop: '0.4rem', marginBottom: 0 }}>
+        <p style={{ fontSize: '0.85rem', color: '#000000', marginTop: '0.4rem', marginBottom: 0 }}>
           Register now to join us at our upcoming event. Fill in the details below, and our team will get in touch with you.
         </p>
       </div>
@@ -109,7 +117,7 @@ export default function EventRegistrationForm({ event }: EventRegistrationFormPr
           }}
         >
           <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>✅</div>
-          <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 800, color: '#065F46', marginBottom: '0.5rem' }}>
+          <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 800, color: '#065F46', marginBottom: '0.5rem' }}>
             Registration Successfully Logged!
           </h3>
           <p style={{ fontSize: '0.9rem', color: '#047857', lineHeight: 1.6, marginBottom: '1.5rem' }}>
@@ -141,7 +149,7 @@ export default function EventRegistrationForm({ event }: EventRegistrationFormPr
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <form onSubmit={handleSubmit} data-form="event-registration" id="eventRegistrationForm" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {submitError && (
             <div
               style={{

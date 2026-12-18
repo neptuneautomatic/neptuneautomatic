@@ -181,6 +181,8 @@ async function handleUpdateSubmission(request: NextRequest) {
       data: {
         status: status !== undefined ? status : undefined,
         internalNotes: internalNotes !== undefined ? internalNotes : undefined,
+        isRead: body.isRead !== undefined ? Boolean(body.isRead) : undefined,
+        assignedToName: body.assignedToName !== undefined ? body.assignedToName : undefined,
       },
       include: { form: true },
     });

@@ -5,15 +5,19 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   ParentCategory,
+  ProductCategory,
   getCategoryBySlug,
   getParentCategoryBySlug,
   getProductBySlugs,
   getAllParentCategories,
+  resolveCanonicalCategorySlug,
 } from '@/data/productsData';
 import { useModal } from '@/context/ModalContext';
+import CategoryFaqSection from './CategoryFaqSection';
 
 interface Props {
   parentCategory: ParentCategory;
+  dbCategories?: ProductCategory[];
 }
 
 interface DivisionCardItem {
@@ -26,12 +30,30 @@ interface DivisionCardItem {
   subcategories?: { label: string; href: string }[];
 }
 
-export default function ParentCategoryDetailView({ parentCategory }: Props) {
+export default function ParentCategoryDetailView({ parentCategory, dbCategories }: Props) {
   const { openQuote } = useModal();
+  const dbCatMap = new Map<string, ProductCategory>(
+    (dbCategories || []).map((c) => [c.categorySlug, c])
+  );
+  const resolveLiveCategory = (slug: string): ProductCategory | undefined => {
+    const staticCat = getCategoryBySlug(slug);
+    const canonical = resolveCanonicalCategorySlug(slug);
+    const dbCat = dbCatMap.get(slug) || dbCatMap.get(canonical);
+    if (!dbCat) return staticCat;
+    if (!staticCat) return dbCat;
+    return {
+      ...staticCat,
+      heroImage: dbCat.heroImage || staticCat.heroImage,
+      tagline: dbCat.tagline || staticCat.tagline,
+      description: dbCat.description || staticCat.description,
+      highlights: dbCat.highlights?.length ? dbCat.highlights : staticCat.highlights,
+    };
+  };
+
   // Retrieve full category or nested sub-division objects for all listed slugs
   const divisionCards: DivisionCardItem[] = parentCategory.categorySlugs
     .map((slug): DivisionCardItem | null => {
-      const cat = getCategoryBySlug(slug);
+      const cat = resolveLiveCategory(slug);
       if (cat) {
         return {
           slug: cat.categorySlug,
@@ -43,7 +65,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                 ? `/products/motors/swing-motor/${cat.categorySlug}`
                 : parentCategory.slug === 'gate-motors' || parentCategory.slug === 'motors'
                   ? `/products/motors/${cat.categorySlug}`
-                  : parentCategory.slug === 'pedestrian-gates'
+                  : parentCategory.slug === 'pedestrian-entrance-control'
                     ? `/products/${parentCategory.slug}/${cat.categorySlug}`
                     : `/products/${cat.categorySlug}`,
           heroImage: cat.heroImage,
@@ -55,7 +77,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
       if (subDiv) {
         const subItems = subDiv.categorySlugs
           .map((subSlug) => {
-            const subCat = getCategoryBySlug(subSlug);
+            const subCat = resolveLiveCategory(subSlug);
             return subCat
               ? {
                   label: subCat.categoryName,
@@ -327,7 +349,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
             <h1
               className="force-white-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.15,
@@ -433,7 +455,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
               </span>
               <h2
                 style={{
-                  fontFamily: "'Lexend', sans-serif",
+                  fontFamily: "'IBM Plex Sans', sans-serif",
                   fontSize: 'var(--site-h2-size)',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue)',
@@ -496,7 +518,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                   <div>
                     <h3
                       style={{
-                        fontFamily: "'Lexend', sans-serif",
+                        fontFamily: "'IBM Plex Sans', sans-serif",
                         fontSize: '1.25rem',
                         fontWeight: 800,
                         lineHeight: 1.3,
@@ -513,8 +535,9 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                     <p
                       style={{
                         fontSize: '0.875rem',
-                        color: '#64748B',
-                        lineHeight: 1.6,
+                        color: '#000000',
+                        letterSpacing: 'var(--cds-body-02-letter-spacing, 0)',
+                        lineHeight: 'var(--cds-body-02-line-height, 1.5)',
                         marginBottom: '1.25rem',
                         display: '-webkit-box',
                         WebkitLineClamp: 3,
@@ -656,7 +679,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
             <div style={{ maxWidth: '920px', marginBottom: '2.5rem' }}>
               <h2
                 style={{
-                  fontFamily: "'Lexend', sans-serif",
+                  fontFamily: "'IBM Plex Sans', sans-serif",
                   fontSize: 'var(--site-h2-size)',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue)',
@@ -669,8 +692,9 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
               <p
                 style={{
                   fontSize: '1.0625rem',
-                  color: '#475569',
-                  lineHeight: 1.6,
+                  color: '#000000',
+                  letterSpacing: 'var(--cds-body-02-letter-spacing, 0)',
+                  lineHeight: 'var(--cds-body-02-line-height, 1.5)',
                   fontWeight: 500,
                   margin: 0,
                 }}
@@ -702,7 +726,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                   <div style={{ fontSize: '1.75rem', marginBottom: '0.65rem' }}>{feat.icon}</div>
                   <h3
                     style={{
-                      fontFamily: "'Lexend', sans-serif",
+                      fontFamily: "'IBM Plex Sans', sans-serif",
                       fontSize: '1.05rem',
                       fontWeight: 700,
                       color: '#0F172A',
@@ -711,7 +735,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                   >
                     {feat.title}
                   </h3>
-                  <p style={{ fontSize: '0.875rem', color: '#64748B', lineHeight: 1.55, margin: 0 }}>
+                  <p style={{ fontSize: '0.875rem', color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', margin: 0 }}>
                     {feat.desc}
                   </p>
                 </div>
@@ -766,7 +790,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
             </span>
             <h2
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue)',
@@ -816,7 +840,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                 >
                   {String(idx + 1).padStart(2, '0')}
                 </div>
-                <p style={{ margin: 0, fontSize: '0.9375rem', color: '#334155', lineHeight: 1.55, fontWeight: 500 }}>
+                <p style={{ margin: 0, fontSize: '0.9375rem', color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', fontWeight: 500 }}>
                   {hl}
                 </p>
               </div>
@@ -852,7 +876,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
             </span>
             <h2
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue)',
@@ -892,7 +916,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                 <div>
                   <h3
                     style={{
-                      fontFamily: "'Lexend', sans-serif",
+                      fontFamily: "'IBM Plex Sans', sans-serif",
                       fontSize: '1.125rem',
                       fontWeight: 700,
                       color: 'var(--color-logo-blue)',
@@ -904,7 +928,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
                   <p
                     style={{
                       fontSize: '0.8125rem',
-                      color: '#64748B',
+                      color: '#000000',
                       lineHeight: 1.5,
                       margin: 0,
                       display: '-webkit-box',
@@ -940,6 +964,12 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
           </div>
         </section>
 
+        {/* 6.5 Division-Specific FAQs (6 FAQs) */}
+        <CategoryFaqSection
+          categorySlug={parentCategory.slug}
+          categoryName={parentCategory.name}
+        />
+
         {/* 7. Bottom Lead Capture Banner */}
         <section
           className="category-hero-banner"
@@ -974,7 +1004,7 @@ export default function ParentCategoryDetailView({ parentCategory }: Props) {
             <h2
               className="force-white-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 lineHeight: 1.25,

@@ -26,7 +26,7 @@ const INITIAL_GREETING: ChatMessage = {
   time: 'Just now',
   links: [
     { label: '🚧 Boom Barriers', href: '/products/automatic-boom-barrier/' },
-    { label: '🛡️ Crash Bollards', href: '/products/automatic-bollards/' },
+    { label: '🛡️ Crash Bollards', href: '/products/premium-high-security-bollards/' },
     { label: '🅿️ FASTag Parking', href: '/products/parking-management-solutions/' },
     { label: '📄 Download Datasheet', action: 'datasheet' },
   ],
@@ -159,7 +159,7 @@ export default function FloatingActions() {
       return {
         text: "Neptune provides certified crash-rated bollards engineered to stop hostile vehicles:\n• K12 / M50 / PAS 68: Halts a 7.5-ton truck traveling at 80 km/h with zero dynamic penetration.\n• K4 / M30: Designed for medium security perimeters (7.5 tons at 48 km/h).\n• Configurations: Automatic hydraulic, shallow-mount, semi-automatic, and fixed bollards with built-in LED warning rings and IP68 submersible pumps.",
         links: [
-          { label: 'View Automatic Bollards', href: '/products/automatic-bollards/' },
+          { label: 'View Automatic Bollards', href: '/products/premium-high-security-bollards/' },
           { label: 'Download Datasheet', action: 'datasheet' },
         ],
       };
@@ -181,7 +181,7 @@ export default function FloatingActions() {
       return {
         text: "For crowd and employee access control, Neptune offers:\n• Flap Barriers: Sleek tempered glass wings, high throughput (35-40 persons/min), single & dual lane.\n• Optical Speed Gates: Executive entrance solutions with facial recognition, contactless RFID, and biometric readers.\n• Tripod & Full-Height Turnstiles: Heavy-duty SUS 304 stainless steel with emergency drop-arm release for high-traffic transit and industrial perimeters.",
         links: [
-          { label: 'View Pedestrian Gates', href: '/products/pedestrian-gates/' },
+          { label: 'View Pedestrian Gates', href: '/products/pedestrian-entrance-control/' },
           { label: 'Download Datasheet', action: 'datasheet' },
         ],
       };
@@ -226,7 +226,7 @@ export default function FloatingActions() {
         text: "Hello! Always glad to help. Are you planning a new facility installation or looking to upgrade your existing boom barriers, crash bollards, or FASTag parking lanes?",
         links: [
           { label: 'Explore Boom Barriers', href: '/products/automatic-boom-barrier/' },
-          { label: 'Explore Crash Bollards', href: '/products/automatic-bollards/' },
+          { label: 'Explore Crash Bollards', href: '/products/premium-high-security-bollards/' },
           { label: 'Talk to an Engineer', action: 'call' },
         ],
       };

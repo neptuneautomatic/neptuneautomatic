@@ -11,17 +11,17 @@ import {
   ClientItem,
 } from '@/data/clientsData';
 
-export default function ClienteleView() {
+export default function ClienteleView({ initialClients = CLIENTS_LIST }: { initialClients?: ClientItem[] }) {
   const { openQuote } = useModal();
   const [selectedCategory, setSelectedCategory] = useState<ClientCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const row1Clients = useMemo(() => CLIENTS_LIST.filter((_, i) => i % 2 === 0), []);
-  const row2Clients = useMemo(() => CLIENTS_LIST.filter((_, i) => i % 2 !== 0), []);
+  const row1Clients = useMemo(() => initialClients.filter((_, i) => i % 2 === 0), [initialClients]);
+  const row2Clients = useMemo(() => initialClients.filter((_, i) => i % 2 !== 0), [initialClients]);
 
   // Filter clients based on selected tab and search keyword
   const filteredClients = useMemo(() => {
-    return CLIENTS_LIST.filter((client) => {
+    return initialClients.filter((client) => {
       const matchesCategory =
         selectedCategory === 'all' || client.category === selectedCategory;
       const matchesSearch =
@@ -32,7 +32,7 @@ export default function ClienteleView() {
 
       return matchesCategory && matchesSearch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [initialClients, selectedCategory, searchQuery]);
 
   return (
     <div className="clientele-page" style={{ paddingTop: '140px', paddingBottom: '90px' }}>
@@ -111,7 +111,7 @@ export default function ClienteleView() {
             <h1
               className="force-white-heading clientele-hero-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.18,
@@ -297,7 +297,7 @@ export default function ClienteleView() {
                 </span>
                 <h2
                   style={{
-                    fontFamily: "'Lexend', sans-serif",
+                    fontFamily: "'IBM Plex Sans', sans-serif",
                     fontSize: 'var(--site-h2-size)',
                     fontWeight: 800,
                     color: 'var(--theme-text-primary)',
@@ -437,7 +437,7 @@ export default function ClienteleView() {
                     borderRadius: 'var(--radius-md)',
                   }}
                 >
-                  <p style={{ fontSize: '1.1rem', color: 'var(--theme-text-secondary)', marginBottom: '1rem' }}>
+                  <p style={{ fontSize: '1.1rem', color: '#000000', marginBottom: '1rem' }}>
                     No clients match your filter &ldquo;{searchQuery}&rdquo;.
                   </p>
                   <button
@@ -521,7 +521,7 @@ export default function ClienteleView() {
                       <div style={{ width: '100%' }}>
                         <div
                           style={{
-                            fontFamily: "'Lexend', sans-serif",
+                            fontFamily: "'IBM Plex Sans', sans-serif",
                             fontSize: '0.85rem',
                             fontWeight: 600,
                             color: 'var(--theme-text-primary)',
@@ -566,7 +566,7 @@ export default function ClienteleView() {
             </span>
             <h2
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--theme-text-primary)',
@@ -574,7 +574,7 @@ export default function ClienteleView() {
             >
               Why Enterprise Leaders Rely on Neptune Automatic
             </h2>
-            <p style={{ color: 'var(--theme-text-secondary)', marginTop: '0.5rem', fontSize: '1rem', lineHeight: 1.6 }}>
+            <p style={{ color: '#000000', marginTop: '0.5rem', fontSize: '1rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)' }}>
               Our commitment to zero-compromise engineering, international crash certifications, and pan-India life-cycle support makes us the partner of choice for mission-critical infrastructure.
             </p>
           </div>
@@ -612,10 +612,10 @@ export default function ClienteleView() {
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, marginBottom: '0.5rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, marginBottom: '0.5rem' }}>
                 Crash-Rated Certifications
               </h3>
-              <p style={{ fontSize: '0.875rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6 }}>
+              <p style={{ fontSize: '0.875rem', color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)' }}>
                 Anti-ram bollards and road blockers tested to ASTM F2656, PAS68, and IWA 14-1 international crash standards for hostile vehicle mitigation (HVM).
               </p>
             </div>
@@ -647,10 +647,10 @@ export default function ClienteleView() {
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, marginBottom: '0.5rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, marginBottom: '0.5rem' }}>
                 100% Continuous Duty Motors
               </h3>
-              <p style={{ fontSize: '0.875rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6 }}>
+              <p style={{ fontSize: '0.875rem', color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)' }}>
                 Powered by proprietary brushless DC (BLDC) motors and hydraulic power packs engineered for nonstop 24/7 continuous duty without thermal tripping.
               </p>
             </div>
@@ -683,10 +683,10 @@ export default function ClienteleView() {
                   <path d="M2 12h20" />
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, marginBottom: '0.5rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, marginBottom: '0.5rem' }}>
                 Pan-India SLA Support
               </h3>
-              <p style={{ fontSize: '0.875rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6 }}>
+              <p style={{ fontSize: '0.875rem', color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)' }}>
                 Direct factory-trained engineering support teams deployed across 18+ metropolitan hubs delivering swift response, preventative maintenance, and spares availability.
               </p>
             </div>
@@ -722,7 +722,7 @@ export default function ClienteleView() {
           <h2
             className="force-white-heading clientele-cta-heading"
             style={{
-              fontFamily: "'Lexend', sans-serif",
+              fontFamily: "'IBM Plex Sans', sans-serif",
               fontSize: 'var(--site-h2-size)',
               fontWeight: 800,
               maxWidth: '700px',

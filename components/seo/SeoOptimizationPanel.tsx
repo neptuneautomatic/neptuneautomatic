@@ -134,6 +134,7 @@ export default function SeoOptimizationPanel({
       ogTitle: ogTitle,
       ogDescription: ogDescription,
       ogImage: ogImage,
+      featuredImage: featuredImage,
       schemaType: schemaType,
       schemaJson: schemaJson,
     });
@@ -151,6 +152,7 @@ export default function SeoOptimizationPanel({
     ogTitle,
     ogDescription,
     ogImage,
+    featuredImage,
     schemaType,
     schemaJson,
   ]);
@@ -229,7 +231,25 @@ export default function SeoOptimizationPanel({
   // SVG Circular Gauge calculation
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (report.overallScore / 100) * circumference;
+  const numericScore = report.overallScore ?? 0;
+  const strokeDashoffset = circumference - (numericScore / 100) * circumference;
+
+  const handleSuggestMeta = () => {
+    const kwPrefix = focusKeyword ? `${focusKeyword.trim()} — ` : '';
+    const baseTitle = entityTitle || 'Neptune Automatic Solution';
+    const suggestedTitle = `${baseTitle} | Neptune Automatic`.slice(0, 62);
+    const plainBody = contentHtml.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
+    const snippet = plainBody
+      ? plainBody.slice(0, 145).replace(/\s+\S*$/, '')
+      : `${kwPrefix}Explore ${baseTitle} engineered by Neptune Automatic with turnkey installation & pan-India support.`;
+    const suggestedDesc = snippet.slice(0, 158);
+    if (!seoTitle) setSeoTitle(suggestedTitle);
+    if (!metaDescription) setMetaDescription(suggestedDesc);
+    notifyChange({
+      title: seoTitle || suggestedTitle,
+      description: metaDescription || suggestedDesc,
+    });
+  };
 
   return (
     <div
@@ -240,7 +260,7 @@ export default function SeoOptimizationPanel({
         boxShadow: '0 4px 12px -2px rgba(0, 0, 0, 0.05)',
         marginTop: '1.5rem',
         overflow: 'hidden',
-        fontFamily: "'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
       }}
     >
       {/* -------------------------------------------------------------------- */}
@@ -297,10 +317,10 @@ export default function SeoOptimizationPanel({
               }}
             >
               <span style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0F172A', lineHeight: 1 }}>
-                {report.overallScore}
+                {report.overallScore !== null ? report.overallScore : '—'}
               </span>
               <span style={{ fontSize: '0.62rem', color: '#64748B', fontWeight: 600, textTransform: 'uppercase' }}>
-                / 100
+                {report.overallScore !== null ? '/ 100' : report.analysisStatus === 'not_analyzed' ? 'N/A' : 'Low Data'}
               </span>
             </div>
           </div>
@@ -526,16 +546,34 @@ export default function SeoOptimizationPanel({
               )}
             </div>
 
-            {/* Category Breakdown Score Cards */}
-            <h4 style={{ fontSize: '0.9rem', fontWeight: 800, color: '#0F172A', marginBottom: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              SEO Category Breakdown
-            </h4>
+            {/* Weighted 8-Bucket SEO Scoring (Module 6.4) */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <h4 style={{ fontSize: '0.9rem', fontWeight: 800, color: '#0F172A', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                Weighted SEO Scoring Breakdown (100 Points Max)
+              </h4>
+              <button
+                type="button"
+                onClick={handleSuggestMeta}
+                style={{
+                  padding: '0.35rem 0.75rem',
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  borderRadius: 6,
+                  border: '1px solid #BFDBFE',
+                  backgroundColor: '#EFF6FF',
+                  color: '#01358b',
+                  cursor: 'pointer',
+                }}
+              >
+                Suggest Empty Title &amp; Meta Draft
+              </button>
+            </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem', marginBottom: '1.5rem' }}>
-              {Object.entries(report.categoryScores).map(([catKey, cat]) => {
-                const color = cat.percentage >= 80 ? '#10B981' : cat.percentage >= 60 ? '#F59E0B' : '#EF4444';
+              {Object.values(report.weightedBuckets || {}).map((bucket) => {
+                const color = bucket.percentage >= 80 ? '#10B981' : bucket.percentage >= 60 ? '#F59E0B' : '#EF4444';
                 return (
                   <div
-                    key={catKey}
+                    key={bucket.key}
                     style={{
                       padding: '0.85rem 1rem',
                       borderRadius: '8px',
@@ -544,14 +582,16 @@ export default function SeoOptimizationPanel({
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1E293B' }}>{cat.name}</span>
-                      <span style={{ fontSize: '0.8rem', fontWeight: 800, color }}>{cat.percentage}%</span>
+                      <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1E293B' }}>{bucket.label}</span>
+                      <span style={{ fontSize: '0.78rem', fontWeight: 800, color }}>
+                        {bucket.earnedPoints} / {bucket.maxPoints}
+                      </span>
                     </div>
                     <div style={{ height: '5px', backgroundColor: '#F1F5F9', borderRadius: '3px', overflow: 'hidden' }}>
                       <div
                         style={{
                           height: '100%',
-                          width: `${cat.percentage}%`,
+                          width: `${bucket.percentage}%`,
                           backgroundColor: color,
                           borderRadius: '3px',
                         }}

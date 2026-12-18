@@ -31,19 +31,26 @@ export default async function BlogsPage() {
   let posts: BlogPost[] = ALL_BLOG_POSTS;
 
   try {
-    const dbPosts = await prisma.post.findMany({
-      where: { status: 'published' },
+    const allDbPosts = await prisma.post.findMany({
       include: {
         categories: { include: { category: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
 
-    if (dbPosts && dbPosts.length > 0) {
+    if (allDbPosts && allDbPosts.length > 0) {
+      const hiddenDbSlugs = new Set(
+        allDbPosts.filter((p) => p.status !== 'published').map((p) => p.slug)
+      );
+      const dbPosts = allDbPosts.filter((p) => p.status === 'published');
       const dbPostMap = new Map<string, BlogPost>();
 
-      // Base static posts
-      ALL_BLOG_POSTS.forEach((p) => dbPostMap.set(p.slug, p));
+      // Base static posts (excluding any explicitly drafted/archived in DB)
+      ALL_BLOG_POSTS.forEach((p) => {
+        if (!hiddenDbSlugs.has(p.slug)) {
+          dbPostMap.set(p.slug, p);
+        }
+      });
 
       // Overlay database posts
       dbPosts.forEach((dbp, idx) => {

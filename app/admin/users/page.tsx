@@ -20,14 +20,24 @@ interface UserItem {
 
 export default function AdminUsersPage() {
   const { user: currentUser } = useAdmin();
+  const [activeTab, setActiveTab] = useState<'users' | 'approvals' | 'security_logs'>('users');
   const [users, setUsers] = useState<UserItem[]>([]);
   const [roles, setRoles] = useState<any[]>([]);
+  const [accessRequests, setAccessRequests] = useState<any[]>([]);
+  const [securityLogs, setSecurityLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
   const [currentId, setCurrentId] = useState<string | null>(null);
+
+  // Approval Modal State
+  const [approveTarget, setApproveTarget] = useState<any | null>(null);
+  const [approveName, setApproveName] = useState('');
+  const [approvePassword, setApprovePassword] = useState('');
+  const [approveRoleId, setApproveRoleId] = useState('');
+  const [approving, setApproving] = useState(false);
 
   // Form Fields
   const [name, setName] = useState('');
@@ -42,9 +52,10 @@ export default function AdminUsersPage() {
   const fetchUsersAndRoles = async () => {
     try {
       setLoading(true);
-      const [resUsers, resRoles] = await Promise.all([
+      const [resUsers, resRoles, resSecurity] = await Promise.all([
         adminFetch('/api/users/'),
         adminFetch('/api/roles/'),
+        adminFetch('/api/users/access-requests/'),
       ]);
       if (resUsers.ok) {
         const d1 = await resUsers.json();
@@ -54,10 +65,71 @@ export default function AdminUsersPage() {
         const d2 = await resRoles.json();
         setRoles(d2.roles || []);
       }
+      if (resSecurity.ok) {
+        const d3 = await resSecurity.json();
+        setAccessRequests(d3.accessRequests || []);
+        setSecurityLogs(d3.securityLogs || []);
+      }
     } catch (e) {
       console.error(e);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const openApproveModal = (reqItem: any) => {
+    setApproveTarget(reqItem);
+    setApproveName(reqItem.email.split('@')[0] || '');
+    setApprovePassword('');
+    setApproveRoleId(roles.find((r) => r.slug === 'editor')?.id || roles[0]?.id || '');
+  };
+
+  const handleApproveSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!approveTarget) return;
+    setApproving(true);
+    try {
+      const res = await adminFetch('/api/users/access-requests/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requestId: approveTarget.id,
+          action: 'approve',
+          name: approveName,
+          password: approvePassword,
+          roleId: approveRoleId,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Failed to approve user');
+      } else {
+        setApproveTarget(null);
+        fetchUsersAndRoles();
+      }
+    } catch {
+      alert('Network error');
+    } finally {
+      setApproving(false);
+    }
+  };
+
+  const handleRejectRequest = async (reqId: string, reqEmail: string) => {
+    if (!confirm(`Reject and keep "${reqEmail}" blocked from backend login?`)) return;
+    try {
+      const res = await adminFetch('/api/users/access-requests/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requestId: reqId, action: 'reject' }),
+      });
+      if (res.ok) {
+        fetchUsersAndRoles();
+      } else {
+        const d = await res.json();
+        alert(d.error || 'Failed to reject request');
+      }
+    } catch {
+      alert('Network error');
     }
   };
 
@@ -159,13 +231,13 @@ export default function AdminUsersPage() {
   return (
     <div>
       {/* Header Bar */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#111827', margin: 0 }}>
-            Users & Roles ({users.length} Users)
+            Users, Access Approvals &amp; Login OTP Security
           </h2>
           <p style={{ fontSize: '0.82rem', color: '#6B7280', margin: '2px 0 0 0' }}>
-            Manage staff credentials, role-based access control, and permissions
+            Only admin-registered emails can log in (OTP verified via digital@neptuneindia.com with IP &amp; Location logging)
           </p>
         </div>
         <button onClick={openCreateModal} className="admin-btn admin-btn-primary">
@@ -177,7 +249,30 @@ export default function AdminUsersPage() {
         </button>
       </div>
 
+      {/* Tabs */}
+      <div className="admin-tabs" style={{ marginBottom: '1.25rem' }}>
+        <button
+          onClick={() => setActiveTab('users')}
+          className={`admin-tab ${activeTab === 'users' ? 'is-active' : ''}`}
+        >
+          Registered Users ({users.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('approvals')}
+          className={`admin-tab ${activeTab === 'approvals' ? 'is-active' : ''}`}
+        >
+          Blocked / Pending Approvals ({accessRequests.filter((r) => r.status === 'pending').length})
+        </button>
+        <button
+          onClick={() => setActiveTab('security_logs')}
+          className={`admin-tab ${activeTab === 'security_logs' ? 'is-active' : ''}`}
+        >
+          Login OTP, IP &amp; Location Logs ({securityLogs.length})
+        </button>
+      </div>
+
       {/* Users Table */}
+      {activeTab === 'users' && (
       <div className="admin-table-container">
         <table className="admin-table">
           <thead>
@@ -277,6 +372,189 @@ export default function AdminUsersPage() {
           </tbody>
         </table>
       </div>
+      )}
+
+      {/* Pending / Blocked Access Requests Tab */}
+      {activeTab === 'approvals' && (
+        <div className="admin-table-container">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Attempted Email ID</th>
+                <th>Status</th>
+                <th>Attempts</th>
+                <th>Last IP &amp; Location</th>
+                <th>Last Attempt</th>
+                <th style={{ textAlign: 'right' }}>Admin Decision</th>
+              </tr>
+            </thead>
+            <tbody>
+              {accessRequests.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '2rem', color: '#9CA3AF' }}>
+                    No unregistered login attempts have been blocked yet.
+                  </td>
+                </tr>
+              ) : (
+                accessRequests.map((req) => (
+                  <tr key={req.id}>
+                    <td>
+                      <div style={{ fontWeight: 700, color: '#111827' }}>{req.email}</div>
+                      {req.reviewedByName && (
+                        <div style={{ fontSize: '0.72rem', color: '#6B7280' }}>
+                          Reviewed by {req.reviewedByName}
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      <span
+                        className={`admin-badge ${
+                          req.status === 'approved'
+                            ? 'admin-badge-success'
+                            : req.status === 'rejected'
+                            ? 'admin-badge-danger'
+                            : 'admin-badge-warning'
+                        }`}
+                      >
+                        {req.status === 'pending' ? 'Blocked (Pending Approval)' : req.status}
+                      </span>
+                    </td>
+                    <td>{req.attemptCount}</td>
+                    <td>
+                      <div style={{ fontFamily: 'monospace', fontSize: '0.78rem' }}>{req.lastIpAddress}</div>
+                      <div style={{ fontSize: '0.72rem', color: '#6B7280' }}>{req.lastLocation}</div>
+                    </td>
+                    <td style={{ fontSize: '0.78rem', color: '#6B7280' }}>
+                      {new Date(req.lastAttemptAt).toLocaleString()}
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      {req.status !== 'approved' ? (
+                        <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
+                          <button
+                            onClick={() => openApproveModal(req)}
+                            className="admin-btn admin-btn-primary admin-btn-sm"
+                          >
+                            Approve &amp; Register
+                          </button>
+                          {req.status !== 'rejected' && (
+                            <button
+                              onClick={() => handleRejectRequest(req.id, req.email)}
+                              className="admin-btn admin-btn-danger admin-btn-sm"
+                            >
+                              Keep Blocked
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <span style={{ fontSize: '0.78rem', color: '#16A34A', fontWeight: 700 }}>Approved</span>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Login Security & OTP Audit Log Tab */}
+      {activeTab === 'security_logs' && (
+        <div className="admin-table-container">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Email ID</th>
+                <th>Status</th>
+                <th>IP Address</th>
+                <th>Login Location</th>
+                <th>OTP Recipient / Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {securityLogs.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '2rem', color: '#9CA3AF' }}>
+                    No backend login security events recorded yet.
+                  </td>
+                </tr>
+              ) : (
+                securityLogs.map((log) => (
+                  <tr key={log.id}>
+                    <td style={{ fontSize: '0.75rem', color: '#6B7280', whiteSpace: 'nowrap' }}>
+                      {new Date(log.createdAt).toLocaleString()}
+                    </td>
+                    <td style={{ fontWeight: 700, color: '#0F172A' }}>{log.email}</td>
+                    <td>
+                      <span
+                        className={`admin-badge ${
+                          log.status === 'otp_verified_login' || log.status === 'admin_approved'
+                            ? 'admin-badge-success'
+                            : log.status === 'otp_sent'
+                            ? 'admin-badge-primary'
+                            : 'admin-badge-danger'
+                        }`}
+                      >
+                        {log.status}
+                      </span>
+                    </td>
+                    <td style={{ fontFamily: 'monospace', fontSize: '0.78rem' }}>{log.ipAddress}</td>
+                    <td style={{ fontSize: '0.78rem', color: '#334155' }}>{log.location}</td>
+                    <td style={{ fontSize: '0.75rem', color: '#475569' }}>
+                      {log.otpSentTo ? <div><strong>OTP To:</strong> {log.otpSentTo}</div> : null}
+                      <div>{log.details || '-'}</div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Approve Access Modal */}
+      {approveTarget && (
+        <div className="admin-modal-overlay">
+          <div className="admin-modal-card" style={{ maxWidth: '480px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.15rem 1.5rem', borderBottom: '1px solid #E5E7EB' }}>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>
+                Approve &amp; Register User
+              </h3>
+              <button onClick={() => setApproveTarget(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }}>
+                ✕
+              </button>
+            </div>
+            <form onSubmit={handleApproveSubmit} style={{ padding: '1.35rem' }}>
+              <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', padding: '0.75rem', borderRadius: 8, fontSize: '0.78rem', marginBottom: '1rem' }}>
+                <div><strong>Email:</strong> {approveTarget.email}</div>
+                <div><strong>IP / Location:</strong> {approveTarget.lastIpAddress} &bull; {approveTarget.lastLocation}</div>
+              </div>
+              <div className="admin-form-group">
+                <label className="admin-label">Full Name *</label>
+                <input type="text" required value={approveName} onChange={(e) => setApproveName(e.target.value)} className="admin-input" />
+              </div>
+              <div className="admin-form-group">
+                <label className="admin-label">Initial Password (min 6 chars) *</label>
+                <input type="password" required minLength={6} value={approvePassword} onChange={(e) => setApprovePassword(e.target.value)} className="admin-input" placeholder="Set password for approved user" />
+              </div>
+              <div className="admin-form-group">
+                <label className="admin-label">Assigned Role *</label>
+                <select value={approveRoleId} onChange={(e) => setApproveRoleId(e.target.value)} className="admin-select">
+                  {roles.map((r) => (
+                    <option key={r.id} value={r.id}>{r.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1rem' }}>
+                <button type="button" onClick={() => setApproveTarget(null)} className="admin-btn admin-btn-secondary">Cancel</button>
+                <button type="submit" disabled={approving} className="admin-btn admin-btn-primary">
+                  {approving ? 'Approving...' : 'Approve & Activate Account'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Modal */}
       {isModalOpen && (

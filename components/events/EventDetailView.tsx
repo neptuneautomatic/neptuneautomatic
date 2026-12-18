@@ -8,12 +8,13 @@ import EventRegistrationForm from './EventRegistrationForm';
 
 interface Props {
   event: EventDetail;
+  relatedEvents?: EventDetail[];
 }
 
-export default function EventDetailView({ event }: Props) {
+export default function EventDetailView({ event, relatedEvents }: Props) {
   const isPast = isEventOver(event);
   const isUpcoming = !isPast;
-  const otherEvents = ALL_EVENTS.filter((e) => e.slug !== event.slug);
+  const otherEvents = (relatedEvents && relatedEvents.length > 0 ? relatedEvents : ALL_EVENTS).filter((e) => e.slug !== event.slug);
 
   return (
     <div className="event-detail-page" style={{ paddingTop: '140px', paddingBottom: '90px' }}>
@@ -97,7 +98,7 @@ export default function EventDetailView({ event }: Props) {
               <h1
                 className="force-white-heading"
                 style={{
-                  fontFamily: "'Lexend', sans-serif",
+                  fontFamily: "'IBM Plex Sans', sans-serif",
                   fontSize: 'var(--site-h1-size)',
                   fontWeight: 800,
                   lineHeight: 1.2,
@@ -263,7 +264,7 @@ export default function EventDetailView({ event }: Props) {
               </span>
               <h2
                 style={{
-                  fontFamily: "'Lexend', sans-serif",
+                  fontFamily: "'IBM Plex Sans', sans-serif",
                   fontSize: 'var(--site-h2-size)',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue)',
@@ -279,7 +280,7 @@ export default function EventDetailView({ event }: Props) {
                   dangerouslySetInnerHTML={{ __html: event.overviewHtml }}
                 />
               ) : (
-                <p style={{ color: '#475569', fontSize: '0.9625rem', lineHeight: 1.7 }}>
+                <p style={{ color: '#000000', fontSize: '0.9625rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)' }}>
                   {event.description}
                 </p>
               )}
@@ -336,7 +337,7 @@ export default function EventDetailView({ event }: Props) {
               </span>
               <h2
                 style={{
-                  fontFamily: "'Lexend', sans-serif",
+                  fontFamily: "'IBM Plex Sans', sans-serif",
                   fontSize: 'var(--site-h2-size)',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue)',
@@ -392,7 +393,7 @@ export default function EventDetailView({ event }: Props) {
               >
                 <h3
                   style={{
-                    fontFamily: "'Lexend', sans-serif",
+                    fontFamily: "'IBM Plex Sans', sans-serif",
                     fontSize: 'var(--site-h3-size)',
                     fontWeight: 700,
                     color: '#01358B',
@@ -430,7 +431,7 @@ export default function EventDetailView({ event }: Props) {
               <span style={{ color: 'var(--color-logo-red)', fontWeight: 800, fontSize: '0.8125rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                 On-Site Highlights
               </span>
-              <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--color-logo-blue)', margin: 0 }}>
+              <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--color-logo-blue)', margin: 0 }}>
                 {event.shortName} Exhibition Photo Gallery
               </h2>
             </div>
@@ -482,7 +483,7 @@ export default function EventDetailView({ event }: Props) {
               <span style={{ color: 'var(--color-logo-blue)', fontWeight: 800, fontSize: '0.8125rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                 Timeline Portfolio
               </span>
-              <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+              <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                 Explore Other Trade Events &amp; Summits
               </h2>
             </div>
@@ -541,10 +542,10 @@ export default function EventDetailView({ event }: Props) {
                     </span>
                     <span style={{ fontSize: '0.8rem', color: '#64748B', fontWeight: 600 }}>{oe.year}</span>
                   </div>
-                  <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--color-logo-blue)', marginBottom: '0.35rem' }}>
+                  <h4 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--color-logo-blue)', marginBottom: '0.35rem' }}>
                     {oe.shortName}
                   </h4>
-                  <p style={{ fontSize: '0.8rem', color: '#64748B', lineHeight: 1.45, margin: 0 }}>
+                  <p style={{ fontSize: '0.8rem', color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', margin: 0 }}>
                     {oe.location}
                   </p>
                 </div>

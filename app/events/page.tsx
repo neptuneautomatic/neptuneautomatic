@@ -1,9 +1,11 @@
 import React from 'react';
 import { Metadata } from 'next';
 import EventsTimelineView from '@/components/events/EventsTimelineView';
-import { ALL_EVENTS } from '@/data/eventsData';
+import { fetchAllMergedEventsFromDb } from '@/lib/events/dbEventMapper';
 import JsonLdHead from '@/components/seo/JsonLdHead';
 import { generateEventSchema, generateBreadcrumbSchema } from '@/lib/seo/schemaGenerator';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Industry Events, Exhibitions & Trade Summits | Neptune Automatic',
@@ -19,8 +21,9 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function EventsPage() {
-  const eventItems = ALL_EVENTS.map((ev, idx) => {
+export default async function EventsPage() {
+  const mergedEvents = await fetchAllMergedEventsFromDb();
+  const eventItems = mergedEvents.map((ev, idx) => {
     const startDate =
       ev.slug === 'fsie-2026'
         ? '2026-09-03T10:00:00+05:30'
@@ -94,7 +97,7 @@ export default function EventsPage() {
     <>
       <JsonLdHead schema={eventsCollectionSchema} />
       <JsonLdHead schema={breadcrumbSchema} />
-      <EventsTimelineView />
+      <EventsTimelineView events={mergedEvents} />
     </>
   );
 }

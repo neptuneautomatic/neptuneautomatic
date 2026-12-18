@@ -213,6 +213,20 @@ export default function AdminCategoriesPage() {
     }
   };
 
+  const handleReorderCategory = async (index: number, dir: -1 | 1) => {
+    if (activeTab !== 'product') return;
+    const targetIdx = index + dir;
+    if (targetIdx < 0 || targetIdx >= productCats.length) return;
+    const next = [...productCats];
+    [next[index], next[targetIdx]] = [next[targetIdx], next[index]];
+    setProductCats(next);
+    await adminFetch('/api/product-categories/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reorder', orderIds: next.map((c) => c.id) }),
+    });
+  };
+
   const currentList = activeTab === 'product' ? productCats : blogCats;
 
   return (
@@ -292,9 +306,17 @@ export default function AdminCategoriesPage() {
                 </td>
               </tr>
             ) : (
-              currentList.map((cat) => (
+              currentList.map((cat, catIdx) => (
                 <tr key={cat.id}>
-                  <td style={{ fontWeight: 600, color: '#111827' }}>{cat.name}</td>
+                  <td style={{ fontWeight: 600, color: '#111827' }}>
+                    {activeTab === 'product' && (
+                      <span style={{ marginRight: 8, display: 'inline-flex', gap: 2 }}>
+                        <button type="button" onClick={() => handleReorderCategory(catIdx, -1)} disabled={catIdx === 0} style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#64748B' }}>▲</button>
+                        <button type="button" onClick={() => handleReorderCategory(catIdx, 1)} disabled={catIdx === currentList.length - 1} style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#64748B' }}>▼</button>
+                      </span>
+                    )}
+                    {cat.name}
+                  </td>
                   <td style={{ fontSize: '0.8rem', color: '#6B7280', fontFamily: 'monospace' }}>
                     /{cat.slug}
                   </td>

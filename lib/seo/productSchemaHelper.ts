@@ -12,7 +12,9 @@ import {
   generateDivisionProductCollectionSchema,
   generateProductDetailSchema,
   generateBreadcrumbSchema,
+  generateFAQPageSchema,
 } from '@/lib/seo/schemaGenerator';
+import { getCategoryFaqs } from '@/data/categoryFaqsData';
 
 /**
  * Resolves all ProductCategory objects belonging to a ParentCategory (recursing 1 level for nested sub-divisions like gate-motors -> swing-motor).
@@ -98,4 +100,9 @@ export function buildProductBreadcrumbJsonLd(
   breadcrumbs: { name: string; url?: string }[]
 ) {
   return generateBreadcrumbSchema({ breadcrumbs });
+}
+
+export function buildCategoryFaqJsonLd(slug: string, categoryName?: string) {
+  const faqs = getCategoryFaqs(slug, categoryName);
+  return generateFAQPageSchema(faqs);
 }

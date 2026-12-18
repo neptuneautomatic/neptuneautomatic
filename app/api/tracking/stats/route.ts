@@ -26,6 +26,10 @@ function getRangeDates(range: string, customStart?: string | null, customEnd?: s
     const start = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     return { start, end };
   }
+  if (range === '14d') {
+    const start = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+    return { start, end };
+  }
   if (range === '30d') {
     const start = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     return { start, end };
@@ -33,6 +37,15 @@ function getRangeDates(range: string, customStart?: string | null, customEnd?: s
   if (range === '90d') {
     const start = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
     return { start, end };
+  }
+  if (range === 'this_month') {
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    return { start, end };
+  }
+  if (range === 'prev_month') {
+    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const prevEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+    return { start, end: prevEnd };
   }
   if (customStart) {
     return { start: new Date(customStart), end };
@@ -58,8 +71,31 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '50', 10);
     const page = parseInt(searchParams.get('page') || '1', 10);
     const targetPageUrl = searchParams.get('pageUrl');
+    const deviceFilter = searchParams.get('deviceType');
+    const browserFilter = searchParams.get('browser');
+    const osFilter = searchParams.get('os');
+    const sourceFilter = searchParams.get('trafficSource');
+    const campaignFilter = searchParams.get('campaign');
+    const landingFilter = searchParams.get('landingPage');
+    const eventFilter = searchParams.get('eventName');
+    const comparePrev = searchParams.get('comparePrev') === '1';
 
     const { start, end } = getRangeDates(range, customStart, customEnd);
+    const periodMs = Math.max(60000, end.getTime() - start.getTime());
+    const prevStart = new Date(start.getTime() - periodMs);
+    const prevEnd = new Date(start.getTime());
+
+    const sessionDimWhere: any = {};
+    if (deviceFilter && deviceFilter !== 'all') sessionDimWhere.deviceType = deviceFilter;
+    if (browserFilter && browserFilter !== 'all') sessionDimWhere.browser = browserFilter;
+    if (osFilter && osFilter !== 'all') sessionDimWhere.os = osFilter;
+    if (sourceFilter && sourceFilter !== 'all') sessionDimWhere.trafficSource = sourceFilter;
+    if (campaignFilter && campaignFilter !== 'all') sessionDimWhere.utmCampaign = campaignFilter;
+    if (landingFilter && landingFilter.trim()) sessionDimWhere.landingPage = { contains: landingFilter.trim() };
+
+    const eventDimWhere: any = {};
+    if (deviceFilter && deviceFilter !== 'all') eventDimWhere.deviceType = deviceFilter;
+    if (eventFilter && eventFilter !== 'all') eventDimWhere.eventName = eventFilter;
 
     // -------------------------------------------------------------------------
     // 1. OVERVIEW VIEW
@@ -76,19 +112,35 @@ export async function GET(request: NextRequest) {
         totalConversions,
         sessionsDurationAgg,
       ] = await Promise.all([
-        prisma.session.count({ where: { startedAt: { gte: start, lte: end } } }),
+        prisma.session.count({ where: { startedAt: { gte: start, lte: end }, ...sessionDimWhere } }),
         prisma.visitor.count({ where: { lastSeenAt: { gte: start, lte: end } } }),
         prisma.visitor.count({ where: { firstSeenAt: { gte: start, lte: end }, visitorType: 'new' } }),
         prisma.visitor.count({ where: { lastSeenAt: { gte: start, lte: end }, visitorType: 'returning' } }),
-        prisma.trackingEvent.count({ where: { timestamp: { gte: start, lte: end } } }),
-        prisma.trackingEvent.count({ where: { timestamp: { gte: start, lte: end }, eventName: 'page_view' } }),
-        prisma.session.count({ where: { startedAt: { gte: start, lte: end }, isBounce: true } }),
+        prisma.trackingEvent.count({ where: { timestamp: { gte: start, lte: end }, ...eventDimWhere } }),
+        prisma.trackingEvent.count({ where: { timestamp: { gte: start, lte: end }, eventName: 'page_view', ...eventDimWhere } }),
+        prisma.session.count({ where: { startedAt: { gte: start, lte: end }, isBounce: true, ...sessionDimWhere } }),
         prisma.conversionLog.count({ where: { createdAt: { gte: start, lte: end } } }),
         prisma.session.aggregate({
-          where: { startedAt: { gte: start, lte: end } },
+          where: { startedAt: { gte: start, lte: end }, ...sessionDimWhere },
           _avg: { durationSeconds: true },
         }),
       ]);
+
+      let comparison: any = null;
+      if (comparePrev) {
+        const [prevSessions, prevViews, prevConversions] = await Promise.all([
+          prisma.session.count({ where: { startedAt: { gte: prevStart, lte: prevEnd }, ...sessionDimWhere } }),
+          prisma.trackingEvent.count({ where: { timestamp: { gte: prevStart, lte: prevEnd }, eventName: 'page_view', ...eventDimWhere } }),
+          prisma.conversionLog.count({ where: { createdAt: { gte: prevStart, lte: prevEnd } } }),
+        ]);
+        comparison = {
+          prevSessions,
+          prevViews,
+          prevConversions,
+          sessionsDeltaPct: prevSessions > 0 ? Math.round(((totalSessions - prevSessions) / prevSessions) * 100) : null,
+          viewsDeltaPct: prevViews > 0 ? Math.round(((pageViews - prevViews) / prevViews) * 100) : null,
+        };
+      }
 
       const avgDuration = Math.round(sessionsDurationAgg._avg.durationSeconds || 0);
       const bounceRate = totalSessions > 0 ? Math.round((bouncedSessions / totalSessions) * 100) : 0;
@@ -134,6 +186,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({
         view: 'overview',
         dateRange: { start, end, range },
+        comparison,
         metrics: {
           totalVisitors,
           newVisitors,
@@ -235,6 +288,7 @@ export async function GET(request: NextRequest) {
 
       const whereClause: any = {
         startedAt: { gte: start, lte: end },
+        ...sessionDimWhere,
       };
       if (statusFilter && statusFilter !== 'all') {
         whereClause.status = statusFilter;
@@ -319,8 +373,35 @@ export async function GET(request: NextRequest) {
         take: limit,
       });
 
+      // Compute actual Page-to-Page navigation transitions across sessions
+      const transitionCounts = new Map<string, number>();
+      const commonPathCounts = new Map<string, { path: string; sessions: number; conversions: number }>();
+      journeys.forEach((j) => {
+        try {
+          const pages: string[] = JSON.parse(j.pagesVisitedJson);
+          for (let i = 0; i < pages.length - 1; i++) {
+            const edge = `${pages[i]} → ${pages[i + 1]}`;
+            transitionCounts.set(edge, (transitionCounts.get(edge) || 0) + 1);
+          }
+          if (pages.length > 0) {
+            const key = pages.slice(0, 5).join(' → ');
+            const cur = commonPathCounts.get(key) || { path: key, sessions: 0, conversions: 0 };
+            cur.sessions += 1;
+            if (j.isConverted) cur.conversions += 1;
+            commonPathCounts.set(key, cur);
+          }
+        } catch {}
+      });
+
       return NextResponse.json({
         view: 'journeys',
+        pageFlows: Array.from(transitionCounts.entries())
+          .map(([transition, count]) => ({ transition, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 15),
+        commonPaths: Array.from(commonPathCounts.values())
+          .sort((a, b) => b.sessions - a.sessions)
+          .slice(0, 10),
         journeys: journeys.map((j) => {
           let pages: string[] = [];
           let events: any[] = [];
@@ -593,29 +674,53 @@ export async function GET(request: NextRequest) {
     // -------------------------------------------------------------------------
     if (view === 'heatmaps') {
       const targetUrl = targetPageUrl || '/';
-      const points = await prisma.clickHeatmapPoint.findMany({
-        where: {
-          pageUrl: targetUrl,
-          createdAt: { gte: start, lte: end },
-        },
-        select: {
-          xPercent: true,
-          yPercent: true,
-          elementTag: true,
-          elementText: true,
-          isDeadClick: true,
-          deviceType: true,
-        },
-        take: 500,
-      });
+      const heatmapWhere: any = {
+        pageUrl: targetUrl,
+        createdAt: { gte: start, lte: end },
+      };
+      if (deviceFilter && deviceFilter !== 'all') {
+        heatmapWhere.deviceType = deviceFilter;
+      }
 
-      // Distinct pages available for heatmap inspection
-      const availablePages = await prisma.clickHeatmapPoint.groupBy({
-        by: ['pageUrl'],
-        _count: { pageUrl: true },
-        orderBy: { _count: { pageUrl: 'desc' } },
-        take: 15,
-      });
+      const [points, scrollEvents, availablePages] = await Promise.all([
+        prisma.clickHeatmapPoint.findMany({
+          where: heatmapWhere,
+          select: {
+            xPercent: true,
+            yPercent: true,
+            elementTag: true,
+            elementText: true,
+            isDeadClick: true,
+            deviceType: true,
+          },
+          take: 500,
+        }),
+        prisma.trackingEvent.findMany({
+          where: {
+            pageUrl: targetUrl,
+            eventName: 'scroll_depth',
+            timestamp: { gte: start, lte: end },
+          },
+          select: { metadataJson: true, sessionId: true },
+        }),
+        prisma.clickHeatmapPoint.groupBy({
+          by: ['pageUrl'],
+          _count: { pageUrl: true },
+          orderBy: { _count: { pageUrl: 'desc' } },
+          take: 20,
+        }),
+      ]);
+
+      const milestoneCounts: Record<number, Set<string>> = { 25: new Set(), 50: new Set(), 75: new Set(), 90: new Set(), 100: new Set() };
+      for (const se of scrollEvents) {
+        try {
+          const m = JSON.parse(se.metadataJson || '{}');
+          const depth = Number(m.depth || m.percent || 0);
+          [25, 50, 75, 90, 100].forEach((ms) => {
+            if (depth >= ms) milestoneCounts[ms].add(se.sessionId);
+          });
+        } catch {}
+      }
 
       const deadClicksCount = points.filter((p) => p.isDeadClick).length;
 
@@ -624,6 +729,10 @@ export async function GET(request: NextRequest) {
         targetPageUrl: targetUrl,
         totalPoints: points.length,
         deadClicksCount,
+        scrollMilestones: [25, 50, 75, 90, 100].map((m) => ({
+          milestone: `${m}%`,
+          sessions: milestoneCounts[m].size,
+        })),
         availablePages: availablePages.map((p) => ({ pageUrl: p.pageUrl, pointsCount: p._count.pageUrl })),
         points,
       });
@@ -828,9 +937,384 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    // -------------------------------------------------------------------------
+    // 14. HARDWARE / PRODUCT ANALYTICS VIEW
+    // -------------------------------------------------------------------------
+    if (view === 'products') {
+      const productEvents = await prisma.trackingEvent.findMany({
+        where: {
+          timestamp: { gte: start, lte: end },
+          OR: [
+            { eventCategory: { in: ['product', 'download', 'conversion'] } },
+            {
+              eventName: {
+                in: [
+                  'product_view',
+                  'category_view',
+                  'datasheet_download',
+                  'file_download',
+                  'cart_add',
+                  'rfq_submit',
+                ],
+              },
+            },
+          ],
+        },
+        select: {
+          id: true,
+          eventName: true,
+          eventCategory: true,
+          eventLabel: true,
+          pageUrl: true,
+          metadataJson: true,
+          timestamp: true,
+        },
+        orderBy: { timestamp: 'desc' },
+        take: 1000,
+      });
+
+      const productMap = new Map<
+        string,
+        {
+          name: string;
+          pageUrl: string;
+          views: number;
+          downloads: number;
+          cartAdds: number;
+          lastSeen: Date;
+        }
+      >();
+      const categoryMap = new Map<string, { category: string; views: number; pageUrl: string }>();
+      let totalProductViews = 0;
+      let totalCategoryViews = 0;
+      let totalDownloads = 0;
+      let totalCartAdds = 0;
+
+      for (const ev of productEvents) {
+        let meta: Record<string, any> = {};
+        if (ev.metadataJson) {
+          try {
+            meta = JSON.parse(ev.metadataJson);
+          } catch {
+            meta = {};
+          }
+        }
+
+        const label =
+          (typeof meta.productName === 'string' && meta.productName) ||
+          (typeof meta.product === 'string' && meta.product) ||
+          ev.eventLabel ||
+          ev.pageUrl;
+
+        if (ev.eventName === 'category_view') {
+          totalCategoryViews += 1;
+          const catName =
+            (typeof meta.category === 'string' && meta.category) ||
+            ev.eventLabel ||
+            ev.pageUrl;
+          const curCat = categoryMap.get(catName) || {
+            category: catName,
+            views: 0,
+            pageUrl: ev.pageUrl,
+          };
+          curCat.views += 1;
+          categoryMap.set(catName, curCat);
+          continue;
+        }
+
+        const isView = ev.eventName === 'product_view';
+        const isDownload =
+          ev.eventName === 'datasheet_download' ||
+          ev.eventName === 'file_download' ||
+          ev.eventCategory === 'download';
+        const isCartAdd = ev.eventName === 'cart_add';
+
+        if (!isView && !isDownload && !isCartAdd) continue;
+
+        if (isView) totalProductViews += 1;
+        if (isDownload) totalDownloads += 1;
+        if (isCartAdd) totalCartAdds += 1;
+
+        const key = `${label}::${ev.pageUrl}`;
+        const existing = productMap.get(key) || {
+          name: label,
+          pageUrl: ev.pageUrl,
+          views: 0,
+          downloads: 0,
+          cartAdds: 0,
+          lastSeen: ev.timestamp,
+        };
+        if (isView) existing.views += 1;
+        if (isDownload) existing.downloads += 1;
+        if (isCartAdd) existing.cartAdds += 1;
+        if (ev.timestamp > existing.lastSeen) existing.lastSeen = ev.timestamp;
+        productMap.set(key, existing);
+      }
+
+      const topProducts = Array.from(productMap.values())
+        .sort((a, b) => b.views + b.downloads * 2 + b.cartAdds * 3 - (a.views + a.downloads * 2 + a.cartAdds * 3))
+        .slice(0, 25);
+
+      const topCategories = Array.from(categoryMap.values())
+        .sort((a, b) => b.views - a.views)
+        .slice(0, 15);
+
+      return NextResponse.json({
+        view: 'products',
+        dateRange: { start, end, range },
+        summary: {
+          totalProductViews,
+          totalCategoryViews,
+          totalDownloads,
+          totalCartAdds,
+        },
+        topProducts,
+        topCategories,
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. TRAFFIC SOURCES & ATTRIBUTION VIEW
+    // -------------------------------------------------------------------------
+    if (view === 'traffic') {
+      const [
+        totalSessions,
+        bySource,
+        byDevice,
+        byBrowser,
+        byOs,
+        utmSessions,
+        referrerSessions,
+      ] = await Promise.all([
+        prisma.session.count({ where: { startedAt: { gte: start, lte: end } } }),
+        prisma.session.groupBy({
+          by: ['trafficSource'],
+          where: { startedAt: { gte: start, lte: end } },
+          _count: { id: true },
+          orderBy: { _count: { id: 'desc' } },
+        }),
+        prisma.session.groupBy({
+          by: ['deviceType'],
+          where: { startedAt: { gte: start, lte: end } },
+          _count: { id: true },
+          orderBy: { _count: { id: 'desc' } },
+        }),
+        prisma.session.groupBy({
+          by: ['browser'],
+          where: { startedAt: { gte: start, lte: end } },
+          _count: { id: true },
+          orderBy: { _count: { id: 'desc' } },
+          take: 10,
+        }),
+        prisma.session.groupBy({
+          by: ['os'],
+          where: { startedAt: { gte: start, lte: end } },
+          _count: { id: true },
+          orderBy: { _count: { id: 'desc' } },
+          take: 10,
+        }),
+        prisma.session.groupBy({
+          by: ['utmSource', 'utmMedium', 'utmCampaign'],
+          where: {
+            startedAt: { gte: start, lte: end },
+            utmSource: { not: null },
+          },
+          _count: { id: true },
+          orderBy: { _count: { id: 'desc' } },
+          take: 20,
+        }),
+        prisma.session.groupBy({
+          by: ['referrer'],
+          where: {
+            startedAt: { gte: start, lte: end },
+            referrer: { not: null },
+          },
+          _count: { id: true },
+          orderBy: { _count: { id: 'desc' } },
+          take: 15,
+        }),
+      ]);
+
+      return NextResponse.json({
+        view: 'traffic',
+        dateRange: { start, end, range },
+        totalSessions,
+        sources: bySource.map((s) => ({
+          source: s.trafficSource || 'direct',
+          count: s._count.id,
+        })),
+        devices: byDevice.map((d) => ({
+          device: d.deviceType || 'desktop',
+          count: d._count.id,
+        })),
+        browsers: byBrowser.map((b) => ({
+          browser: b.browser || 'Unknown',
+          count: b._count.id,
+        })),
+        operatingSystems: byOs.map((o) => ({
+          os: o.os || 'Unknown',
+          count: o._count.id,
+        })),
+        campaigns: utmSessions.map((c) => ({
+          utmSource: c.utmSource || 'unknown',
+          utmMedium: c.utmMedium || '-',
+          utmCampaign: c.utmCampaign || '-',
+          count: c._count.id,
+        })),
+        referrers: referrerSessions
+          .filter((r) => r.referrer && r.referrer.trim().length > 0)
+          .map((r) => ({
+            referrer: r.referrer as string,
+            count: r._count.id,
+          })),
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 16. BROWSER & HARDWARE DIAGNOSTICS (Module 7.11 — Legitimate Capabilities Only)
+    // -------------------------------------------------------------------------
+    if (view === 'hardware') {
+      const [sessions, pageViewEvents] = await Promise.all([
+        prisma.session.findMany({
+          where: { startedAt: { gte: start, lte: end }, ...sessionDimWhere },
+          select: { deviceType: true, browser: true, os: true, visitorId: true },
+        }),
+        prisma.trackingEvent.findMany({
+          where: {
+            timestamp: { gte: start, lte: end },
+            eventName: 'page_view',
+            ...eventDimWhere,
+          },
+          select: { deviceType: true, metadataJson: true, sessionId: true },
+          take: 1500,
+        }),
+      ]);
+
+      const deviceMap = new Map<string, number>();
+      const browserMap = new Map<string, number>();
+      const osMap = new Map<string, number>();
+      for (const s of sessions) {
+        const dev = s.deviceType || 'desktop';
+        deviceMap.set(dev, (deviceMap.get(dev) || 0) + 1);
+        browserMap.set(s.browser || 'Unknown', (browserMap.get(s.browser || 'Unknown') || 0) + 1);
+        osMap.set(s.os || 'Unknown', (osMap.get(s.os || 'Unknown') || 0) + 1);
+      }
+
+      const resMap = new Map<string, number>();
+      const viewportMap = new Map<string, number>();
+      const connMap = new Map<string, number>();
+      const dprMap = new Map<string, number>();
+      const memMap = new Map<string, number>();
+      const cpuMap = new Map<string, number>();
+      const loadByDevice = new Map<string, { sum: number; count: number }>();
+
+      for (const ev of pageViewEvents) {
+        try {
+          const m = JSON.parse(ev.metadataJson || '{}');
+          if (m.screenRes) resMap.set(String(m.screenRes), (resMap.get(String(m.screenRes)) || 0) + 1);
+          if (m.viewport) viewportMap.set(String(m.viewport), (viewportMap.get(String(m.viewport)) || 0) + 1);
+          if (m.connectionType) connMap.set(String(m.connectionType), (connMap.get(String(m.connectionType)) || 0) + 1);
+          if (m.dpr) dprMap.set(`${m.dpr}x`, (dprMap.get(`${m.dpr}x`) || 0) + 1);
+          if (m.deviceMemoryGb) memMap.set(`${m.deviceMemoryGb} GB`, (memMap.get(`${m.deviceMemoryGb} GB`) || 0) + 1);
+          if (m.hardwareConcurrency) cpuMap.set(`${m.hardwareConcurrency} cores`, (cpuMap.get(`${m.hardwareConcurrency} cores`) || 0) + 1);
+          if (typeof m.loadTimeMs === 'number' && m.loadTimeMs > 0 && m.loadTimeMs < 60000) {
+            const dev = ev.deviceType || 'desktop';
+            const cur = loadByDevice.get(dev) || { sum: 0, count: 0 };
+            cur.sum += m.loadTimeMs;
+            cur.count += 1;
+            loadByDevice.set(dev, cur);
+          }
+        } catch {}
+      }
+
+      const toSortedArr = (m: Map<string, number>, limitCount = 10) =>
+        Array.from(m.entries())
+          .map(([label, count]) => ({ label, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, limitCount);
+
+      return NextResponse.json({
+        view: 'hardware',
+        totalSessions: sessions.length,
+        devices: toSortedArr(deviceMap),
+        browsers: toSortedArr(browserMap),
+        operatingSystems: toSortedArr(osMap),
+        screenResolutions: toSortedArr(resMap),
+        viewports: toSortedArr(viewportMap),
+        connections: toSortedArr(connMap),
+        devicePixelRatios: toSortedArr(dprMap),
+        deviceMemory: toSortedArr(memMap),
+        cpuConcurrency: toSortedArr(cpuMap),
+        avgLoadTimeByDevice: Array.from(loadByDevice.entries()).map(([device, d]) => ({
+          device,
+          avgLoadMs: Math.round(d.sum / d.count),
+          samples: d.count,
+        })),
+      });
+    }
+
     return NextResponse.json({ error: `Unknown analytics view: ${view}` }, { status: 400 });
   } catch (err: any) {
     console.error('Error fetching analytics stats:', err);
+    return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  const user = await authenticateRequest(request);
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  try {
+    const body = await request.json();
+    const { id, resolved, severity } = body;
+    if (!id) return NextResponse.json({ error: 'Error log ID required' }, { status: 400 });
+    const updated = await prisma.technicalErrorLog.update({
+      where: { id },
+      data: {
+        resolved: resolved !== undefined ? Boolean(resolved) : undefined,
+        severity: severity || undefined,
+      },
+    });
+    return NextResponse.json({ success: true, errorLog: updated });
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  const user = await authenticateRequest(request);
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  try {
+    const includeSubmissions =
+      request.nextUrl.searchParams.get('includeSubmissions') === 'true';
+
+    await prisma.$transaction([
+      prisma.trackingEvent.deleteMany({}),
+      prisma.pageVisit.deleteMany({}),
+      prisma.userJourney.deleteMany({}),
+      prisma.conversionLog.deleteMany({}),
+      prisma.formAnalytics.deleteMany({}),
+      prisma.searchAnalytics.deleteMany({}),
+      prisma.clickHeatmapPoint.deleteMany({}),
+      prisma.technicalErrorLog.deleteMany({}),
+      prisma.session.deleteMany({}),
+      prisma.visitor.deleteMany({}),
+      prisma.registeredFeature.updateMany({
+        data: { totalInteractions: 0, lastUsedAt: null },
+      }),
+      ...(includeSubmissions ? [prisma.formSubmission.deleteMany({})] : []),
+    ]);
+
+    return NextResponse.json({
+      success: true,
+      clearedAt: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    console.error('Error clearing analytics data:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }

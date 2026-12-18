@@ -7,6 +7,9 @@ import {
   generateOrganizationSchema,
   generateWebPageSchema,
 } from '@/lib/seo/schemaGenerator';
+import { getDbClients } from '@/lib/clients/getDbClients';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Clientele & Landmark Deployments | Neptune Automatic',
@@ -30,7 +33,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ClientelePage() {
+export default async function ClientelePage() {
+  const clients = await getDbClients();
   const organizationSchema = generateOrganizationSchema();
   const collectionSchema = generateWebPageSchema({
     pageType: 'CollectionPage',
@@ -52,7 +56,7 @@ export default function ClientelePage() {
       <JsonLdHead schema={collectionSchema} />
       <JsonLdHead schema={organizationSchema} />
       <JsonLdHead schema={breadcrumbSchema} />
-      <ClienteleView />
+      <ClienteleView initialClients={clients} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -12,6 +12,7 @@ import {
 import { getCategoryArticle } from '@/data/categoryArticlesData';
 import { useModal } from '@/context/ModalContext';
 import CrashRatedSinglePageView from './CrashRatedSinglePageView';
+import CategoryFaqSection from './CategoryFaqSection';
 
 interface Props {
   category: ProductCategory;
@@ -37,6 +38,16 @@ export default function CategoryDetailView({ category }: Props) {
 
   const [activeSubGroup, setActiveSubGroup] = useState<string>('All');
 
+  useEffect(() => {
+    if (typeof window !== 'undefined' && typeof (window as any).naplTrack === 'function') {
+      (window as any).naplTrack('category_view', {
+        categorySlug: category.categorySlug,
+        categoryName: category.categoryName,
+        division: category.division,
+      });
+    }
+  }, [category.categorySlug, category.categoryName, category.division]);
+
   if (category.categorySlug === 'crash-rated-barrier') {
     return <CrashRatedSinglePageView category={category} />;
   }
@@ -54,31 +65,48 @@ export default function CategoryDetailView({ category }: Props) {
       <div key={prod.slug} className="hardware-model-card">
         <div className="hardware-card-content">
           {/* Image wrap */}
-          <Link
-            href={`/products/${category.categorySlug}/${prod.slug}`}
-            className="hardware-card-img-wrap"
-            style={{ position: 'relative', textDecoration: 'none', cursor: 'pointer' }}
-            aria-label={`View ${prod.name}`}
-          >
-            <Image
-              src={displayImg}
-              alt={prod.name}
-              width={300}
-              height={220}
-              style={{ objectFit: 'contain', width: '100%', height: '100%' }}
-              loading="lazy"
-            />
-          </Link>
+          {prod.listingOnly ? (
+            <div className="hardware-card-img-wrap" style={{ position: 'relative' }}>
+              <Image
+                src={displayImg}
+                alt={prod.name}
+                width={300}
+                height={220}
+                style={{ objectFit: 'contain', width: '100%', height: '100%' }}
+                loading="lazy"
+              />
+            </div>
+          ) : (
+            <Link
+              href={`/products/${category.categorySlug}/${prod.slug}`}
+              className="hardware-card-img-wrap"
+              style={{ position: 'relative', textDecoration: 'none', cursor: 'pointer' }}
+              aria-label={`View ${prod.name}`}
+            >
+              <Image
+                src={displayImg}
+                alt={prod.name}
+                width={300}
+                height={220}
+                style={{ objectFit: 'contain', width: '100%', height: '100%' }}
+                loading="lazy"
+              />
+            </Link>
+          )}
 
           {/* Title & Description */}
           <div>
             <h3 className="hardware-card-title">
-              <Link
-                href={`/products/${category.categorySlug}/${prod.slug}`}
-                style={{ color: 'inherit', textDecoration: 'none' }}
-              >
-                {prod.name}
-              </Link>
+              {prod.listingOnly ? (
+                <span>{prod.name}</span>
+              ) : (
+                <Link
+                  href={`/products/${category.categorySlug}/${prod.slug}`}
+                  style={{ color: 'inherit', textDecoration: 'none' }}
+                >
+                  {prod.name}
+                </Link>
+              )}
             </h3>
             <p
               className="hardware-card-desc"
@@ -161,6 +189,16 @@ export default function CategoryDetailView({ category }: Props) {
                 <span className="coming-soon-badge">Coming Soon</span>
               </div>
             </>
+          ) : prod.listingOnly ? (
+            <button
+              type="button"
+              className="btn btn-accent"
+              onClick={() => openQuote(prod.name)}
+              title="Enquire Now"
+              style={{ flex: '1 1 100%', justifyContent: 'center' }}
+            >
+              <span>Enquire Now</span>
+            </button>
           ) : (
             <>
               <Link
@@ -181,29 +219,32 @@ export default function CategoryDetailView({ category }: Props) {
                 <span>Enquire Now</span>
               </button>
 
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() =>
-                  openDatasheet({
-                    productName: prod.name,
-                    modelCode: prod.modelCode,
-                    categoryName: category.categoryName,
-                    datasheetUrl: prod.brochureUrl,
-                    slug: prod.slug,
-                    categorySlug: category.categorySlug,
-                  })
-                }
-                title="Download Datasheet"
-                style={{ flex: '1 1 100%', justifyContent: 'center' }}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" style={{ flexShrink: 0 }}>
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                <span>Download Datasheet</span>
-              </button>
+              {category.categorySlug !== 'parking-guidance-solutions' &&
+                category.categorySlug !== 'parking-management-solutions' && (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() =>
+                      openDatasheet({
+                        productName: prod.name,
+                        modelCode: prod.modelCode,
+                        categoryName: category.categoryName,
+                        datasheetUrl: prod.brochureUrl,
+                        slug: prod.slug,
+                        categorySlug: category.categorySlug,
+                      })
+                    }
+                    title="Download Datasheet"
+                    style={{ flex: '1 1 100%', justifyContent: 'center' }}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" style={{ flexShrink: 0 }}>
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>Download Datasheet</span>
+                  </button>
+                )}
             </>
           )}
         </div>
@@ -227,10 +268,16 @@ export default function CategoryDetailView({ category }: Props) {
           <Link href="/">Home</Link>
           <span className="breadcrumb-separator">/</span>
           <Link href="/products">Products</Link>
-          <span className="breadcrumb-separator">/</span>
-          <Link href={`/products/${category.divisionSlug}`} style={{ color: 'var(--theme-text-muted)' }}>
-            {category.division}
-          </Link>
+          {category.divisionSlug &&
+            category.divisionSlug !== 'access-control' &&
+            category.divisionSlug !== category.categorySlug && (
+              <>
+                <span className="breadcrumb-separator">/</span>
+                <Link href={`/products/${category.divisionSlug}`} style={{ color: 'var(--theme-text-muted)' }}>
+                  {category.division}
+                </Link>
+              </>
+            )}
           {isMotorSubcategory && (
             <>
               <span className="breadcrumb-separator">/</span>
@@ -296,7 +343,7 @@ export default function CategoryDetailView({ category }: Props) {
             <h1
               className="force-white-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.2,
@@ -393,11 +440,8 @@ export default function CategoryDetailView({ category }: Props) {
         <section id="hardware-models" style={{ scrollMarginTop: '120px', marginBottom: '4rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
             <div>
-              <span className="prod-eyebrow" style={{ display: 'block', marginBottom: '0.25rem' }}>
-                Hardware Selection Matrix
-              </span>
               <h2 style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue)',
@@ -468,7 +512,7 @@ export default function CategoryDetailView({ category }: Props) {
                         />
                         <h3
                           style={{
-                            fontFamily: "'Lexend', sans-serif",
+                            fontFamily: "'IBM Plex Sans', sans-serif",
                             fontSize: 'clamp(1.15rem, 2vw, 1.45rem)',
                             fontWeight: 800,
                             color: 'var(--color-logo-blue)',
@@ -523,7 +567,7 @@ export default function CategoryDetailView({ category }: Props) {
             <div style={{ maxWidth: '920px', marginBottom: '2rem' }}>
               <h2
                 style={{
-                  fontFamily: "'Lexend', sans-serif",
+                  fontFamily: "'IBM Plex Sans', sans-serif",
                   fontSize: 'var(--site-h2-size)',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue)',
@@ -539,7 +583,8 @@ export default function CategoryDetailView({ category }: Props) {
               style={{
                 color: '#334155',
                 fontSize: '0.9625rem',
-                lineHeight: 1.75,
+                letterSpacing: 'var(--cds-body-02-letter-spacing, 0)',
+                lineHeight: 'var(--cds-body-02-line-height, 1.5)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '1.15rem',
@@ -566,7 +611,7 @@ export default function CategoryDetailView({ category }: Props) {
             marginTop: '3rem'
           }}>
             <h3 style={{
-              fontFamily: "'Lexend', sans-serif",
+              fontFamily: "'IBM Plex Sans', sans-serif",
               fontSize: '1.25rem',
               fontWeight: 700,
               color: 'var(--color-logo-blue)',
@@ -608,6 +653,12 @@ export default function CategoryDetailView({ category }: Props) {
             </div>
           </section>
         )}
+
+        {/* 6. Category-Specific FAQs (6 FAQs) */}
+        <CategoryFaqSection
+          categorySlug={category.categorySlug}
+          categoryName={category.categoryName}
+        />
       </div>
     </div>
   );

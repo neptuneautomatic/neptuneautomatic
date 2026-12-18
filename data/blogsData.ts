@@ -15,6 +15,13 @@ export interface BlogPost {
   image: string;
   excerpt: string;
   author: string;
+  authorProfile?: {
+    slug: string;
+    displayName: string;
+    photoUrl?: string | null;
+    designation?: string | null;
+    shortBio?: string | null;
+  } | null;
   originalUrl?: string;
   contentHtml: string;
   keyTakeaways?: string[];

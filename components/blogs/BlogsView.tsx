@@ -144,7 +144,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
             <h1
               className="force-white-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.2,
@@ -227,7 +227,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
                 border: 'none',
                 outline: 'none',
                 background: 'transparent',
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: '0.92rem',
                 color: '#1E293B',
                 padding: '0.55rem 0',
@@ -314,7 +314,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
               style={{
                 width: '100%',
                 padding: '0.75rem 2.5rem 0.75rem 7.4rem',
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: '0.88rem',
                 fontWeight: 700,
                 color: '#1E293B',
@@ -502,7 +502,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
                       {/* Title */}
                       <h2
                         style={{
-                          fontFamily: "'Lexend', sans-serif",
+                          fontFamily: "'IBM Plex Sans', sans-serif",
                           fontSize: 'var(--site-h3-size)',
                           fontWeight: 800,
                           lineHeight: 1.35,
@@ -524,8 +524,9 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
                       <p
                         style={{
                           fontSize: '0.875rem',
-                          color: '#475569',
-                          lineHeight: 1.6,
+                          color: '#000000',
+                          letterSpacing: 'var(--cds-body-02-letter-spacing, 0)',
+                          lineHeight: 'var(--cds-body-02-line-height, 1.5)',
                           marginBottom: '1.25rem',
                           display: '-webkit-box',
                           WebkitLineClamp: 3,
@@ -725,7 +726,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
             </div>
             <h3
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: '1.35rem',
                 fontWeight: 700,
                 color: '#1E293B',
@@ -734,7 +735,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
             >
               No blog articles match your search
             </h3>
-            <p style={{ color: '#64748B', fontSize: '0.95rem', maxWidth: '480px', margin: '0 auto 1.5rem auto' }}>
+            <p style={{ color: '#000000', fontSize: '0.95rem', maxWidth: '480px', margin: '0 auto 1.5rem auto' }}>
               We couldn&apos;t find any posts matching &ldquo;{searchQuery}&rdquo; in category &ldquo;{selectedCategory}&rdquo;.
               Try checking for spelling or searching for another keyword.
             </p>
@@ -778,7 +779,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
             <h2
               className="force-white-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 lineHeight: 1.25,
@@ -789,7 +790,7 @@ export default function BlogsView({ initialPosts = ALL_BLOG_POSTS }: Props) {
             >
               Consult with Neptune&apos;s Perimeter Security &amp; Smart Parking Specialists
             </h2>
-            <p style={{ fontSize: '0.95rem', color: '#CBD5E1', lineHeight: 1.6, margin: 0 }}>
+            <p style={{ fontSize: '0.95rem', color: '#CBD5E1', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', margin: 0 }}>
               Our senior automation architects review facility plans, vehicle turn radiuses, duty cycle calculations, and custom FASTag/ANPR software integrations for airports, metro transit, defense, and commercial projects across India.
             </p>
           </div>

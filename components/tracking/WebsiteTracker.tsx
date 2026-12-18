@@ -195,12 +195,28 @@ export default function WebsiteTracker() {
       if (key.startsWith('utm_')) utms[key] = val;
     });
 
+    // Collect legitimate browser environment diagnostics exposed by W3C APIs (zero fingerprinting)
+    const navAny = navigator as any;
+    const perfNav = typeof performance !== 'undefined' && performance.getEntriesByType
+      ? (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)
+      : undefined;
+    const loadTimeMs = perfNav && perfNav.loadEventEnd > 0
+      ? Math.round(perfNav.loadEventEnd - perfNav.startTime)
+      : undefined;
+
     // Record page_view
     trackEvent(
       'page_view',
       {
         ...utms,
         url: currentUrl,
+        screenRes: `${window.screen?.width || window.innerWidth}x${window.screen?.height || window.innerHeight}`,
+        viewport: `${window.innerWidth}x${window.innerHeight}`,
+        dpr: Number((window.devicePixelRatio || 1).toFixed(2)),
+        connectionType: navAny?.connection?.effectiveType || undefined,
+        deviceMemoryGb: typeof navAny?.deviceMemory === 'number' ? navAny.deviceMemory : undefined,
+        hardwareConcurrency: typeof navigator?.hardwareConcurrency === 'number' ? navigator.hardwareConcurrency : undefined,
+        loadTimeMs,
       },
       {},
       true

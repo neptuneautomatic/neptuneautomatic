@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { PRODUCT_CATEGORIES } from '../data/productsData';
 import { ALL_BLOG_POSTS, BLOG_CATEGORIES } from '../data/blogsData';
 import { CLIENTS_LIST } from '../data/clientsData';
+import { FEATURE_INVENTORY } from '../lib/tracking/eventRegistry';
 
 const prisma = new PrismaClient();
 
@@ -254,8 +255,52 @@ async function main() {
     }
   }
 
+  // Clean up legacy renamed/removed static category & product slugs if present
+  const legacyProductSlugs = [
+    'vacs-strong-arm-barrier',
+    'f-620-automatic-boom-barrier',
+    'faac-620-rapid-automatic-barrier',
+    'ncrb-k4-3',
+    'ncrb-k4-4',
+    'ncrb-k4-5',
+    'ncrb-k4-6',
+    'janus-management-system',
+  ];
+  await prisma.product.deleteMany({
+    where: { slug: { in: legacyProductSlugs } },
+  });
+
+  const legacyCategorySlugs = [
+    'SwingBarriers',
+    'vehicular-access-control',
+    'parking-management-system',
+    'traffic-signal-lights-flashing-lights',
+    'pedestrian-gates',
+    'automatic-rolling-shutters',
+    'vehicular-access-control-solution',
+    'swing-gate-operators',
+  ];
+  await prisma.product.deleteMany({
+    where: {
+      categorySlug: {
+        in: [
+          'automatic-rolling-shutters',
+          'vehicular-access-control-solution',
+          'swing-gate-operators',
+          'pedestrian-gates',
+        ],
+      },
+    },
+  });
+  await prisma.productCategory.deleteMany({
+    where: {
+      slug: { in: legacyCategorySlugs },
+      products: { none: {} },
+    },
+  });
+
   // --------------------------------------------------------------------------
-  // 4. BLOG CATEGORIES & ALL 36 BLOG POSTS
+  // 4. BLOG CATEGORIES & ALL BLOG POSTS
   // --------------------------------------------------------------------------
   console.log('👉 Seeding blog categories and posts...');
 
@@ -397,13 +442,6 @@ async function main() {
       status: 'published',
     },
     {
-      title: 'Video Showcase',
-      slug: 'videos',
-      template: 'full-width',
-      contentHtml: '<h1>Video Showcase</h1><p>Watch crash-rated physical impact tests, bollard deployments, and FASTag parking lanes in live operation.</p>',
-      status: 'published',
-    },
-    {
       title: 'Contact & Corporate Headquarters',
       slug: 'contact',
       template: 'contact',
@@ -419,7 +457,7 @@ async function main() {
     },
     {
       title: 'Terms and Conditions',
-      slug: 'terms',
+      slug: 'terms-and-conditions',
       template: 'default',
       contentHtml: '<h1>Terms and Conditions</h1><p>Official commercial supply, installation, warranty, and annual maintenance contract terms.</p>',
       status: 'published',
@@ -430,14 +468,7 @@ async function main() {
     const page = pagesData[i];
     await prisma.page.upsert({
       where: { slug: page.slug },
-      update: {
-        title: page.title,
-        template: page.template,
-        contentHtml: page.contentHtml,
-        status: page.status,
-        authorId: superAdmin.id,
-        orderIndex: i,
-      },
+      update: {},
       create: {
         title: page.title,
         slug: page.slug,
@@ -508,10 +539,9 @@ async function main() {
     { label: 'Executive Leadership', url: '/leadership/', order: 1 },
     { label: 'Client Landmark Deployments', url: '/clientele/', order: 2 },
     { label: 'Careers & Culture', url: '/careers/', order: 3 },
-    { label: 'Video Showcase', url: '/videos/', order: 4 },
-    { label: 'Engineering Blog & Whitepapers', url: '/blogs/', order: 5 },
-    { label: 'Privacy Policy', url: '/privacy-policy/', order: 6 },
-    { label: 'Terms & Conditions', url: '/terms/', order: 7 },
+    { label: 'Engineering Blog & Whitepapers', url: '/blogs/', order: 4 },
+    { label: 'Privacy Policy', url: '/privacy-policy/', order: 5 },
+    { label: 'Terms & Conditions', url: '/terms-and-conditions/', order: 6 },
   ];
 
   for (const item of footerItems) {
@@ -581,55 +611,6 @@ async function main() {
     }
   }
 
-  // Seed sample initial verified submissions
-  const sampleSubmissions = [
-    {
-      name: 'Col. Rajesh Sharma (Retd.)',
-      email: 'r.sharma@dlf-infra.in',
-      phone: '+91 98110 54321',
-      company: 'DLF CyberCity Developers',
-      subject: 'Hostile Vehicle Mitigation for CyberHub Phase 3',
-      message: 'Require site survey and official BOQ for 12 units of K12 crash-rated automatic hydraulic bollards with central master PLC control.',
-      sourcePage: '/products/automatic-bollards/',
-      status: 'pending',
-    },
-    {
-      name: 'Ananya Deshmukh',
-      email: 'ananya.d@gmrgroup.in',
-      phone: '+91 99201 88765',
-      company: 'GMR Airports Infrastructure',
-      subject: 'FASTag RFID Multi-Lane Parking System Upgrade',
-      message: 'Upgrading terminal 2 commercial parking lanes with integrated ANPR and FASTag ETC toll controllers. Need compliance datasheets.',
-      sourcePage: '/parking-management-systems/',
-      status: 'contacted',
-      internalNotes: 'Contacted on phone. CAD drawings sent by Senior Architect on Nov 10.',
-    },
-  ];
-
-  for (const s of sampleSubmissions) {
-    const existing = await prisma.formSubmission.findFirst({
-      where: { email: s.email, subject: s.subject },
-    });
-    if (!existing) {
-      await prisma.formSubmission.create({
-        data: {
-          formId: generalForm.id,
-          formSlug: 'contact-general',
-          name: s.name,
-          email: s.email,
-          phone: s.phone,
-          company: s.company,
-          subject: s.subject,
-          message: s.message,
-          dataJson: JSON.stringify(s),
-          sourcePage: s.sourcePage,
-          status: s.status,
-          internalNotes: s.internalNotes || null,
-        },
-      });
-    }
-  }
-
   // --------------------------------------------------------------------------
   // 9. WEBSITE SETTINGS & CONFIGURATION
   // --------------------------------------------------------------------------
@@ -638,19 +619,39 @@ async function main() {
   const settingsData = [
     // General
     { key: 'site_name', value: 'Neptune Automatic Pvt. Ltd.', group: 'general', isPublic: true },
-    { key: 'site_tagline', value: 'India’s Leading Provider of Access Automation & Perimeter Security', group: 'general', isPublic: true },
+    { key: 'site_title', value: 'Neptune Automatic Pvt. Ltd.', group: 'general', isPublic: true },
+    { key: 'site_tagline', value: 'India’s Premier Access Automation & Smart Parking Solutions', group: 'general', isPublic: true },
     { key: 'site_url', value: 'https://www.neptuneautomatic.com', group: 'general', isPublic: true },
-    { key: 'contact_email', value: 'info@neptuneautomatic.com', group: 'general', isPublic: true },
+    { key: 'contact_email', value: 'connect@neptuneautomatic.com', group: 'general', isPublic: true },
     { key: 'contact_phone', value: '+91 8010 807 000', group: 'general', isPublic: true },
-    { key: 'sales_phone', value: '+91 120 4567 890', group: 'general', isPublic: true },
-    { key: 'office_address', value: 'Sector 63, Noida, NCR, Uttar Pradesh - 201301, India', group: 'general', isPublic: true },
+    { key: 'sales_phone', value: '+91 95555 00300', group: 'general', isPublic: true },
+    {
+      key: 'contact_address',
+      value: 'Head Quarter : Sector 156, Noida, Uttar Pradesh 201304\nOffice : A-11, A Block, Sector 59, Noida, Uttar Pradesh 201309',
+      group: 'general',
+      isPublic: true,
+    },
+    { key: 'office_address', value: 'Sector 156, Noida, Uttar Pradesh 201304', group: 'general', isPublic: true },
+    { key: 'contact_hours', value: 'Mon - Sat: 9:00 AM - 6:30 PM IST', group: 'general', isPublic: true },
     { key: 'working_hours', value: 'Mon - Sat: 9:00 AM - 6:30 PM IST', group: 'general', isPublic: true },
-    { key: 'copyright_text', value: '© 2026 Neptune Automatic Pvt. Ltd. All Rights Reserved.', group: 'general', isPublic: true },
+    {
+      key: 'footer_copyright',
+      value: '© 2026 Neptune Automatic Pvt. Ltd. All rights reserved. ISO 9001:2015 Certified.',
+      group: 'general',
+      isPublic: true,
+    },
+    {
+      key: 'copyright_text',
+      value: '© 2026 Neptune Automatic Pvt. Ltd. All rights reserved. ISO 9001:2015 Certified.',
+      group: 'general',
+      isPublic: true,
+    },
 
     // Header & Appearance
-    { key: 'header_logo', value: '/assets/images/logo.png', group: 'header', isPublic: true },
-    { key: 'header_announcement_enabled', value: 'true', group: 'header', isPublic: true },
-    { key: 'header_announcement_text', value: '🚨 Pan-India Fast Track Deployment: K4/K12 Crash Bollards & FASTag RFID Plazas', group: 'header', isPublic: true },
+    { key: 'logo_url', value: '/assets/images/neptune-logo.png', group: 'header', isPublic: true },
+    { key: 'header_logo', value: '/assets/images/neptune-logo.png', group: 'header', isPublic: true },
+    { key: 'header_announcement_enabled', value: 'false', group: 'header', isPublic: true },
+    { key: 'header_announcement_text', value: 'Pan-India Fast Track Deployment: K4/K12 Crash Bollards & FASTag RFID Plazas', group: 'header', isPublic: true },
     { key: 'header_sticky_enabled', value: 'true', group: 'header', isPublic: true },
 
     // Branding Colors
@@ -660,10 +661,10 @@ async function main() {
     { key: 'brand_font_family', value: "'Lexend', sans-serif", group: 'branding', isPublic: true },
 
     // Social Media
-    { key: 'social_linkedin', value: 'https://www.linkedin.com/company/neptune-automatic/', group: 'footer', isPublic: true },
+    { key: 'social_linkedin', value: 'https://www.linkedin.com/company/neptune-automatic-pvt-ltd/', group: 'footer', isPublic: true },
     { key: 'social_facebook', value: 'https://www.facebook.com/neptuneautomatic/', group: 'footer', isPublic: true },
     { key: 'social_twitter', value: 'https://twitter.com/neptuneauto', group: 'footer', isPublic: true },
-    { key: 'social_youtube', value: 'https://www.youtube.com/@neptuneautomatic', group: 'footer', isPublic: true },
+    { key: 'social_youtube', value: 'https://www.youtube.com/@NeptuneAutomatic', group: 'footer', isPublic: true },
 
     // Technical Integrations
     { key: 'ga4_measurement_id', value: 'G-NEPTUNE2026', group: 'integrations', isPublic: false },
@@ -682,8 +683,68 @@ async function main() {
   for (const s of settingsData) {
     await prisma.websiteSetting.upsert({
       where: { key: s.key },
-      update: { value: s.value, group: s.group, isPublic: s.isPublic },
+      update: { group: s.group, isPublic: s.isPublic },
       create: s,
+    });
+  }
+
+  // Ensure sensitive OAuth/SMTP keys are never marked public
+  await prisma.websiteSetting.updateMany({
+    where: {
+      key: {
+        in: [
+          'google_client_id',
+          'google_client_secret',
+          'google_refresh_token',
+          'google_access_token',
+          'smtp_pass',
+          'mailer_type',
+          'google_redirect_uri',
+        ],
+      },
+    },
+    data: { isPublic: false },
+  });
+
+  // --------------------------------------------------------------------------
+  // 9B. REGISTERED TRACKING FEATURES & DEFAULT TRACKING SETTINGS
+  // --------------------------------------------------------------------------
+  console.log('👉 Seeding tracking features and default tracking settings...');
+  for (const feat of FEATURE_INVENTORY) {
+    await prisma.registeredFeature.upsert({
+      where: { featureKey: feat.featureKey },
+      update: {
+        name: feat.name,
+        category: feat.category,
+        pageOrPattern: feat.pageOrPattern,
+        expectedEvent: feat.expectedEvent,
+        description: feat.description,
+      },
+      create: {
+        featureKey: feat.featureKey,
+        name: feat.name,
+        category: feat.category,
+        pageOrPattern: feat.pageOrPattern,
+        expectedEvent: feat.expectedEvent,
+        description: feat.description,
+        isEnabled: true,
+      },
+    });
+  }
+
+  const defaultTrackingSettings = [
+    { key: 'tracking_enabled', value: 'true', description: 'Master toggle for frontend & API event tracking' },
+    { key: 'session_timeout_minutes', value: '30', description: 'Inactivity window before creating a new session' },
+    { key: 'retention_days', value: '365', description: 'Data retention duration in days' },
+    { key: 'anonymize_ip', value: 'true', description: 'One-way SHA-256 IP hashing' },
+    { key: 'excluded_paths', value: '/admin*, /api/admin*', description: 'Comma-separated path prefixes excluded from tracking' },
+    { key: 'dead_click_threshold', value: '2', description: 'Minimum rapid clicks on non-interactive elements' },
+  ];
+  for (const ts of defaultTrackingSettings) {
+    await prisma.trackingSetting.upsert({
+      where: { key: ts.key },
+      update: {},
+      create: ts,
     });
   }
 
@@ -722,7 +783,7 @@ async function main() {
     { sourceUrl: '/about-us/', targetUrl: '/why-neptune/', statusCode: 301 },
     { sourceUrl: '/boom-barrier/', targetUrl: '/products/automatic-boom-barrier/', statusCode: 301 },
     { sourceUrl: '/bollards/', targetUrl: '/products/automatic-bollards/', statusCode: 301 },
-    { sourceUrl: '/parking-system/', targetUrl: '/products/parking-management-system/', statusCode: 301 },
+    { sourceUrl: '/parking-system/', targetUrl: '/products/parking-management-solutions/', statusCode: 301 },
   ];
 
   for (const red of redirectsData) {
@@ -732,34 +793,6 @@ async function main() {
       create: red,
     });
   }
-
-  // --------------------------------------------------------------------------
-  // 11. AUDIT LOG INITIAL ENTRY
-  // --------------------------------------------------------------------------
-  console.log('👉 Recording database provisioning audit log...');
-  await prisma.auditLog.create({
-    data: {
-      userId: superAdmin.id,
-      userName: superAdmin.name,
-      action: 'SYSTEM_INITIALIZATION',
-      entityType: 'database',
-      detailsJson: JSON.stringify({
-        message: 'Database schema provisioned and initialized with 93 products, 20 categories, 36 blog posts, 101 clients, and default RBAC roles.',
-        version: '1.0.0',
-        timestamp: new Date().toISOString(),
-      }),
-    },
-  });
-
-  // Notification for dashboard
-  await prisma.notification.create({
-    data: {
-      title: 'CMS Database Initialized',
-      message: 'All 93 products, 36 articles, and 101 clients seeded successfully into SQLite / Prisma database.',
-      type: 'success',
-      link: '/admin',
-    },
-  });
 
   console.log('✅ Seeding completed successfully! Database is production-ready.');
 }

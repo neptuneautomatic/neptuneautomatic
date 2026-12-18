@@ -7,6 +7,10 @@ import {
   generateOrganizationSchema,
   generateWebPageSchema,
 } from '@/lib/seo/schemaGenerator';
+import { getCmsPageOverride } from '@/lib/cms/pageOverride';
+import CmsOverrideRenderer from '@/components/cms/CmsOverrideRenderer';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Careers at Neptune Automatic | Talent Network & Opportunities',
@@ -21,7 +25,8 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function CareersPage() {
+export default async function CareersPage({ searchParams }: { searchParams?: { preview?: string } }) {
+  const cmsOverride = await getCmsPageOverride('careers', searchParams?.preview === 'true');
   const organizationSchema = generateOrganizationSchema();
   const webPageSchema = generateWebPageSchema({
     pageType: 'WebPage',
@@ -43,7 +48,7 @@ export default function CareersPage() {
       <JsonLdHead schema={webPageSchema} />
       <JsonLdHead schema={organizationSchema} />
       <JsonLdHead schema={breadcrumbSchema} />
-      <CareersView />
+      {cmsOverride ? <CmsOverrideRenderer page={cmsOverride} /> : <CareersView />}
     </>
   );
 }

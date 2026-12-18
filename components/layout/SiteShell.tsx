@@ -12,11 +12,14 @@ import VideoModal from '@/components/modals/VideoModal';
 import FloatingActions from './FloatingActions';
 import AnimationOrchestrator from './AnimationOrchestrator';
 import { useModal } from '@/context/ModalContext';
+import { useSiteConfig } from '@/context/SiteConfigContext';
+import VisualPageRenderer from '@/components/admin/visual-builder/VisualPageRenderer';
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith('/admin');
   const { openDatasheet } = useModal();
+  const siteConfig = useSiteConfig();
 
   // Global listener for any datasheet/sheet/PDF download trigger in the DOM
   React.useEffect(() => {
@@ -68,13 +71,25 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <AnimationOrchestrator pathname={pathname} />
-      <Header />
+      {siteConfig.headerTemplateSections && siteConfig.headerTemplateSections.length > 0 ? (
+        <header className="site-header-custom">
+          <VisualPageRenderer sections={siteConfig.headerTemplateSections} />
+        </header>
+      ) : (
+        <Header />
+      )}
       <main id="main-content">
         <div key={pathname || 'root'} className="page-transition-enter">
           {children}
         </div>
       </main>
-      <Footer />
+      {siteConfig.footerTemplateSections && siteConfig.footerTemplateSections.length > 0 ? (
+        <footer className="site-footer-custom">
+          <VisualPageRenderer sections={siteConfig.footerTemplateSections} />
+        </footer>
+      ) : (
+        <Footer />
+      )}
       <QuoteModal />
       <DatasheetModal />
       <TenderCadModal />

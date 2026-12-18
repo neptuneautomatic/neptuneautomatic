@@ -7,6 +7,10 @@ import {
   generateBreadcrumbSchema,
   generateWebPageSchema,
 } from '@/lib/seo/schemaGenerator';
+import { getCmsPageOverride } from '@/lib/cms/pageOverride';
+import CmsOverrideRenderer from '@/components/cms/CmsOverrideRenderer';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Why Neptune Automatic | 20+ Years of Excellence | Parking, Security & Access Management',
@@ -22,7 +26,8 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function WhyNeptunePage() {
+export default async function WhyNeptunePage({ searchParams }: { searchParams?: { preview?: string } }) {
+  const cmsOverride = await getCmsPageOverride('why-neptune', searchParams?.preview === 'true');
   const organizationSchema = generateOrganizationSchema({
     description: 'Neptune Automatic’s 20+ year engineering legacy in high-security perimeter protection and parking technology in India.',
   });
@@ -48,7 +53,7 @@ export default function WhyNeptunePage() {
       <JsonLdHead schema={aboutPageSchema} />
       <JsonLdHead schema={organizationSchema} />
       <JsonLdHead schema={breadcrumbSchema} />
-      <WhyNeptuneView />
+      {cmsOverride ? <CmsOverrideRenderer page={cmsOverride} /> : <WhyNeptuneView />}
     </>
   );
 }

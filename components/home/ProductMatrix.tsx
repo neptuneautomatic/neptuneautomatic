@@ -81,7 +81,7 @@ const matrixData: Record<TabKey, { label: string; icon: React.ReactNode; items: 
         desc: 'Bi-directional electromechanical tripod turnstiles engineered for high-throughput passenger and employee access control.',
         imgSrc: '/assets/images/products/untitled-design-47.png',
         tabKey: 'pedestrian',
-        categorySlug: 'pedestrian-gates/tripod-turnstiles',
+        categorySlug: 'pedestrian-entrance-control/tripod-turnstiles',
       },
       {
         id: 'flap-barriers',
@@ -89,7 +89,7 @@ const matrixData: Record<TabKey, { label: string; icon: React.ReactNode; items: 
         desc: 'Retractable optical flap barriers with illuminated LED wings and precision anti-tailgating multi-sensor matrices.',
         imgSrc: '/assets/images/products/sb-202-compact.png',
         tabKey: 'pedestrian',
-        categorySlug: 'pedestrian-gates/flap-barrier',
+        categorySlug: 'pedestrian-entrance-control/flap-barrier',
       },
       {
         id: 'swing-barrier',
@@ -97,7 +97,7 @@ const matrixData: Record<TabKey, { label: string; icon: React.ReactNode; items: 
         desc: 'Architectural motorized glass swing barriers offering wide-lane ADA compliance and whisper-quiet brushless drives.',
         imgSrc: '/assets/images/products/speed-gate-st-303.png',
         tabKey: 'pedestrian',
-        categorySlug: 'pedestrian-gates/swing-barriers',
+        categorySlug: 'pedestrian-entrance-control/swing-barriers',
       },
       {
         id: 'full-height-turnstile',
@@ -105,7 +105,7 @@ const matrixData: Record<TabKey, { label: string; icon: React.ReactNode; items: 
         desc: 'Heavy-duty 304/316 stainless steel full-height security turnstiles built to eliminate tailgating at critical perimeter gates.',
         imgSrc: '/assets/images/products/full-height-turnstile-nep-536-1.png',
         tabKey: 'pedestrian',
-        categorySlug: 'pedestrian-gates/full-height-turnstile',
+        categorySlug: 'pedestrian-entrance-control/full-height-turnstile',
       },
       {
         id: 'p-gate',
@@ -113,7 +113,7 @@ const matrixData: Record<TabKey, { label: string; icon: React.ReactNode; items: 
         desc: 'Motorized stainless steel cylindrical and column P-Gates engineered for ADA wheelchair, trolley, and VIP corridor access.',
         imgSrc: '/assets/images/products/neptune-p-gate.png',
         tabKey: 'pedestrian',
-        categorySlug: 'pedestrian-gates/p-gate',
+        categorySlug: 'pedestrian-entrance-control/p-gate',
       },
     ],
   },
@@ -129,9 +129,9 @@ const matrixData: Record<TabKey, { label: string; icon: React.ReactNode; items: 
         id: 'bollards',
         title: 'Bollards',
         desc: 'Retractable crash-resistant hydraulic bollards tested and certified to stop hostile truck attacks at high-risk zones.',
-        imgSrc: '/assets/images/products/bollard-234.png.webp',
+        imgSrc: '/assets/images/products/bollard-234.png',
         tabKey: 'hvm',
-        categorySlug: 'vehicular-access-control/automatic-bollard',
+        categorySlug: 'premium-high-security-bollards',
       },
       {
         id: 'tyre-killer',
@@ -139,7 +139,7 @@ const matrixData: Record<TabKey, { label: string; icon: React.ReactNode; items: 
         desc: 'Heavy-duty electro-hydraulic spiked tyre deflators designed to disable unauthorized vehicles attempting forced entry.',
         imgSrc: '/assets/images/products/tyer-killer.png',
         tabKey: 'hvm',
-        categorySlug: 'vehicular-access-control/automatic-tyre-killer',
+        categorySlug: 'vehicular-access-control/hydraulic-electro-mechanical-tyre-killer',
       },
       {
         id: 'axle-breaker',
@@ -273,7 +273,6 @@ export default function ProductMatrix() {
       <div className="layout-container">
         <div className="section-header scroll-reveal">
           <div className="section-header-left">
-            <span className="section-eyebrow">Comprehensive Product Matrix</span>
             <h2 className="section-title">
               Engineered for Demanding Traffic &amp;<br />Security Environments
             </h2>
@@ -367,31 +366,6 @@ export default function ProductMatrix() {
                             </Link>
                           </h4>
                           <p className="matrix-card-desc">{item.desc}</p>
-                          {item.subcategories && item.subcategories.length > 0 && (
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '0.75rem' }}>
-                              {item.subcategories.map((sub) => (
-                                <Link
-                                  key={sub.href}
-                                  href={sub.href}
-                                  style={{
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '0.25rem',
-                                    padding: '0.25rem 0.65rem',
-                                    borderRadius: '9999px',
-                                    background: '#F1F5F9',
-                                    border: '1px solid #CBD5E1',
-                                    color: 'var(--color-logo-blue)',
-                                    fontSize: '0.75rem',
-                                    fontWeight: 700,
-                                    textDecoration: 'none',
-                                  }}
-                                >
-                                  <span>{sub.label}</span>
-                                </Link>
-                              ))}
-                            </div>
-                          )}
                           <div className="matrix-card-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <Link
                               href={`/products/${item.categorySlug}`}

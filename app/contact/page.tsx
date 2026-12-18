@@ -7,6 +7,10 @@ import {
   generateBreadcrumbSchema,
   generateWebPageSchema,
 } from '@/lib/seo/schemaGenerator';
+import { getCmsPageOverride } from '@/lib/cms/pageOverride';
+import CmsOverrideRenderer from '@/components/cms/CmsOverrideRenderer';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Contact Neptune Automatic | Headquarters & Regional Branch Offices',
@@ -21,7 +25,8 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams?: { preview?: string } }) {
+  const cmsOverride = await getCmsPageOverride('contact', searchParams?.preview === 'true');
   const organizationSchema = generateOrganizationSchema({
     description: 'Contact Neptune Automatic for industrial perimeter access automation, FASTag toll systems, and crash bollards across India.',
   });
@@ -47,7 +52,7 @@ export default function ContactPage() {
       <JsonLdHead schema={contactPageSchema} />
       <JsonLdHead schema={organizationSchema} />
       <JsonLdHead schema={breadcrumbSchema} />
-      <ContactView />
+      {cmsOverride ? <CmsOverrideRenderer page={cmsOverride} /> : <ContactView />}
     </>
   );
 }

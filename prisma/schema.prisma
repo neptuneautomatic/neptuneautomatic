@@ -32,6 +32,7 @@ model User {
   media             Media[]
   auditLogs         AuditLog[]
   sessions          LoginSession[]
+  authorProfile     AuthorProfile?
 }
 
 model Role {
@@ -91,8 +92,25 @@ model Page {
   customCss      String?
   customJs       String?
   featuredImage  String?
-  status         String         @default("published") // draft, published, scheduled, archived
+  status         String         @default("published") // draft, pending_review, published, scheduled, private, archived, trash
   visibility     String         @default("public")    // public, private, password
+  description    String?
+  headerVisible  Boolean        @default(true)
+  footerVisible  Boolean        @default(true)
+  sidebarVisible Boolean        @default(false)
+  contentWidth   String         @default("boxed")
+  fullWidth      Boolean        @default(false)
+  backgroundConfigJson String?
+  cssClass       String?
+  customFieldsJson String?
+  templateId     String?
+  seoScore       Int?
+  seoStatus      String         @default("not_analyzed")
+  lastEditorName String?
+  lockUserId     String?
+  lockUserName   String?
+  lockExpiresAt  DateTime?
+  deletedAt      DateTime?
   parentId       String?
   parent         Page?          @relation("PageHierarchy", fields: [parentId], references: [id])
   children       Page[]         @relation("PageHierarchy")
@@ -150,8 +168,22 @@ model Post {
   featuredImage  String?
   readTime       String         @default("5 min read")
   authorName     String         @default("Neptune Editorial")
-  status         String         @default("published") // draft, published, scheduled, archived
+  authorProfileId String?
+  authorProfile  AuthorProfile? @relation(fields: [authorProfileId], references: [id])
+  status         String         @default("published") // draft, pending_review, published, scheduled, private, archived, trash
   visibility     String         @default("public")
+  faqsJson       String?
+  relatedPostSlugsJson String?
+  relatedProductSlugsJson String?
+  downloadsJson  String?
+  customFieldsJson String?
+  seoScore       Int?
+  seoStatus      String         @default("not_analyzed")
+  lastEditorName String?
+  lockUserId     String?
+  lockUserName   String?
+  lockExpiresAt  DateTime?
+  deletedAt      DateTime?
   authorId       String?
   author         User?          @relation(fields: [authorId], references: [id])
   viewsCount     Int            @default(0)
@@ -163,6 +195,7 @@ model Post {
   revisions      PostRevision[]
   categories     PostCategory[]
   tags           PostTag[]
+  comments       BlogComment[]
 }
 
 model PostRevision {
@@ -206,13 +239,14 @@ model PostCategory {
 }
 
 model Tag {
-  id        String    @id @default(uuid())
-  name      String
-  slug      String    @unique
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id          String    @id @default(uuid())
+  name        String
+  slug        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
-  posts     PostTag[]
+  posts       PostTag[]
 }
 
 model PostTag {
@@ -247,9 +281,26 @@ model Product {
   imagesJson      String?          // JSON array of image URLs
   brochureUrl     String?
   datasheetUrl    String?
-  status          String           @default("published") // published, draft, archived
+  benefitsJson    String?          // JSON array of benefits
+  applicationsJson String?         // JSON array of applications
+  operatingInfo   String?
+  downloadsJson   String?          // JSON array of downloadable assets
+  relatedProductsJson String?
+  relatedCategoriesJson String?
+  enquiryConfigJson String?
+  faqsJson        String?
+  contentJson     String?          // Visual builder section override
+  customFieldsJson String?
+  templateId      String?
+  seoScore        Int?
+  seoStatus       String           @default("not_analyzed")
+  lastEditorName  String?
+  status          String           @default("published") // published, draft, pending_review, scheduled, private, archived, trash
   featured        Boolean          @default(false)
   orderIndex      Int              @default(0)
+  scheduledAt     DateTime?
+  publishedAt     DateTime?        @default(now())
+  deletedAt       DateTime?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
@@ -257,21 +308,29 @@ model Product {
 }
 
 model ProductCategory {
-  id                String    @id @default(uuid())
+  id                String            @id @default(uuid())
   name              String
-  slug              String    @unique
-  division          String    @default("Access Automation")
-  divisionSlug      String    @default("access-automation")
+  slug              String            @unique
+  division          String            @default("Access Automation")
+  divisionSlug      String            @default("access-automation")
+  parentId          String?
+  parent            ProductCategory?  @relation("ProductCategoryHierarchy", fields: [parentId], references: [id])
+  children          ProductCategory[] @relation("ProductCategoryHierarchy")
   title             String?
   h1                String?
   tagline           String?
   description       String?
   heroImage         String?
+  bannerImage       String?
   highlightsJson    String?   // JSON array of strings
   overviewSpecsJson String?   // JSON array of { key: string, value: string }
-  orderIndex        Int       @default(0)
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  slugHistoryJson   String?
+  contentJson       String?
+  seoScore          Int?
+  seoStatus         String            @default("not_analyzed")
+  orderIndex        Int               @default(0)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
   products          Product[]
 }
@@ -311,15 +370,27 @@ model Media {
   url          String       // Public accessible URL (/assets/uploads/...)
   altText      String?
   title        String?
-  caption      String?
-  description  String?
-  folder       String       @default("general")
-  uploadedById String?
-  uploadedBy   User?        @relation(fields: [uploadedById], references: [id])
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  caption          String?
+  description      String?
+  folder           String       @default("general")
+  optimizedWebpUrl String?
+  checksum         String?
+  isFavorite       Boolean      @default(false)
+  uploadedById     String?
+  uploadedBy       User?        @relation(fields: [uploadedById], references: [id])
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
-  usages       MediaUsage[]
+  usages           MediaUsage[]
+}
+
+model MediaFolder {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  parentId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model MediaUsage {
@@ -355,11 +426,14 @@ model MenuItem {
   parentId   String?
   parent     MenuItem?  @relation("MenuItemHierarchy", fields: [parentId], references: [id])
   children   MenuItem[] @relation("MenuItemHierarchy")
-  label      String
-  url        String
-  target     String     @default("_self") // _self, _blank
-  icon       String?
-  orderIndex Int        @default(0)
+  label          String
+  url            String
+  itemType       String     @default("custom") // page, product_category, product, blog_category, event, external, custom
+  target         String     @default("_self") // _self, _blank
+  icon           String?
+  isMegaMenu     Boolean    @default(false)
+  megaConfigJson String?
+  orderIndex     Int        @default(0)
   pageId     String?
   page       Page?      @relation(fields: [pageId], references: [id])
   productId  String?
@@ -382,6 +456,13 @@ model Form {
   submitButtonText        String           @default("Submit Enquiry")
   successMessage          String           @default("Thank you for your enquiry. Our engineering team will contact you shortly.")
   emailNotificationsJson  String?          // ["info@neptuneautomatic.com", "sales@..."]
+  redirectUrl             String?
+  notifyAdmin             Boolean          @default(true)
+  notifyVisitor           Boolean          @default(false)
+  visitorSubject          String?
+  visitorMessage          String?
+  rateLimitPerHour        Int              @default(20)
+  conditionalRulesJson    String?
   isSpamProtected         Boolean          @default(true)
   status                  String           @default("active")
   createdAt               DateTime         @default(now())
@@ -392,39 +473,47 @@ model Form {
 }
 
 model FormField {
-  id           String   @id @default(uuid())
-  formId       String
-  form         Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
-  label        String
-  name         String
-  fieldType    String   @default("text") // text, email, tel, textarea, select, checkbox, radio, file
-  placeholder  String?
-  defaultValue String?
-  isRequired   Boolean  @default(false)
-  optionsJson  String?  // JSON array for select/radio
-  orderIndex   Int      @default(0)
-  createdAt    DateTime @default(now())
+  id              String   @id @default(uuid())
+  formId          String
+  form            Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  label           String
+  name            String
+  fieldType       String   @default("text") // text, email, phone, number, textarea, select, multi_select, checkbox, radio, date, file, hidden, consent, html, submit
+  placeholder     String?
+  helpText        String?
+  defaultValue    String?
+  cssClass        String?
+  width           String   @default("full") // full, half, third
+  isRequired      Boolean  @default(false)
+  optionsJson     String?  // JSON array for select/radio/checkbox
+  validationJson  String?
+  conditionalJson String?
+  orderIndex      Int      @default(0)
+  createdAt       DateTime @default(now())
 }
 
 model FormSubmission {
-  id            String   @id @default(uuid())
-  formId        String?
-  form          Form?    @relation(fields: [formId], references: [id])
-  formSlug      String   @default("contact-general")
-  dataJson      String   // Full key-value dictionary of submitted fields
-  name          String?
-  email         String?
-  phone         String?
-  company       String?
-  subject       String?
-  message       String?
-  ipAddress     String?
-  userAgent     String?
-  sourcePage    String?
-  status        String   @default("pending") // pending, contacted, qualified, resolved, spam, archived
-  internalNotes String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id             String   @id @default(uuid())
+  formId         String?
+  form           Form?    @relation(fields: [formId], references: [id])
+  formSlug       String   @default("contact-general")
+  dataJson       String   // Full key-value dictionary of submitted fields
+  name           String?
+  email          String?
+  phone          String?
+  company        String?
+  subject        String?
+  message        String?
+  ipAddress      String?
+  userAgent      String?
+  sourcePage     String?
+  status         String   @default("pending") // pending, contacted, qualified, resolved, spam, archived
+  isRead         Boolean  @default(false)
+  assignedToId   String?
+  assignedToName String?
+  internalNotes  String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
 // ============================================================================
@@ -830,4 +919,432 @@ model TrackingSetting {
   description        String?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
+}
+
+// ============================================================================
+// 13. ADMIN LOGIN OTP SECURITY, IP/LOCATION LOGS & APPROVAL WORKFLOW
+// ============================================================================
+
+model LoginOtpChallenge {
+  id         String    @id @default(uuid())
+  userId     String
+  email      String
+  otpHash    String
+  salt       String
+  otpSentTo  String
+  ipAddress  String
+  location   String
+  userAgent  String?
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([email])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model LoginAccessRequest {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  status           String    @default("pending") // pending, approved, rejected
+  attemptCount     Int       @default(1)
+  lastIpAddress    String
+  lastLocation     String
+  lastUserAgent    String?
+  lastAttemptAt    DateTime  @default(now())
+  reviewedByUserId String?
+  reviewedByName   String?
+  reviewedAt       DateTime?
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status])
+  @@index([lastAttemptAt])
+}
+
+model LoginSecurityLog {
+  id        String   @id @default(uuid())
+  email     String
+  userId    String?
+  status    String   // otp_sent, otp_verified_login, otp_failed, failed_password, blocked_unregistered, blocked_inactive, admin_approved, admin_rejected
+  ipAddress String
+  location  String
+  userAgent String?
+  otpSentTo String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// 14. GOOGLE SEARCH CONSOLE, GA4 & GOOGLE ADS API DATA STORE
+// ============================================================================
+
+model GoogleIntegrationSnapshot {
+  id          String   @id @default(uuid())
+  platform    String   // gsc, ga4, ads
+  metricGroup String   // overview, daily, queries, pages, devices, countries, sitemaps, channels, events, realtime, campaigns, ad_groups, keywords
+  dateRange   String   @default("30d") // 7d, 28d, 30d, 90d, realtime
+  payloadJson String
+  fetchedAt   DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([platform, metricGroup, dateRange])
+  @@index([platform])
+  @@index([fetchedAt])
+}
+
+model GoogleIntegrationSyncLog {
+  id             String    @id @default(uuid())
+  platform       String    // all, gsc, ga4, ads
+  status         String    // success, partial, error
+  dateRange      String    @default("30d")
+  recordsFetched Int       @default(0)
+  errorMessage   String?
+  syncedByUserId String?
+  startedAt      DateTime  @default(now())
+  completedAt    DateTime?
+
+  @@index([platform])
+  @@index([startedAt])
+}
+
+// ============================================================================
+// 15. EVENTS, AUTHORS, BLOG COMMENTS & CUSTOM DYNAMIC FIELDS
+// ============================================================================
+
+model Event {
+  id                  String          @id @default(uuid())
+  slug                String          @unique
+  title               String
+  shortName           String
+  edition             String?
+  eventType           String          @default("exhibition") // exhibition, summit, webinar, launch, conference
+  timelineType        String          @default("upcoming")   // upcoming, past
+  statusLabel         String?
+  category            String          @default("Industrial Automation & Energy")
+  year                String          @default("2026")
+  dateLabel           String
+  isoDate             String?
+  endDate             String?
+  startTime           String?
+  venueName           String?
+  location            String
+  city                String?
+  state               String?
+  country             String          @default("India")
+  booth               String?
+  registrationUrl     String?
+  expectedAttendees   String?
+  ctaText             String?
+  featuredImage       String?
+  galleryImagesJson   String?
+  description         String
+  overviewHtml        String?
+  contentJson         String?         // Visual builder sections
+  achievementsJson    String?
+  productsShowcaseJson String?
+  recapHighlightsJson String?
+  boothPerksJson      String?
+  customFieldsJson    String?
+  status              String          @default("published") // draft, pending_review, published, scheduled, private, archived, trash
+  visibility          String          @default("public")
+  scheduledAt         DateTime?
+  publishedAt         DateTime?       @default(now())
+  seoScore            Int?
+  seoStatus           String          @default("not_analyzed")
+  lastEditorName      String?
+  deletedAt           DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  revisions           EventRevision[]
+}
+
+model EventRevision {
+  id             String   @id @default(uuid())
+  eventId        String
+  event          Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title          String
+  description    String?
+  overviewHtml   String?
+  contentJson    String?
+  authorName     String?
+  revisionNumber Int
+  createdAt      DateTime @default(now())
+}
+
+model AuthorProfile {
+  id              String   @id @default(uuid())
+  slug            String   @unique
+  fullName        String
+  displayName     String
+  photoUrl        String?
+  designation     String?
+  shortBio        String?
+  detailedBio     String?
+  email           String?
+  website         String?
+  linkedin        String?
+  facebook        String?
+  instagram       String?
+  twitter         String?
+  otherSocialsJson String?
+  seoTitle        String?
+  metaDescription String?
+  canonicalUrl    String?
+  schemaJson      String?
+  isActive        Boolean  @default(true)
+  userId          String?  @unique
+  user            User?    @relation(fields: [userId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  posts           Post[]
+}
+
+model BlogComment {
+  id              String        @id @default(uuid())
+  postId          String?
+  post            Post?         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postSlug        String
+  parentId        String?
+  parent          BlogComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies         BlogComment[] @relation("CommentReplies")
+  authorName      String
+  authorEmail     String
+  authorWebsite   String?
+  content         String
+  status          String        @default("pending") // pending, approved, rejected, spam, trash
+  ipAddress       String?
+  userAgent       String?
+  isAdminReply    Boolean       @default(false)
+  adminUserId     String?
+  adminAuthorName String?
+  notifiedVisitor Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([postSlug, status])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model CustomFieldGroup {
+  id                 String                  @id @default(uuid())
+  name               String
+  slug               String                  @unique
+  entityType         String                  // page, post, product, event, author, category
+  conditionField     String?
+  conditionOperator  String?
+  conditionValue     String?
+  orderIndex         Int                     @default(0)
+  isActive           Boolean                 @default(true)
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+
+  fields             CustomFieldDefinition[]
+}
+
+model CustomFieldDefinition {
+  id              String           @id @default(uuid())
+  groupId         String
+  group           CustomFieldGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  label           String
+  key             String
+  fieldType       String           // text, textarea, rich_text, number, date, time, datetime, url, email, image, gallery, file, select, multi_select, checkbox, radio, repeater, relationship, wysiwyg
+  placeholder     String?
+  defaultValue    String?
+  isRequired      Boolean          @default(false)
+  optionsJson     String?
+  conditionalJson String?
+  orderIndex      Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  values          CustomFieldValue[]
+
+  @@unique([groupId, key])
+}
+
+model CustomFieldValue {
+  id           String                @id @default(uuid())
+  definitionId String
+  definition   CustomFieldDefinition @relation(fields: [definitionId], references: [id], onDelete: Cascade)
+  entityType   String
+  entityId     String
+  valueJson    String
+  updatedAt    DateTime              @updatedAt
+
+  @@unique([definitionId, entityId])
+  @@index([entityType, entityId])
+}
+
+// ============================================================================
+// 16. VISUAL BUILDER TEMPLATES, SEO AUDIT HISTORY & LLMS.TXT
+// ============================================================================
+
+model BuilderTemplate {
+  id                    String                    @id @default(uuid())
+  name                  String
+  slug                  String                    @unique
+  templateType          String                    // page, section, widget, global_section, single_blog, blog_archive, single_product, product_archive, product_category, single_event, event_archive, author_archive, search_results, header, footer
+  category              String                    @default("general")
+  thumbnailUrl          String?
+  contentJson           String
+  cssContent            String?
+  displayConditionsJson String?
+  isGlobal              Boolean                   @default(false)
+  isDefault             Boolean                   @default(false)
+  status                String                    @default("published")
+  createdByName         String?
+  createdAt             DateTime                  @default(now())
+  updatedAt             DateTime                  @updatedAt
+
+  revisions             BuilderTemplateRevision[]
+}
+
+model BuilderTemplateRevision {
+  id             String          @id @default(uuid())
+  templateId     String
+  template       BuilderTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  contentJson    String
+  cssContent     String?
+  authorName     String?
+  revisionNumber Int
+  createdAt      DateTime        @default(now())
+}
+
+model SeoAuditRun {
+  id                  String          @id @default(uuid())
+  entityType          String          // page, post, product, event, category, tag, author
+  entityId            String
+  entitySlug          String
+  entityTitle         String
+  urlPath             String
+  status              String          // not_analyzed, insufficient_content, analyzed, failed
+  overallScore        Int?            // Nullable until genuinely analyzed
+  classification      String?
+  basicSeoScore       Int             @default(0)
+  contentScore        Int             @default(0)
+  imageScore          Int             @default(0)
+  internalLinkScore   Int             @default(0)
+  externalLinkScore   Int             @default(0)
+  technicalScore      Int             @default(0)
+  schemaScore         Int             @default(0)
+  socialScore         Int             @default(0)
+  passedChecks        Int             @default(0)
+  warningChecks       Int             @default(0)
+  failedChecks        Int             @default(0)
+  unavailableChecks   Int             @default(0)
+  wordCount           Int             @default(0)
+  readabilityScore    Int?
+  summaryJson         String?
+  analyzedByName      String?
+  createdAt           DateTime        @default(now())
+
+  issues              SeoAuditIssue[]
+
+  @@index([entityType, entitySlug])
+  @@index([createdAt])
+}
+
+model SeoAuditIssue {
+  id               String      @id @default(uuid())
+  runId            String
+  run              SeoAuditRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  checkKey         String
+  checkName        String
+  category         String
+  result           String      // passed, warning, failed, not_applicable, unable_to_analyze
+  severity         String      // critical, high, medium, low, passed
+  score            Float       @default(0)
+  maxScore         Float       @default(0)
+  affectedUrl      String?
+  affectedElement  String?
+  explanation      String
+  recommendation   String?
+  autoFixAvailable Boolean     @default(false)
+  fixType          String?
+  isResolved       Boolean     @default(false)
+  createdAt        DateTime    @default(now())
+
+  @@index([runId])
+  @@index([severity, result])
+}
+
+model LlmsTxtVersion {
+  id               String    @id @default(uuid())
+  versionNumber    Int
+  mode             String    @default("auto") // auto, manual
+  content          String
+  sizeBytes        Int
+  validationStatus String    @default("valid") // valid, warning, invalid
+  validationErrors String?
+  status           String    @default("draft") // draft, published, archived
+  liveUrl          String?
+  liveHttpStatus   Int?
+  liveVerifiedAt   DateTime?
+  publishedAt      DateTime?
+  createdByName    String?
+  createdAt        DateTime  @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ConversionFunnel {
+  id               String   @id @default(uuid())
+  name             String
+  description      String?
+  stepsJson        String   // JSON array of { label, eventName, pageUrlPattern }
+  deviceFilter     String?
+  sourceFilter     String?
+  conversionWindow Int      @default(30) // days
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model AnalyticsFilterPreset {
+  id          String   @id @default(uuid())
+  name        String
+  module      String   @default("analytics")
+  userId      String?
+  filtersJson String
+  createdAt   DateTime @default(now())
+}
+
+model DashboardPreference {
+  id        String   @id @default(uuid())
+  userId    String
+  scope     String   // dashboard_widgets, table_columns_pages, table_columns_posts, etc.
+  prefsJson String
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, scope])
+}
+
+model SystemRevision {
+  id             String   @id @default(uuid())
+  entityType     String   // product, event, author, template, header_footer, global_design, llms_txt, category
+  entityId       String
+  title          String?
+  changeSummary  String?
+  previousJson   String?
+  newJson        String?
+  authorId       String?
+  authorName     String?
+  revisionNumber Int      @default(1)
+  createdAt      DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
 }

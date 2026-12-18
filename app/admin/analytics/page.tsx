@@ -4,6 +4,11 @@ import React, { useEffect, useState, useCallback, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { adminFetch } from '@/lib/adminApi';
+import {
+  AiSpecialistInteractivePanel,
+  CustomFunnelBuilderPanel,
+  HardwareEnvironmentPanel,
+} from '@/components/admin/analytics/AnalyticsSuiteWidgets';
 
 type AnalyticsTab =
   | 'overview'
@@ -16,6 +21,7 @@ type AnalyticsTab =
   | 'heatmaps'
   | 'forms'
   | 'search'
+  | 'hardware'
   | 'products'
   | 'ai'
   | 'funnels'
@@ -37,6 +43,17 @@ function AdminAnalyticsPageInner() {
   }, [searchParams]);
 
   const [range, setRange] = useState('30d');
+  const [customStart, setCustomStart] = useState('');
+  const [customEnd, setCustomEnd] = useState('');
+  const [comparePrev, setComparePrev] = useState(false);
+  const [deviceFilter, setDeviceFilter] = useState('all');
+  const [sourceFilter, setSourceFilter] = useState('all');
+  const [browserFilter, setBrowserFilter] = useState('all');
+  const [landingFilter, setLandingFilter] = useState('');
+  const [searchFilter, setSearchFilter] = useState('');
+  const [livePaused, setLivePaused] = useState(false);
+  const [liveIntervalMs, setLiveIntervalMs] = useState(6000);
+  const [presets, setPresets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -52,6 +69,7 @@ function AdminAnalyticsPageInner() {
   // Coverage & Settings State
   const [settingsData, setSettingsData] = useState<any>(null);
   const [savingSettings, setSavingSettings] = useState(false);
+  const [resettingTelemetry, setResettingTelemetry] = useState(false);
   const [settingsForm, setSettingsForm] = useState({
     tracking_enabled: 'true',
     session_timeout_minutes: '30',
@@ -68,7 +86,29 @@ function AdminAnalyticsPageInner() {
     try {
       setLoading(true);
       setErrorMsg('');
-      const res = await adminFetch(`/api/tracking/stats/?view=${activeTab === 'funnels' ? 'conversions' : activeTab}&range=${range}&pageUrl=${encodeURIComponent(heatmapPageUrl)}`);
+      if (activeTab === 'live') {
+        await fetchLive();
+        return;
+      }
+      if (activeTab === 'settings') {
+        await fetchSettings();
+        return;
+      }
+      const qs = new URLSearchParams({
+        view: activeTab === 'funnels' ? 'conversions' : activeTab,
+        range,
+        pageUrl: heatmapPageUrl,
+      });
+      if (range === 'custom' && customStart) qs.set('startDate', customStart);
+      if (range === 'custom' && customEnd) qs.set('endDate', customEnd);
+      if (comparePrev) qs.set('comparePrev', '1');
+      if (deviceFilter !== 'all') qs.set('deviceType', deviceFilter);
+      if (sourceFilter !== 'all') qs.set('trafficSource', sourceFilter);
+      if (browserFilter !== 'all') qs.set('browser', browserFilter);
+      if (landingFilter.trim()) qs.set('landingPage', landingFilter.trim());
+      if (searchFilter.trim()) qs.set('search', searchFilter.trim());
+
+      const res = await adminFetch(`/api/tracking/stats/?${qs.toString()}`);
       if (res.ok) {
         const json = await res.json();
         setData(json);
@@ -81,7 +121,7 @@ function AdminAnalyticsPageInner() {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, range, heatmapPageUrl]);
+  }, [activeTab, range, customStart, customEnd, comparePrev, deviceFilter, sourceFilter, browserFilter, landingFilter, searchFilter, heatmapPageUrl]);
 
   // Fetch Live Activity
   const fetchLive = async () => {
@@ -122,19 +162,56 @@ function AdminAnalyticsPageInner() {
     }
   }, [activeTab, range, fetchData]);
 
+  useEffect(() => {
+    adminFetch('/api/tracking/funnels/')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.presets) setPresets(d.presets);
+      })
+      .catch(() => {});
+  }, []);
+
   // Live polling interval for Live tab
   useEffect(() => {
+    if (livePaused) return;
     const interval = setInterval(() => {
       fetchLive();
       if (activeTab === 'live') {
         fetchData();
       }
-    }, 6000);
+    }, liveIntervalMs);
     return () => clearInterval(interval);
-  }, [activeTab, fetchData]);
+  }, [activeTab, fetchData, livePaused, liveIntervalMs]);
+
+  const handleSavePreset = async () => {
+    const presetName = window.prompt('Save current analytics filter combination as:');
+    if (!presetName?.trim()) return;
+    const res = await adminFetch('/api/tracking/funnels/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'save_preset',
+        name: presetName.trim(),
+        filters: { range, deviceFilter, sourceFilter, browserFilter, landingFilter },
+      }),
+    });
+    if (res.ok) {
+      const d = await res.json();
+      if (d.preset) setPresets((p) => [d.preset, ...p]);
+    }
+  };
+
+  const handleResolveError = async (id: string, resolved: boolean) => {
+    const res = await adminFetch('/api/tracking/stats/', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, resolved }),
+    });
+    if (res.ok) fetchData();
+  };
 
   // Handle Export
-  const handleExport = async (type: string, format: 'csv' | 'json') => {
+  const handleExport = async (type: string, format: 'csv' | 'json' | 'xls') => {
     try {
       setExporting(true);
       const url = `/api/tracking/export/?type=${type}&format=${format}`;
@@ -180,6 +257,30 @@ function AdminAnalyticsPageInner() {
     }
   };
 
+  // Reset / Clear Telemetry Data
+  const handleResetTelemetry = async () => {
+    if (!window.confirm('Clear all recorded telemetry events, sessions, visitors, heatmaps, and search logs? Only new live activity will be tracked afterward.')) {
+      return;
+    }
+    try {
+      setResettingTelemetry(true);
+      const res = await adminFetch('/api/tracking/stats/', {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        alert('All telemetry data cleared. Only live activity will be recorded from now on.');
+        fetchSettings();
+        fetchData();
+      } else {
+        alert('Failed to clear telemetry data');
+      }
+    } catch (e) {
+      alert('Error clearing telemetry data');
+    } finally {
+      setResettingTelemetry(false);
+    }
+  };
+
   return (
     <div style={{ paddingBottom: '3rem' }}>
       {/* =======================================================================
@@ -207,17 +308,21 @@ function AdminAnalyticsPageInner() {
             {[
               { id: 'today', label: 'Today' },
               { id: 'yesterday', label: 'Yesterday' },
-              { id: '7d', label: '7 Days' },
-              { id: '30d', label: '30 Days' },
-              { id: '90d', label: '90 Days' },
+              { id: '7d', label: '7D' },
+              { id: '14d', label: '14D' },
+              { id: '30d', label: '30D' },
+              { id: '90d', label: '90D' },
+              { id: 'this_month', label: 'This Month' },
+              { id: 'prev_month', label: 'Prev Month' },
+              { id: 'custom', label: 'Custom' },
             ].map((r) => (
               <button
                 key={r.id}
                 type="button"
                 onClick={() => setRange(r.id)}
                 style={{
-                  padding: '5px 12px',
-                  fontSize: '0.78rem',
+                  padding: '5px 10px',
+                  fontSize: '0.75rem',
                   fontWeight: range === r.id ? 700 : 500,
                   backgroundColor: range === r.id ? '#01358B' : 'transparent',
                   color: range === r.id ? '#FFFFFF' : '#64748B',
@@ -247,9 +352,123 @@ function AdminAnalyticsPageInner() {
             disabled={exporting}
             className="admin-btn admin-btn-secondary admin-btn-sm"
           >
-            {exporting ? 'Exporting...' : '📥 Export CSV'}
+            {exporting ? 'Exporting...' : 'CSV'}
           </button>
+
+          <button
+            type="button"
+            onClick={() => handleExport(activeTab === 'visitors' ? 'visitors' : activeTab === 'sessions' ? 'sessions' : 'events', 'xls')}
+            disabled={exporting}
+            className="admin-btn admin-btn-secondary admin-btn-sm"
+          >
+            Excel
+          </button>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="admin-btn admin-btn-secondary admin-btn-sm"
+          >
+            Print / PDF
+          </button>
+
+          <Link
+            href="/admin/integrations"
+            className="admin-btn admin-btn-primary admin-btn-sm"
+            style={{ textDecoration: 'none' }}
+          >
+            Google Analytics
+          </Link>
         </div>
+      </div>
+
+      {/* Common Cross-Section Analytics Filter Toolbar */}
+      <div className="admin-card" style={{ padding: '0.75rem 1rem', marginBottom: '1rem', display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
+        {range === 'custom' && (
+          <>
+            <input type="date" className="admin-input" value={customStart} onChange={(e) => setCustomStart(e.target.value)} style={{ width: 145 }} />
+            <input type="date" className="admin-input" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} style={{ width: 145 }} />
+          </>
+        )}
+        <select value={deviceFilter} onChange={(e) => setDeviceFilter(e.target.value)} className="admin-select" style={{ width: 135 }}>
+          <option value="all">All Devices</option>
+          <option value="desktop">Desktop</option>
+          <option value="mobile">Mobile</option>
+          <option value="tablet">Tablet</option>
+        </select>
+        <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} className="admin-select" style={{ width: 145 }}>
+          <option value="all">All Sources</option>
+          <option value="direct">Direct</option>
+          <option value="organic">Organic</option>
+          <option value="referral">Referral</option>
+          <option value="social">Social</option>
+          <option value="paid">Paid Ads</option>
+          <option value="email">Email</option>
+        </select>
+        <select value={browserFilter} onChange={(e) => setBrowserFilter(e.target.value)} className="admin-select" style={{ width: 135 }}>
+          <option value="all">All Browsers</option>
+          <option value="Chrome">Chrome</option>
+          <option value="Edge">Edge</option>
+          <option value="Safari">Safari</option>
+          <option value="Firefox">Firefox</option>
+        </select>
+        <input
+          type="text"
+          className="admin-input"
+          placeholder="Filter landing / search..."
+          value={landingFilter}
+          onChange={(e) => setLandingFilter(e.target.value)}
+          style={{ width: 185 }}
+        />
+        <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.76rem', fontWeight: 600 }}>
+          <input type="checkbox" checked={comparePrev} onChange={(e) => setComparePrev(e.target.checked)} />
+          Compare Prev Period
+        </label>
+        <button type="button" onClick={handleSavePreset} className="admin-btn admin-btn-secondary admin-btn-sm">
+          Save Preset
+        </button>
+        {presets.length > 0 && (
+          <select
+            className="admin-select"
+            style={{ width: 150 }}
+            defaultValue=""
+            onChange={(e) => {
+              const p = presets.find((x) => x.id === e.target.value);
+              if (p) {
+                try {
+                  const cfg = JSON.parse(p.filtersJson);
+                  if (cfg.range) setRange(cfg.range);
+                  if (cfg.deviceFilter) setDeviceFilter(cfg.deviceFilter);
+                  if (cfg.sourceFilter) setSourceFilter(cfg.sourceFilter);
+                  if (cfg.browserFilter) setBrowserFilter(cfg.browserFilter);
+                  if (cfg.landingFilter !== undefined) setLandingFilter(cfg.landingFilter);
+                } catch {}
+              }
+            }}
+          >
+            <option value="">Load Preset ({presets.length})</option>
+            {presets.map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+        )}
+        {(deviceFilter !== 'all' || sourceFilter !== 'all' || browserFilter !== 'all' || landingFilter || searchFilter || comparePrev) && (
+          <button
+            type="button"
+            onClick={() => {
+              setDeviceFilter('all');
+              setSourceFilter('all');
+              setBrowserFilter('all');
+              setLandingFilter('');
+              setSearchFilter('');
+              setComparePrev(false);
+            }}
+            className="admin-btn admin-btn-secondary admin-btn-sm"
+            style={{ color: '#DC2626' }}
+          >
+            Clear Filters
+          </button>
+        )}
       </div>
 
       {/* =======================================================================
@@ -277,7 +496,8 @@ function AdminAnalyticsPageInner() {
           { id: 'heatmaps', label: '🎯 Click & Scroll' },
           { id: 'forms', label: '📝 Form Analytics' },
           { id: 'search', label: '🔍 Search Analytics' },
-          { id: 'products', label: '🛠️ Hardware Analytics' },
+          { id: 'hardware', label: '💻 Hardware Analytics' },
+          { id: 'products', label: '🛠️ Product Engagement' },
           { id: 'ai', label: '🤖 AI Specialist' },
           { id: 'funnels', label: '⚡ Conversion Funnels' },
           { id: 'traffic', label: '🚦 Traffic Sources' },
@@ -519,7 +739,17 @@ function AdminAnalyticsPageInner() {
             <div className="admin-card">
               <div className="admin-card-header">
                 <h3 className="admin-card-title">Real-Time Event Stream (Telemetry Ticker)</h3>
-                <span style={{ fontSize: '0.75rem', color: '#16A34A', fontWeight: 600 }}>Auto-Refreshing</span>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <select value={liveIntervalMs} onChange={(e) => setLiveIntervalMs(Number(e.target.value))} className="admin-select" style={{ padding: '3px 8px', fontSize: '0.74rem' }}>
+                    <option value={3000}>3s refresh</option>
+                    <option value={6000}>6s refresh</option>
+                    <option value={15000}>15s refresh</option>
+                    <option value={30000}>30s refresh</option>
+                  </select>
+                  <button type="button" onClick={() => setLivePaused(!livePaused)} className="admin-btn admin-btn-secondary admin-btn-sm">
+                    {livePaused ? '▶ Resume' : '⏸ Pause'}
+                  </button>
+                </div>
               </div>
               <div style={{ maxHeight: '440px', overflowY: 'auto', padding: '0.75rem 1.25rem' }}>
                 {liveData?.recentEvents?.map((e: any) => (
@@ -587,8 +817,9 @@ function AdminAnalyticsPageInner() {
                       </td>
                       <td style={{ fontSize: '0.8rem' }}>
                         {v.deviceType} • {v.browser}
+                        {v.os ? <div style={{ fontSize: '0.71rem', color: '#64748B' }}>{v.os}{v.country ? ` · ${v.country}` : ''}</div> : null}
                       </td>
-                      <td style={{ fontSize: '0.8rem', color: '#475569', maxWidth: '200px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <td style={{ fontSize: '0.8rem', color: '#475569' }}>
                         {v.initialLandingPage || '/'}
                       </td>
                       <td style={{ fontWeight: 700 }}>{v.totalSessions}</td>
@@ -675,8 +906,8 @@ function AdminAnalyticsPageInner() {
                 <tbody>
                   {data?.sessions?.map((s: any) => (
                     <tr key={s.id}>
-                      <td style={{ fontFamily: 'monospace', fontSize: '0.8rem', fontWeight: 600, color: '#01358B' }}>
-                        {s.sessionId.substring(0, 18)}...
+                      <td style={{ fontFamily: 'monospace', fontSize: '0.74rem', fontWeight: 600, color: '#01358B' }}>
+                        {s.sessionId}
                       </td>
                       <td style={{ textTransform: 'capitalize' }}>{s.trafficSource}</td>
                       <td style={{ fontSize: '0.8rem', color: '#475569' }}>{s.landingPage}</td>
@@ -722,6 +953,22 @@ function AdminAnalyticsPageInner() {
               <span style={{ fontSize: '0.75rem', color: '#64748B' }}>Chronological visitor paths from landing to exit or enquiry</span>
             </div>
             <div style={{ padding: '1.25rem' }}>
+              {(data?.pageFlows || []).length > 0 && (
+                <div style={{ marginBottom: '1.25rem', padding: '1rem', backgroundColor: '#F8FAFC', borderRadius: 10, border: '1px solid #E2E8F0' }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#01358b', marginBottom: '0.6rem' }}>
+                    Most Common Page-to-Page Transitions
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.5rem' }}>
+                    {data.pageFlows.map((pf: any) => (
+                      <div key={pf.transition} style={{ display: 'flex', justifyContent: 'space-between', backgroundColor: '#fff', padding: '0.45rem 0.7rem', borderRadius: 6, border: '1px solid #E2E8F0', fontSize: '0.78rem' }}>
+                        <span style={{ fontWeight: 600 }}>{pf.transition}</span>
+                        <span className="admin-badge admin-badge-primary">{pf.count}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {data?.journeys?.map((j: any) => (
                 <div
                   key={j.id}
@@ -735,7 +982,7 @@ function AdminAnalyticsPageInner() {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                      <span style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0F172A' }}>Session: {j.sessionId.substring(0, 16)}...</span>
+                      <span style={{ fontWeight: 800, fontSize: '0.82rem', color: '#0F172A', fontFamily: 'monospace' }}>Session: {j.sessionId}</span>
                       <span className={`admin-badge ${j.isConverted ? 'admin-badge-success' : 'admin-badge-secondary'}`}>
                         {j.isConverted ? `✓ Converted (${j.conversionType})` : 'Exploratory'}
                       </span>
@@ -946,9 +1193,19 @@ function AdminAnalyticsPageInner() {
             </div>
 
             <div style={{ padding: '1.25rem' }}>
-              <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '1rem', fontSize: '0.82rem' }}>
+              <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '1rem', fontSize: '0.82rem', flexWrap: 'wrap', alignItems: 'center' }}>
                 <div>Total Recorded Clicks: <strong>{data?.totalPoints ?? 0}</strong></div>
                 <div style={{ color: '#DC2626' }}>Dead Clicks Detected: <strong>{data?.deadClicksCount ?? 0}</strong></div>
+                {data?.scrollMilestones && (
+                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <span style={{ fontWeight: 700, color: '#01358b' }}>Scroll Depth:</span>
+                    {data.scrollMilestones.map((ms: any) => (
+                      <span key={ms.milestone} className="admin-badge admin-badge-primary">
+                        {ms.milestone}: {ms.sessions} sess
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Responsive Normalized Heatmap Canvas Simulation */}
@@ -1129,10 +1386,11 @@ function AdminAnalyticsPageInner() {
       )}
 
       {/* =======================================================================
-          TAB 11: AI SPECIALIST CHATBOT ANALYTICS
+          TAB 11: AI SPECIALIST & CHATBOT ANALYTICS
           ======================================================================= */}
       {activeTab === 'ai' && (
         <div>
+          <AiSpecialistInteractivePanel rangeDays={range === '7d' ? 7 : range === '14d' ? 14 : range === '90d' ? 90 : range === 'today' ? 1 : 30} />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
             <div className="admin-card" style={{ padding: '1.25rem' }}>
               <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748B' }}>CHAT SESSIONS OPENED</div>
@@ -1195,10 +1453,11 @@ function AdminAnalyticsPageInner() {
       )}
 
       {/* =======================================================================
-          TAB 12: CONVERSION FUNNELS
+          TAB 12: CONVERSION FUNNELS (CUSTOM + DEFAULT)
           ======================================================================= */}
       {activeTab === 'funnels' && (
         <div>
+          <CustomFunnelBuilderPanel deviceFilter={deviceFilter} sourceFilter={sourceFilter} />
           <div className="admin-card" style={{ marginBottom: '1.5rem' }}>
             <div className="admin-card-header">
               <h3 className="admin-card-title">5-Stage Turnkey Conversion Funnel</h3>
@@ -1239,6 +1498,202 @@ function AdminAnalyticsPageInner() {
       )}
 
       {/* =======================================================================
+          TAB 10B: HARDWARE & BROWSER ENVIRONMENT ANALYTICS (MODULE 7.11)
+          ======================================================================= */}
+      {activeTab === 'hardware' && <HardwareEnvironmentPanel data={data} />}
+
+      {/* =======================================================================
+          TAB 11B: PRODUCT ENGAGEMENT ANALYTICS
+          ======================================================================= */}
+      {activeTab === 'products' && (
+        <div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+            <div className="admin-card">
+              <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Product Views</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0F172A', marginTop: '0.25rem' }}>{data?.summary?.totalProductViews ?? 0}</div>
+            </div>
+            <div className="admin-card">
+              <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Category Views</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0F172A', marginTop: '0.25rem' }}>{data?.summary?.totalCategoryViews ?? 0}</div>
+            </div>
+            <div className="admin-card">
+              <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Datasheet Downloads</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#2563EB', marginTop: '0.25rem' }}>{data?.summary?.totalDownloads ?? 0}</div>
+            </div>
+            <div className="admin-card">
+              <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Cart / RFQ Adds</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#16A34A', marginTop: '0.25rem' }}>{data?.summary?.totalCartAdds ?? 0}</div>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.5rem' }}>
+            <div className="admin-card">
+              <div className="admin-card-header">
+                <h3 className="admin-card-title">Live Hardware &amp; Product Engagement</h3>
+              </div>
+              <div className="admin-table-container">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Product / Hardware</th>
+                      <th>Views</th>
+                      <th>Datasheets</th>
+                      <th>Cart / RFQ Adds</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(!data?.topProducts || data.topProducts.length === 0) ? (
+                      <tr><td colSpan={4} style={{ textAlign: 'center', color: '#94A3B8', padding: '2rem' }}>No live product interactions recorded yet.</td></tr>
+                    ) : (
+                      data.topProducts.map((p: any, idx: number) => (
+                        <tr key={`${p.name}-${idx}`}>
+                          <td>
+                            <div style={{ fontWeight: 600, color: '#0F172A' }}>{p.name}</div>
+                            <div style={{ fontSize: '0.72rem', color: '#64748B' }}>{p.pageUrl}</div>
+                          </td>
+                          <td>{p.views}</td>
+                          <td><span className="admin-badge admin-badge-primary">{p.downloads}</span></td>
+                          <td><span className="admin-badge admin-badge-success">{p.cartAdds}</span></td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="admin-card">
+              <div className="admin-card-header">
+                <h3 className="admin-card-title">Category Traffic</h3>
+              </div>
+              <div className="admin-table-container">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th>Views</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(!data?.topCategories || data.topCategories.length === 0) ? (
+                      <tr><td colSpan={2} style={{ textAlign: 'center', color: '#94A3B8', padding: '2rem' }}>No category views recorded yet.</td></tr>
+                    ) : (
+                      data.topCategories.map((c: any, idx: number) => (
+                        <tr key={`${c.category}-${idx}`}>
+                          <td style={{ fontWeight: 600 }}>{c.category}</td>
+                          <td><span className="admin-badge admin-badge-primary">{c.views}</span></td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =======================================================================
+          TAB 12: TRAFFIC SOURCES & ATTRIBUTION
+          ======================================================================= */}
+      {activeTab === 'traffic' && (
+        <div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.5rem', marginBottom: '1.5rem' }}>
+            <div className="admin-card">
+              <div className="admin-card-header">
+                <h3 className="admin-card-title">Acquisition Channels</h3>
+                <span className="admin-badge admin-badge-primary">{data?.totalSessions ?? 0} sessions</span>
+              </div>
+              <div className="admin-table-container">
+                <table className="admin-table">
+                  <thead>
+                    <tr><th>Source</th><th>Sessions</th></tr>
+                  </thead>
+                  <tbody>
+                    {(!data?.sources || data.sources.length === 0) ? (
+                      <tr><td colSpan={2} style={{ textAlign: 'center', color: '#94A3B8', padding: '1.5rem' }}>No live sessions yet.</td></tr>
+                    ) : (
+                      data.sources.map((s: any) => (
+                        <tr key={s.source}>
+                          <td style={{ textTransform: 'capitalize', fontWeight: 600 }}>{s.source}</td>
+                          <td><span className="admin-badge admin-badge-primary">{s.count}</span></td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="admin-card">
+              <div className="admin-card-header">
+                <h3 className="admin-card-title">Devices &amp; Browsers</h3>
+              </div>
+              <div className="admin-table-container">
+                <table className="admin-table">
+                  <thead>
+                    <tr><th>Device</th><th>Sessions</th></tr>
+                  </thead>
+                  <tbody>
+                    {(!data?.devices || data.devices.length === 0) ? (
+                      <tr><td colSpan={2} style={{ textAlign: 'center', color: '#94A3B8', padding: '1.5rem' }}>No device data yet.</td></tr>
+                    ) : (
+                      data.devices.map((d: any) => (
+                        <tr key={d.device}>
+                          <td style={{ textTransform: 'capitalize', fontWeight: 600 }}>{d.device}</td>
+                          <td><span className="admin-badge admin-badge-success">{d.count}</span></td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div className="admin-card">
+            <div className="admin-card-header">
+              <h3 className="admin-card-title">UTM Campaigns &amp; Referrers</h3>
+            </div>
+            <div className="admin-table-container">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Source / Referrer</th>
+                    <th>Medium</th>
+                    <th>Campaign</th>
+                    <th>Sessions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(!data?.campaigns || data.campaigns.length === 0) && (!data?.referrers || data.referrers.length === 0) ? (
+                    <tr><td colSpan={4} style={{ textAlign: 'center', color: '#94A3B8', padding: '2rem' }}>No campaign or external referrer telemetry recorded yet.</td></tr>
+                  ) : (
+                    <>
+                      {(data?.campaigns || []).map((c: any, i: number) => (
+                        <tr key={`utm-${i}`}>
+                          <td style={{ fontWeight: 600 }}>{c.utmSource}</td>
+                          <td>{c.utmMedium}</td>
+                          <td>{c.utmCampaign}</td>
+                          <td><span className="admin-badge admin-badge-primary">{c.count}</span></td>
+                        </tr>
+                      ))}
+                      {(data?.referrers || []).map((r: any, i: number) => (
+                        <tr key={`ref-${i}`}>
+                          <td colSpan={3} style={{ fontWeight: 500 }}>{r.referrer}</td>
+                          <td><span className="admin-badge admin-badge-secondary">{r.count}</span></td>
+                        </tr>
+                      ))}
+                    </>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =======================================================================
           TAB 13: TECHNICAL ERROR MONITORING
           ======================================================================= */}
       {activeTab === 'errors' && (
@@ -1256,6 +1711,7 @@ function AdminAnalyticsPageInner() {
                     <th>Error Message</th>
                     <th>Page URL</th>
                     <th>Occurrences</th>
+                    <th>Status / Triage</th>
                     <th>Last Seen</th>
                   </tr>
                 </thead>
@@ -1273,12 +1729,25 @@ function AdminAnalyticsPageInner() {
                       </td>
                       <td style={{ fontSize: '0.8rem', color: '#64748B' }}>{err.pageUrl}</td>
                       <td style={{ fontWeight: 700 }}>{err.occurrenceCount}</td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => handleResolveError(err.id, !err.resolved)}
+                          className="admin-btn admin-btn-secondary admin-btn-sm"
+                          style={{
+                            backgroundColor: err.resolved ? '#DCFCE7' : '#FEF3C7',
+                            color: err.resolved ? '#15803D' : '#B45309',
+                          }}
+                        >
+                          {err.resolved ? 'Resolved ✓ (Reopen)' : 'Open (Mark Resolved)'}
+                        </button>
+                      </td>
                       <td style={{ fontSize: '0.75rem', color: '#94A3B8' }}>{new Date(err.lastSeenAt).toLocaleString()}</td>
                     </tr>
                   ))}
                   {(!data?.errors || data.errors.length === 0) && (
                     <tr>
-                      <td colSpan={6} style={{ textAlign: 'center', padding: '2rem', color: '#16A34A', fontWeight: 600 }}>
+                      <td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#16A34A', fontWeight: 600 }}>
                         ✓ Zero client-side or API runtime errors detected in this period.
                       </td>
                     </tr>
@@ -1364,6 +1833,16 @@ function AdminAnalyticsPageInner() {
               >
                 {savingSettings ? 'Saving...' : 'Save Telemetry Configuration'}
               </button>
+
+              <button
+                type="button"
+                onClick={handleResetTelemetry}
+                disabled={resettingTelemetry}
+                className="admin-btn admin-btn-secondary"
+                style={{ width: '100%', marginTop: '0.75rem', borderColor: '#FCA5A5', color: '#DC2626' }}
+              >
+                {resettingTelemetry ? 'Clearing Telemetry...' : 'Clear / Reset Live Telemetry'}
+              </button>
             </div>
           </div>
 
@@ -1372,10 +1851,22 @@ function AdminAnalyticsPageInner() {
             <div className="admin-card-header">
               <h3 className="admin-card-title">Tracking Coverage Monitor</h3>
               <div className="admin-badge admin-badge-success">
-                {settingsData?.overallCoveragePercent ?? 100}% COVERAGE
+                {settingsData?.overallCoveragePercent ?? 0}% COVERAGE
               </div>
             </div>
             <div style={{ padding: '1.25rem' }}>
+              {settingsData?.health && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem', padding: '0.75rem', backgroundColor: '#F8FAFC', borderRadius: 8, marginBottom: '1rem', fontSize: '0.78rem' }}>
+                  <div><strong>Published CMS Pages:</strong> {settingsData.health.publishedCmsPages}</div>
+                  <div><strong>Tracked URLs (7d):</strong> {settingsData.health.observedTrackedUrls7d}</div>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <strong>Last Event Received:</strong>{' '}
+                    {settingsData.health.lastEventReceivedAt
+                      ? `${settingsData.health.lastEventName} at ${new Date(settingsData.health.lastEventReceivedAt).toLocaleString()}`
+                      : 'No events received yet'}
+                  </div>
+                </div>
+              )}
               <p style={{ fontSize: '0.8rem', color: '#64748B', margin: '0 0 1rem 0' }}>
                 Automated health audit validating live database event activity against registered interactive website features.
               </p>

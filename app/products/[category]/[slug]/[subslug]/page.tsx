@@ -14,6 +14,7 @@ import {
   buildCategoryJsonLd,
   buildProductBreadcrumbJsonLd,
   buildProductDetailJsonLd,
+  buildCategoryFaqJsonLd,
 } from '@/lib/seo/productSchemaHelper';
 
 export const dynamic = 'force-dynamic';
@@ -73,11 +74,13 @@ export default async function NestedSubCategoryPage({ params }: PageProps) {
         { name: getParentCategoryBySlug(params.slug)?.name || params.slug, url: `/products/${params.category}/${params.slug}/` },
         { name: mergedCat.categoryName },
       ]);
+      const faqSchema = buildCategoryFaqJsonLd(mergedCat.categorySlug, mergedCat.categoryName);
       return (
         <>
           <JsonLdHead schema={categorySchema} />
           <JsonLdHead schema={breadcrumbSchema} />
           <CategoryDetailView category={mergedCat} />
+          <JsonLdHead schema={faqSchema} />
         </>
       );
     }

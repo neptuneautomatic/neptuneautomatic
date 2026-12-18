@@ -3,11 +3,18 @@ import { prisma } from '@/lib/prisma';
 import { authenticateRequest } from '@/lib/auth';
 import { createAuditLog } from '@/lib/audit';
 import { broadcastNewBlogToSubscribers } from '@/lib/newsletter';
+import { revalidateSite } from '@/lib/revalidateSite';
+import { canPublishContent } from '@/lib/security/roles';
 
 export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const user = await authenticateRequest(request);
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const post = await prisma.post.findFirst({
       where: {
@@ -23,9 +30,10 @@ export async function GET(
         author: {
           select: { id: true, name: true, email: true },
         },
+        authorProfile: true,
         revisions: {
           orderBy: { revisionNumber: 'desc' },
-          take: 10,
+          take: 20,
         },
       },
     });
@@ -75,6 +83,13 @@ export async function PUT(
       categoryIds,
       tags,
       authorName,
+      authorProfileId,
+      scheduledAt,
+      faqs,
+      relatedPostSlugs,
+      relatedProductSlugs,
+      downloads,
+      customFields,
       seo,
     } = body;
 
@@ -115,6 +130,17 @@ export async function PUT(
       finalSlug = slug;
     }
 
+    let targetStatus = status !== undefined ? status : existingPost.status;
+    if ((targetStatus === 'published' || targetStatus === 'scheduled') && !canPublishContent(user)) {
+      targetStatus = 'pending_review';
+    }
+
+    let resolvedAuthorName = authorName !== undefined ? authorName : existingPost.authorName;
+    if (authorProfileId) {
+      const ap = await prisma.authorProfile.findUnique({ where: { id: authorProfileId } });
+      if (ap) resolvedAuthorName = ap.displayName;
+    }
+
     const updated = await prisma.post.update({
       where: { id: existingPost.id },
       data: {
@@ -122,13 +148,22 @@ export async function PUT(
         slug: finalSlug,
         excerpt: excerpt !== undefined ? excerpt : existingPost.excerpt,
         contentHtml: targetContentHtml !== undefined ? targetContentHtml : existingPost.contentHtml,
-        contentJson: contentJson !== undefined ? (contentJson ? JSON.stringify(contentJson) : null) : existingPost.contentJson,
+        contentJson: contentJson !== undefined ? (contentJson ? (typeof contentJson === 'string' ? contentJson : JSON.stringify(contentJson)) : null) : existingPost.contentJson,
         keyTakeaways: keyTakeaways !== undefined ? (typeof keyTakeaways === 'string' ? keyTakeaways : (keyTakeaways ? JSON.stringify(keyTakeaways) : null)) : existingPost.keyTakeaways,
         featuredImage: featuredImage !== undefined ? featuredImage : existingPost.featuredImage,
         readTime: targetReadTime !== undefined ? targetReadTime : existingPost.readTime,
-        status: status !== undefined ? status : existingPost.status,
-        authorName: authorName !== undefined ? authorName : existingPost.authorName,
-        publishedAt: status === 'published' && existingPost.status !== 'published' ? new Date() : existingPost.publishedAt,
+        status: targetStatus,
+        authorName: resolvedAuthorName,
+        authorProfileId: authorProfileId !== undefined ? authorProfileId || null : existingPost.authorProfileId,
+        faqsJson: faqs !== undefined ? JSON.stringify(faqs) : existingPost.faqsJson,
+        relatedPostSlugsJson: relatedPostSlugs !== undefined ? JSON.stringify(relatedPostSlugs) : existingPost.relatedPostSlugsJson,
+        relatedProductSlugsJson: relatedProductSlugs !== undefined ? JSON.stringify(relatedProductSlugs) : existingPost.relatedProductSlugsJson,
+        downloadsJson: downloads !== undefined ? JSON.stringify(downloads) : existingPost.downloadsJson,
+        customFieldsJson: customFields !== undefined ? JSON.stringify(customFields) : existingPost.customFieldsJson,
+        scheduledAt: targetStatus === 'scheduled' && scheduledAt ? new Date(scheduledAt) : targetStatus === 'published' ? null : existingPost.scheduledAt,
+        publishedAt: targetStatus === 'published' && existingPost.status !== 'published' ? new Date() : existingPost.publishedAt,
+        deletedAt: targetStatus === 'trash' ? new Date() : targetStatus ? null : existingPost.deletedAt,
+        lastEditorName: user.name,
       },
     });
 
@@ -227,6 +262,8 @@ export async function PUT(
       }).catch((err) => console.error('[Newsletter] Broadcast error:', err));
     }
 
+    revalidateSite([`/blogs/${updated.slug}`]);
+
     return NextResponse.json({ success: true, post: updated });
   } catch (error: any) {
     console.error('Update post error:', error);
@@ -259,6 +296,8 @@ export async function DELETE(
       entityId: params.id,
       details: { title: post.title, slug: post.slug },
     });
+
+    revalidateSite([`/blogs/${post.slug}`]);
 
     return NextResponse.json({ success: true, message: 'Post deleted successfully' });
   } catch (error: any) {

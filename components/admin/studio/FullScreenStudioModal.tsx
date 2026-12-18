@@ -307,7 +307,7 @@ export default function FullScreenStudioModal({
         color: '#F8FAFC',
         display: 'flex',
         flexDirection: 'column',
-        fontFamily: "'Lexend', -apple-system, sans-serif",
+        fontFamily: "'IBM Plex Sans', -apple-system, sans-serif",
         overflow: 'hidden',
       }}
     >

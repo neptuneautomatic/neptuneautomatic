@@ -779,8 +779,9 @@ function SubmissionsContent() {
                 <th>Phone / WhatsApp</th>
                 <th>City / Region</th>
                 <th>Inquiry Subject / Topic</th>
-                <th>Message Preview</th>
+                <th>Message</th>
                 <th>Source Origin</th>
+                <th>All Captured Variables</th>
                 <th>Status</th>
                 <th style={{ textAlign: 'center', minWidth: '120px' }}>Actions</th>
               </tr>
@@ -807,6 +808,7 @@ function SubmissionsContent() {
                 <th>Selected Hardware / BOM</th>
                 <th>Sector / Application</th>
                 <th>Scope Requirement</th>
+                <th>All Captured Variables</th>
                 <th>Lead Status</th>
                 <th style={{ textAlign: 'center', minWidth: '125px' }}>Actions</th>
               </tr>
@@ -831,6 +833,7 @@ function SubmissionsContent() {
                 <th>Phone / WhatsApp</th>
                 <th>Subject / BOM Summary</th>
                 <th>City &amp; State</th>
+                <th>All Captured Variables</th>
                 <th>Lead Status</th>
                 <th style={{ textAlign: 'center', minWidth: '125px' }}>Actions</th>
               </tr>
@@ -912,6 +915,13 @@ function SubmissionsContent() {
                 const rfqRef = dataObj?.ref || (isRfq ? `RFQ-NAPL-${sub.id.slice(0, 6).toUpperCase()}` : `SUB-${sub.id.slice(0, 6).toUpperCase()}`);
                 const hasConversation = Array.isArray(dataObj?.conversation) && dataObj.conversation.length > 0;
                 const isSelected = selectedIds.includes(sub.id);
+                const skipVarKeys = new Set([
+                  'name', 'fullName', 'email', 'phone', 'mobile', 'company', 'organization',
+                  'subject', 'message', 'items', 'conversation', 'formSlug', 'formCode',
+                ]);
+                const extraVarEntries = Object.entries(dataObj || {}).filter(
+                  ([k, v]) => !skipVarKeys.has(k) && v !== undefined && v !== null && String(v).trim() !== ''
+                );
 
                 return (
                   <tr
@@ -993,24 +1003,40 @@ function SubmissionsContent() {
                         </td>
 
                         {/* Inquiry Subject */}
-                        <td style={{ maxWidth: '240px' }}>
-                          <span style={{ fontWeight: 700, color: '#0F172A', fontSize: '0.78rem' }} title={subject}>
-                            {subject.length > 38 ? `${subject.slice(0, 38)}...` : subject}
+                        <td style={{ minWidth: '180px' }}>
+                          <span style={{ fontWeight: 700, color: '#0F172A', fontSize: '0.78rem' }}>
+                            {subject}
                           </span>
                         </td>
 
-                        {/* Message Preview */}
-                        <td style={{ maxWidth: '280px' }}>
-                          <span style={{ fontSize: '0.76rem', color: '#475569' }} title={messageText}>
-                            {messageText ? (messageText.length > 50 ? `${messageText.slice(0, 50)}...` : messageText) : <span style={{ color: '#94A3B8' }}>-</span>}
+                        {/* Full Message */}
+                        <td style={{ minWidth: '220px' }}>
+                          <span style={{ fontSize: '0.77rem', color: '#475569' }}>
+                            {messageText || <span style={{ color: '#94A3B8' }}>-</span>}
                           </span>
                         </td>
 
                         {/* Source Origin */}
-                        <td style={{ whiteSpace: 'nowrap' }}>
+                        <td>
                           <span style={{ fontSize: '0.72rem', backgroundColor: '#F1F5F9', color: '#334155', padding: '0.15rem 0.45rem', borderRadius: 4, fontFamily: 'monospace' }}>
                             {sub.sourcePage || '/contact'}
                           </span>
+                        </td>
+
+                        {/* Complete Dynamic Variables */}
+                        <td style={{ minWidth: '220px' }}>
+                          {extraVarEntries.length === 0 ? (
+                            <span style={{ color: '#94A3B8', fontSize: '0.74rem' }}>None</span>
+                          ) : (
+                            <div className="var-chips-wrap">
+                              {extraVarEntries.map(([vk, vv]) => (
+                                <span key={vk} className="var-chip">
+                                  <strong>{vk}:</strong>{' '}
+                                  <span>{typeof vv === 'object' ? JSON.stringify(vv) : String(vv)}</span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </td>
                       </>
                     ) : typeFilter === 'product-enquiry' ? (
@@ -1111,20 +1137,36 @@ function SubmissionsContent() {
                               ))}
                             </div>
                           ) : (
-                            <span style={{ fontSize: '0.76rem', color: '#475569' }} title={subject}>
-                              {subject.length > 34 ? `${subject.slice(0, 34)}...` : subject}
+                            <span style={{ fontSize: '0.76rem', color: '#475569' }}>
+                              {subject}
                             </span>
                           )}
                         </td>
 
                         {/* Sector / Application */}
-                        <td style={{ whiteSpace: 'nowrap', color: '#475569', fontSize: '0.76rem' }}>
+                        <td style={{ color: '#475569', fontSize: '0.76rem' }}>
                           {application !== '-' ? application : <span style={{ color: '#94A3B8' }}>-</span>}
                         </td>
 
                         {/* Scope Requirement */}
-                        <td style={{ whiteSpace: 'nowrap', color: '#475569', fontSize: '0.76rem' }}>
+                        <td style={{ color: '#475569', fontSize: '0.76rem' }}>
                           {scope !== '-' ? scope : <span style={{ color: '#94A3B8' }}>-</span>}
+                        </td>
+
+                        {/* Complete Dynamic Variables */}
+                        <td style={{ minWidth: '220px' }}>
+                          {extraVarEntries.length === 0 ? (
+                            <span style={{ color: '#94A3B8', fontSize: '0.74rem' }}>None</span>
+                          ) : (
+                            <div className="var-chips-wrap">
+                              {extraVarEntries.map(([vk, vv]) => (
+                                <span key={vk} className="var-chip">
+                                  <strong>{vk}:</strong>{' '}
+                                  <span>{typeof vv === 'object' ? JSON.stringify(vv) : String(vv)}</span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </td>
                       </>
                     ) : (
@@ -1231,15 +1273,31 @@ function SubmissionsContent() {
                               ))}
                             </div>
                           ) : (
-                            <span style={{ fontSize: '0.76rem', color: '#0F172A', fontWeight: 600 }} title={subject}>
-                              {subject.length > 34 ? `${subject.slice(0, 34)}...` : subject}
+                            <span style={{ fontSize: '0.76rem', color: '#0F172A', fontWeight: 600 }}>
+                              {subject}
                             </span>
                           )}
                         </td>
 
                         {/* City & State */}
-                        <td style={{ whiteSpace: 'nowrap', color: '#475569' }}>
+                        <td style={{ color: '#475569' }}>
                           {cityState !== '-' ? `📍 ${cityState}` : <span style={{ color: '#94A3B8' }}>-</span>}
+                        </td>
+
+                        {/* Complete Dynamic Variables */}
+                        <td style={{ minWidth: '220px' }}>
+                          {extraVarEntries.length === 0 ? (
+                            <span style={{ color: '#94A3B8', fontSize: '0.74rem' }}>None</span>
+                          ) : (
+                            <div className="var-chips-wrap">
+                              {extraVarEntries.map(([vk, vv]) => (
+                                <span key={vk} className="var-chip">
+                                  <strong>{vk}:</strong>{' '}
+                                  <span>{typeof vv === 'object' ? JSON.stringify(vv) : String(vv)}</span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </td>
                       </>
                     )}

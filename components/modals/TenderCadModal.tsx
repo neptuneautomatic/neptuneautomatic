@@ -32,11 +32,18 @@ export default function TenderCadModal() {
 
   useEffect(() => {
     if (isTenderCadOpen) {
+      if (typeof window !== 'undefined' && typeof (window as any).naplTrack === 'function') {
+        (window as any).naplTrack('form_view', {
+          formSlug: 'cad-tender-request',
+          product: productName,
+          modelCode,
+        });
+      }
       setTimeout(() => {
         nameInputRef.current?.focus();
       }, 100);
     }
-  }, [isTenderCadOpen]);
+  }, [isTenderCadOpen, productName, modelCode]);
 
   if (!isTenderCadOpen) return null;
 
@@ -69,6 +76,14 @@ export default function TenderCadModal() {
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json.error || 'Failed to submit request. Please try again.');
+      }
+
+      if (typeof window !== 'undefined' && typeof (window as any).naplTrack === 'function') {
+        (window as any).naplTrack('form_submit', {
+          formSlug: 'cad-tender-request',
+          submissionId: json.submissionId || undefined,
+          product: productName,
+        });
       }
 
       const params = new URLSearchParams();
@@ -161,7 +176,7 @@ export default function TenderCadModal() {
 
             <h3
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: '1.35rem',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue, #0A1128)',
@@ -171,7 +186,7 @@ export default function TenderCadModal() {
               CAD &amp; Tender Request Submitted!
             </h3>
 
-            <p style={{ color: '#475569', fontSize: '0.925rem', lineHeight: 1.6, marginBottom: '1.25rem' }}>
+            <p style={{ color: '#000000', fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', marginBottom: '1.25rem' }}>
               Thank you, <strong>{fullName}</strong>. Your custom CAD drawings, foundation civil schematics, and tender specification request for <strong>{productName}</strong> has been forwarded to our engineering team.
             </p>
 
@@ -232,7 +247,7 @@ export default function TenderCadModal() {
               <h3
                 id="tenderCadModalTitle"
                 style={{
-                  fontFamily: "'Lexend', sans-serif",
+                  fontFamily: "'IBM Plex Sans', sans-serif",
                   fontSize: '1.35rem',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue, #0A1128)',
@@ -241,7 +256,7 @@ export default function TenderCadModal() {
               >
                 Request Custom CAD / Tender Specs
               </h3>
-              <p style={{ color: '#64748B', fontSize: '0.875rem', margin: 0, lineHeight: 1.5 }}>
+              <p style={{ color: '#000000', fontSize: '0.875rem', margin: 0, lineHeight: 1.5 }}>
                 Get certified 2D/3D CAD (.DWG, .DXF), Revit BIM models, civil foundation schematics, and CSI master format tender specifications.
               </p>
             </div>
@@ -341,7 +356,7 @@ export default function TenderCadModal() {
             )}
 
             {/* Form */}
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} data-form="cad-tender-request" id="tenderCadForm">
               {/* Field 1: Full Name */}
               <div className="form-group" style={{ marginBottom: '0.95rem' }}>
                 <label className="form-label" htmlFor="tenderCadName" style={{ fontSize: '0.8125rem', fontWeight: 700 }}>

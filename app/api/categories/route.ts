@@ -2,8 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { authenticateRequest } from '@/lib/auth';
 import { createAuditLog } from '@/lib/audit';
+import { revalidateSite } from '@/lib/revalidateSite';
 
 export async function GET(request: NextRequest) {
+  const user = await authenticateRequest(request);
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   const { searchParams } = new URL(request.url);
   const type = searchParams.get('type') || '';
 
@@ -101,6 +107,8 @@ export async function POST(request: NextRequest) {
       details: { name: category.name, slug: category.slug },
     });
 
+    revalidateSite();
+
     return NextResponse.json({ success: true, category });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -192,6 +200,8 @@ export async function PUT(request: NextRequest) {
       details: { name: category.name, slug: category.slug },
     });
 
+    revalidateSite();
+
     return NextResponse.json({ success: true, category });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -210,6 +220,7 @@ export async function DELETE(request: NextRequest) {
     if (!id) return NextResponse.json({ error: 'Category ID is required' }, { status: 400 });
 
     await prisma.category.delete({ where: { id } });
+    revalidateSite();
     return NextResponse.json({ success: true });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

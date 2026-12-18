@@ -14,7 +14,10 @@ import ProductDetailView from '@/components/products/ProductDetailView';
 import CategoryDetailView from '@/components/products/CategoryDetailView';
 import ParentCategoryDetailView from '@/components/products/ParentCategoryDetailView';
 import prisma from '@/lib/prisma';
-import { fetchMergedCategoryFromDb } from '@/lib/products/dbCategoryMapper';
+import {
+  fetchAllMergedCategoriesFromDb,
+  fetchMergedCategoryFromDb,
+} from '@/lib/products/dbCategoryMapper';
 import JsonLdHead from '@/components/seo/JsonLdHead';
 import { generateBreadcrumbSchema } from '@/lib/seo/schemaGenerator';
 import {
@@ -22,6 +25,7 @@ import {
   buildParentDivisionJsonLd,
   buildProductBreadcrumbJsonLd,
   buildProductDetailJsonLd,
+  buildCategoryFaqJsonLd,
 } from '@/lib/seo/productSchemaHelper';
 
 export const dynamic = 'force-dynamic';
@@ -59,6 +63,7 @@ export function generateStaticParams() {
   // 2. Category + product slug pairs
   PRODUCT_CATEGORIES.forEach((cat) => {
     cat.products.forEach((prod) => {
+      if (prod.listingOnly) return;
       params.push({
         category: cat.categorySlug,
         slug: prod.slug,
@@ -69,7 +74,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
-  const isParent = getParentCategoryBySlug(params.category) || params.category === 'pedestrian-gates';
+  const isParent = getParentCategoryBySlug(params.category) || params.category === 'pedestrian-entrance-control';
   const subParent = getParentCategoryBySlug(params.slug);
   if (isParent && subParent) {
     return {
@@ -110,6 +115,10 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       : params.slug;
 
   let result = getProductBySlugs(params.category, effectiveSlug);
+
+  if (result?.product?.listingOnly) {
+    notFound();
+  }
 
   if (!result) {
     for (const c of PRODUCT_CATEGORIES) {
@@ -191,20 +200,49 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
   if ((params.category === 'motors' || params.category === 'gate-motors') && params.slug === 'gate-motor') {
     redirect(`/products/${params.category}/sliding-motor`);
   }
-  if (params.category === 'pedestrian-gates' && params.slug === 'SwingBarriers') {
-    redirect('/products/pedestrian-gates/swing-barriers');
+  if (params.category === 'pedestrian-gates') {
+    const targetSlug = params.slug === 'SwingBarriers' ? 'swing-barriers' : params.slug;
+    redirect(`/products/pedestrian-entrance-control/${targetSlug}`);
+  }
+  if (params.category === 'pedestrian-entrance-control' && params.slug === 'SwingBarriers') {
+    redirect('/products/pedestrian-entrance-control/swing-barriers');
   }
   if (
     (params.category === 'vehicular-access-control' || params.category === 'hostile-vehicle-mitigation') &&
-    params.slug === 'tyre-killer'
+    (params.slug === 'tyre-killer' || params.slug === 'automatic-tyre-killer')
   ) {
-    redirect(`/products/${params.category}/automatic-tyre-killer`);
+    redirect(`/products/${params.category}/hydraulic-electro-mechanical-tyre-killer`);
+  }
+  if (params.category === 'automatic-bollards') {
+    const targetSlug =
+      params.slug === 'powershield-removable-fixed-bollard-ps-50-k4'
+        ? 'high-security-automatic-bollard'
+        : params.slug;
+    redirect(`/products/premium-high-security-bollards/${targetSlug}`);
+  }
+  if (
+    params.category === 'premium-high-security-bollards' &&
+    params.slug === 'powershield-removable-fixed-bollard-ps-50-k4'
+  ) {
+    redirect('/products/premium-high-security-bollards/high-security-automatic-bollard');
   }
   if (
     (params.category === 'vehicular-access-control' || params.category === 'hostile-vehicle-mitigation') &&
-    params.slug === 'bollard'
+    (params.slug === 'bollard' || params.slug === 'automatic-bollard')
   ) {
-    redirect(`/products/${params.category}/automatic-bollard`);
+    redirect('/products/premium-high-security-bollards');
+  }
+  if (params.category === 'flap-barrier' && params.slug === 'flap-barrier') {
+    redirect('/products/flap-barrier/automatic-speed-blade-asb-202');
+  }
+  if (params.category === 'flap-barrier' && params.slug === 'flap-barriers-manufacturer') {
+    redirect('/products/flap-barrier/compact-automatic-speed-blade-sb-202');
+  }
+  if (params.category === 'swing-barriers' && params.slug === 'automatic-speed-gate') {
+    redirect('/products/swing-barriers/automatic-speed-gate-st-303');
+  }
+  if (params.category === 'swing-barriers' && params.slug === 'speed-gates-st-600') {
+    redirect('/products/swing-barriers/automatic-speed-gates-st-600');
   }
   if (params.category === 'parking-management-system') {
     redirect(`/products/parking-management-solutions/${params.slug}`);
@@ -213,10 +251,11 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
     redirect(`/products/signal-and-flashing-lights/${params.slug}`);
   }
 
-  const isParent = getParentCategoryBySlug(params.category) || params.category === 'pedestrian-gates';
+  const isParent = getParentCategoryBySlug(params.category) || params.category === 'pedestrian-entrance-control';
   const subParent = getParentCategoryBySlug(params.slug);
 
   if (isParent && subParent) {
+    const allDbCategories = await fetchAllMergedCategoriesFromDb();
     const divisionSchema = buildParentDivisionJsonLd(
       subParent,
       `/products/${params.category}/${params.slug}/`
@@ -228,11 +267,13 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
       { name: parentObj?.name || params.category, url: `/products/${params.category}/` },
       { name: subParent.name },
     ]);
+    const faqSchema = buildCategoryFaqJsonLd(params.slug, subParent.name);
     return (
       <>
         <JsonLdHead schema={divisionSchema} />
         <JsonLdHead schema={breadcrumbSchema} />
-        <ParentCategoryDetailView parentCategory={subParent} />
+        <ParentCategoryDetailView parentCategory={subParent} dbCategories={allDbCategories} />
+        <JsonLdHead schema={faqSchema} />
       </>
     );
   }
@@ -241,7 +282,9 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
 
   if (isParent && staticSubCategory) {
     const subCategory =
-      (await fetchMergedCategoryFromDb(params.slug, staticSubCategory)) ||
+      (await fetchMergedCategoryFromDb(params.slug, staticSubCategory, {
+        includeDrafts: searchParams?.preview === 'true',
+      })) ||
       staticSubCategory;
 
     const categorySchema = buildCategoryJsonLd(
@@ -256,11 +299,14 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
       { name: subCategory.categoryName },
     ]);
 
+    const faqSchema = buildCategoryFaqJsonLd(subCategory.categorySlug, subCategory.categoryName);
+
     return (
       <>
         <JsonLdHead schema={categorySchema} />
         <JsonLdHead schema={breadcrumbSchema} />
         <CategoryDetailView category={subCategory} />
+        <JsonLdHead schema={faqSchema} />
       </>
     );
   }
@@ -271,6 +317,10 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
       : params.slug;
 
   let result = getProductBySlugs(params.category, effectiveSlug);
+
+  if (result?.product?.listingOnly) {
+    notFound();
+  }
 
   if (!result) {
     for (const c of PRODUCT_CATEGORIES) {
@@ -288,7 +338,11 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
       include: { category: true },
     });
 
-    if (dbProduct && (dbProduct.status === 'published' || searchParams?.preview === 'true' || process.env.NODE_ENV !== 'production' || !result)) {
+    if (dbProduct && dbProduct.status !== 'published' && searchParams?.preview !== 'true') {
+      notFound();
+    }
+
+    if (dbProduct && (dbProduct.status === 'published' || searchParams?.preview === 'true')) {
       let productImages: string[] = [];
       if (dbProduct.imagesJson) {
         try { productImages = JSON.parse(dbProduct.imagesJson); } catch {}
@@ -314,7 +368,7 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
       }
 
       // Parse specs into ProductSpec[]
-      let specsList: { key: string; value: string }[] = [];
+      let specsList: { key: string; value: string; value2?: string }[] = [];
       if (dbProduct.specsJson) {
         try {
           const parsed = JSON.parse(dbProduct.specsJson);
@@ -322,6 +376,7 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
             specsList = parsed.map((item: any) => ({
               key: String(item.key || item.label || ''),
               value: String(item.value || ''),
+              ...(item.value2 ? { value2: String(item.value2) } : {}),
             }));
           } else if (typeof parsed === 'object') {
             specsList = Object.entries(parsed).map(([key, value]) => ({
@@ -352,6 +407,17 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
         try { featuresArr = JSON.parse(dbProduct.featuresJson); } catch {}
       }
 
+      // Parse downloads into { label, type, url }[]
+      let downloadsArr: { label: string; type?: string; url: string }[] = [];
+      if (dbProduct.downloadsJson) {
+        try {
+          const parsedDl = JSON.parse(dbProduct.downloadsJson);
+          if (Array.isArray(parsedDl)) downloadsArr = parsedDl;
+        } catch {}
+      }
+      const dbBrochureUrl =
+        dbProduct.brochureUrl || dbProduct.datasheetUrl || downloadsArr[0]?.url || undefined;
+
       const activeProduct: ProductItem = result?.product ? {
         ...result.product,
         name: dbProduct.name,
@@ -362,6 +428,8 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
         specs: specsList.length > 0 ? specsList : result.product.specs,
         fastFacts: fastFactsList.length > 0 ? fastFactsList : result.product.fastFacts,
         features: featuresArr.length > 0 ? featuresArr : result.product.features,
+        brochureUrl: dbBrochureUrl || result.product.brochureUrl,
+        downloads: downloadsArr.length > 0 ? downloadsArr : result.product.downloads,
       } : {
         slug: dbProduct.slug,
         name: dbProduct.name,
@@ -377,6 +445,8 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
         specs: specsList,
         images: productImages.length > 0 ? productImages : ['/assets/images/products/product-1.jpg'],
         fastFacts: fastFactsList,
+        brochureUrl: dbBrochureUrl,
+        downloads: downloadsArr.length > 0 ? downloadsArr : undefined,
       };
 
       // Fetch SEO Schema

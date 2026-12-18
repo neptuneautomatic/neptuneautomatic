@@ -23,16 +23,8 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     category: 'Parent Division',
     targetId: '/products/access-automation',
     tabKey: 'automation',
-    desc: 'Complete portfolio of automatic boom barriers, security bollards, crash barriers, drop arms, gate operators, and shutters.',
-    keywords: 'access automation parent category division boom barrier bollards gate motors'
-  },
-  {
-    title: 'Access Control Division',
-    category: 'Parent Division',
-    targetId: '/products/access-control',
-    tabKey: 'control',
-    desc: 'Complete portfolio of long-range UHF readers, smart card RFID readers, pedestrian speed gates, and vehicle controllers.',
-    keywords: 'access control parent category division uhf rfid speed gate proximity readers'
+    desc: 'Complete portfolio of automatic boom barriers, strong arm barriers, gate operators, and UHF RFID readers.',
+    keywords: 'access automation parent category division boom barrier gate motors uhf'
   },
   {
     title: 'Parking Management Systems Division',
@@ -63,7 +55,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
   {
     title: 'High Security Automatic Bollards',
     category: 'Access Automation',
-    targetId: '/products/automatic-bollards',
+    targetId: '/products/premium-high-security-bollards',
     tabKey: 'automation',
     desc: 'Crash-rated retractable hydraulic bollards engineered for anti-ram defense and hostile vehicle mitigation.',
     keywords: 'bollard hydraulic bollard crash rated bollard security bollard astm m30 m50 pas68'
@@ -108,14 +100,6 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     desc: 'High-torque motorized gearboxes for cantilever and track sliding gates up to 4000kg with 24/7 continuous duty.',
     keywords: 'sliding motor gate motor sliding gate cantilever rack pinion motor heavy industrial track gate'
   },
-  {
-    title: 'Automatic Rolling Shutters',
-    category: 'Access Automation',
-    targetId: '/products/automatic-rolling-shutters',
-    tabKey: 'automation',
-    desc: 'Motorized industrial roll-up doors, high-speed shutters, and insulated sectional doors for warehouses and hangars.',
-    keywords: 'rolling shutter motorized shutter industrial roll-up door sectional hangar warehouse'
-  },
 
   // Access Control
   {
@@ -145,7 +129,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
   {
     title: 'P Gate (Pedestrian & ADA Swing Gates)',
     category: 'Pedestrian Gates',
-    targetId: '/products/pedestrian-gates/p-gate',
+    targetId: '/products/pedestrian-entrance-control/p-gate',
     tabKey: 'control',
     desc: 'Motorized stainless steel cylindrical and column P-Gates engineered for wheelchair, trolley, and wide-lane VIP access.',
     keywords: 'p gate p-gate pg-310 gs-2048 pg-2048 pedestrian wheelchair swing gate ada'
@@ -233,13 +217,5 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     tabKey: 'parking',
     desc: 'Real-time multi-deck vehicle occupancy counting using bidirectional inductive loops and camera counting systems.',
     keywords: 'parking information system parking counting vehicle counter occupancy display deck capacity loop counter'
-  },
-  {
-    title: 'Vehicular Access Control Solutions',
-    category: 'Parking',
-    targetId: '/products/vehicular-access-control-solution',
-    tabKey: 'parking',
-    desc: 'Smart community and corporate tech park vehicle access with automated whitelist ANPR and mobile visitor gate pass.',
-    keywords: 'vehicular parking access corporate tech park visitor management anpr whitelist'
   }
 ];

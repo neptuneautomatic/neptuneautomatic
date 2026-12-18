@@ -175,7 +175,7 @@ export default function QuoteModal() {
                 Reference ID: {referenceId}
               </div>
             )}
-            <p style={{ color: '#64748B', marginBottom: '1.25rem' }}>
+            <p style={{ color: '#000000', marginBottom: '1.25rem' }}>
               Our senior engineering consultant will review your site requirements and contact you shortly. A confirmation has been sent to your email.
             </p>
             <button

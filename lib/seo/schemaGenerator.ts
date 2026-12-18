@@ -87,6 +87,7 @@ export interface ProductSchemaSource {
   images?: string[];
   specs?: ProductPropertySpec[];
   fastFacts?: ProductFastFactSpec[];
+  listingOnly?: boolean;
 }
 
 export interface CategorySchemaSource {
@@ -411,17 +412,10 @@ export function generateProductSnippetSchema(ctx: SchemaGeneratorContext): Recor
     'Senior MEP Systems Architect, Smart Mobility Project',
   ];
 
-  const defaultReview: ReviewItem = {
-    authorName: reviewers[hash % reviewers.length],
-    ratingValue: 5,
-    bestRating: 5,
-    worstRating: 1,
-    datePublished: ctx.datePublished || '2025-10-15',
-    headline: `Field-Proven ${productName} Performance`,
-    reviewBody: `Deployed ${productName} for ${categoryLabel}${specSummary}. Delivers dependable 24/7 continuous operation and seamless integration with enterprise access controllers.`,
-  };
-
-  const reviewsList = ctx.reviews && ctx.reviews.length > 0 ? ctx.reviews : [defaultReview];
+  const reviewsList = Array.isArray(ctx.reviews) ? ctx.reviews : [];
+  const hasRealRating = Boolean(
+    ctx.ratingValue && ctx.reviewCount && Number(ctx.ratingValue) > 0 && Number(ctx.reviewCount) > 0
+  );
 
   const propertySource: { name: string; value: string }[] = [];
   if (ctx.specs && ctx.specs.length > 0) {
@@ -458,28 +452,36 @@ export function generateProductSnippetSchema(ctx: SchemaGeneratorContext): Recor
       name: 'Neptune Automatic Pvt. Ltd.',
       url: BASE_URL,
     },
-    review: reviewsList.map((r) => ({
-      '@type': 'Review',
-      reviewRating: {
-        '@type': 'Rating',
-        ratingValue: r.ratingValue || 5,
-        bestRating: r.bestRating || 5,
-        worstRating: r.worstRating || 1,
-      },
-      author: {
-        '@type': 'Person',
-        name: r.authorName,
-      },
-      datePublished: r.datePublished || '2025-06-01',
-      reviewBody: r.reviewBody,
-    })),
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: rating.toFixed(1),
-      reviewCount: reviewCount,
-      bestRating: 5,
-      worstRating: 1,
-    },
+    ...(reviewsList.length > 0
+      ? {
+          review: reviewsList.map((r) => ({
+            '@type': 'Review',
+            reviewRating: {
+              '@type': 'Rating',
+              ratingValue: r.ratingValue,
+              bestRating: r.bestRating || 5,
+              worstRating: r.worstRating || 1,
+            },
+            author: {
+              '@type': 'Person',
+              name: r.authorName,
+            },
+            datePublished: r.datePublished,
+            reviewBody: r.reviewBody,
+          })),
+        }
+      : {}),
+    ...(hasRealRating
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: Number(ctx.ratingValue).toFixed(1),
+            reviewCount: Number(ctx.reviewCount),
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
     offers: {
       '@type': 'Offer',
       url: productUrl,
@@ -571,7 +573,9 @@ export function generateCategoryProductCollectionSchema(
       '@type': 'ItemList',
       numberOfItems: category.products.length,
       itemListElement: category.products.map((prod, idx) => {
-        const productUrl = toAbsoluteUrl(resolveProductSchemaUrl(category.categorySlug, prod.slug));
+        const productUrl = prod.listingOnly
+          ? canonicalCatUrl
+          : toAbsoluteUrl(resolveProductSchemaUrl(category.categorySlug, prod.slug));
         const { '@context': _, ...productEntity } = generateProductDetailSchema(prod, category, productUrl);
         return {
           '@type': 'ListItem',
@@ -601,7 +605,9 @@ export function generateDivisionProductCollectionSchema(
 
   for (const cat of options.categories) {
     for (const prod of cat.products) {
-      const prodUrl = toAbsoluteUrl(resolveProductSchemaUrl(cat.categorySlug, prod.slug));
+      const prodUrl = prod.listingOnly
+        ? toAbsoluteUrl(`/products/${cat.categorySlug}/`)
+        : toAbsoluteUrl(resolveProductSchemaUrl(cat.categorySlug, prod.slug));
       const { '@context': _, ...productEntity } = generateProductDetailSchema(prod, cat, prodUrl);
       listItems.push({
         '@type': 'ListItem',

@@ -7,6 +7,11 @@ import { authenticateRequest } from '@/lib/auth';
  * Generates the Google OAuth authorization URL for the user to consent and authorize mailing
  */
 export async function GET(request: NextRequest) {
+  const user = await authenticateRequest(request);
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const clientIdParam = searchParams.get('clientId');
@@ -22,11 +27,15 @@ export async function GET(request: NextRequest) {
       });
       const map = new Map(settings.map((s) => [s.key, s.value]));
       if (!clientId) clientId = map.get('google_client_id') || process.env.GOOGLE_CLIENT_ID || '';
-      if (!redirectUri)
+      if (!redirectUri) {
+        const reqProto = request.headers.get('x-forwarded-proto') || request.nextUrl.protocol.replace(':', '') || 'https';
+        const reqHost = request.headers.get('host') || request.nextUrl.host;
+        const dynamicOrigin = process.env.NEXT_PUBLIC_SITE_URL || (reqHost ? `${reqProto}://${reqHost}` : 'http://localhost:8080');
         redirectUri =
           map.get('google_redirect_uri') ||
           process.env.GOOGLE_REDIRECT_URI ||
-          'http://localhost:8080/api/auth/google/callback';
+          `${dynamicOrigin.replace(/\/$/, '')}/api/auth/google/callback`;
+      }
     }
 
     if (!clientId) {
@@ -105,11 +114,15 @@ export async function POST(request: NextRequest) {
       const map = new Map(settings.map((s) => [s.key, s.value]));
       if (!clientId) clientId = map.get('google_client_id') || process.env.GOOGLE_CLIENT_ID || '';
       if (!clientSecret) clientSecret = map.get('google_client_secret') || process.env.GOOGLE_CLIENT_SECRET || '';
-      if (!redirectUri)
+      if (!redirectUri) {
+        const reqProto = request.headers.get('x-forwarded-proto') || request.nextUrl.protocol.replace(':', '') || 'https';
+        const reqHost = request.headers.get('host') || request.nextUrl.host;
+        const dynamicOrigin = process.env.NEXT_PUBLIC_SITE_URL || (reqHost ? `${reqProto}://${reqHost}` : 'http://localhost:8080');
         redirectUri =
           map.get('google_redirect_uri') ||
           process.env.GOOGLE_REDIRECT_URI ||
-          'http://localhost:8080/api/auth/google/callback';
+          `${dynamicOrigin.replace(/\/$/, '')}/api/auth/google/callback`;
+      }
     }
 
     if (!clientId || !clientSecret) {

@@ -71,7 +71,7 @@ export default function WhyNeptuneView() {
             <h1
               className="force-white-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.2,
@@ -164,7 +164,7 @@ export default function WhyNeptuneView() {
             </span>
             <h2
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue)',
@@ -187,10 +187,10 @@ export default function WhyNeptuneView() {
             }}
           >
             <div>
-              <p style={{ fontSize: '1rem', lineHeight: 1.75, color: '#334155', marginBottom: '1.25rem' }}>
+              <p style={{ fontSize: '1rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', marginBottom: '1.25rem' }}>
                 Established in 2005, Neptune Automatic is now a leading company in India for Parking Management, Security and Access automation, driving transformative solutions that empower businesses across diverse sectors. As one of the prominent suppliers, our unwavering commitment to innovation and excellence has positioned us as a trusted leader offering Pedestrian Access, Vehicle Movement Control, Hostile Vehicle Mitigation and Parking Management Solution.
               </p>
-              <p style={{ fontSize: '1rem', lineHeight: 1.75, color: '#334155', marginBottom: '1.75rem' }}>
+              <p style={{ fontSize: '1rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', marginBottom: '1.75rem' }}>
                 We take immense pride in our &apos;Made in India&apos; manufacturing process, which ensures the utmost quality, reliability, and efficiency while aligning with the &apos;Make in India&apos; initiative. At Neptune Automatic, our commitment to excellence extends beyond technology, encompassing the delivery of exceptional value, efficiency, security and convenience. Join us as we venture to the cutting edge of automation, where precision and boundless opportunities converge.
               </p>
 
@@ -279,7 +279,7 @@ export default function WhyNeptuneView() {
             </span>
             <h2
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue)',
@@ -305,7 +305,7 @@ export default function WhyNeptuneView() {
             <div style={{ display: 'inline-block', backgroundColor: '#EFF6FF', color: 'var(--color-logo-blue)', fontSize: '0.78rem', fontWeight: 800, padding: '0.25rem 0.75rem', borderRadius: 9999, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
               OUR MISSION
             </div>
-            <p style={{ fontSize: '1.05rem', lineHeight: 1.75, color: '#1E293B', margin: 0, fontWeight: 500 }}>
+            <p style={{ fontSize: '1.05rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0, fontWeight: 500 }}>
               We endeavour to function and deliver world-class solutions, abiding by the four fundamentals of quality, technical excellence, sustainable innovation and exceptional service. Our strong work ethic, market experience and quality-focus are tools that help us build products that are intuitive, reliable and economical.
             </p>
           </div>
@@ -334,10 +334,10 @@ export default function WhyNeptuneView() {
                   <circle cx="12" cy="12" r="2" />
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.75rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.75rem' }}>
                 01 — Mission
               </h3>
-              <p style={{ fontSize: '0.925rem', lineHeight: 1.65, color: '#475569', margin: 0 }}>
+              <p style={{ fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                 To provide innovative security and access solutions that ensure safety and convenience for every client.
               </p>
             </div>
@@ -357,10 +357,10 @@ export default function WhyNeptuneView() {
                   <circle cx="12" cy="12" r="3" />
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.75rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.75rem' }}>
                 02 — Vision
               </h3>
-              <p style={{ fontSize: '0.925rem', lineHeight: 1.65, color: '#475569', margin: 0 }}>
+              <p style={{ fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                 To be the global leader in advanced security and access control systems, Parking management solutions.
               </p>
             </div>
@@ -379,10 +379,10 @@ export default function WhyNeptuneView() {
                   <path d="M12 3v18M5 8l7-5 7 5M5 8v6a4 4 0 0 0 8 0V8M19 8v6a4 4 0 0 1-8 0V8M2 19h20" />
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.75rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.75rem' }}>
                 03 — Value
               </h3>
-              <p style={{ fontSize: '0.925rem', lineHeight: 1.65, color: '#475569', margin: 0 }}>
+              <p style={{ fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                 Commitment to excellence, customer satisfaction, innovation, and integrity in every product and service.
               </p>
             </div>
@@ -405,10 +405,10 @@ export default function WhyNeptuneView() {
                   <path d="M6 4h12v7a6 6 0 0 1-12 0V4z" />
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.75rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.75rem' }}>
                 04 — Goals
               </h3>
-              <p style={{ fontSize: '0.925rem', lineHeight: 1.65, color: '#475569', margin: 0 }}>
+              <p style={{ fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                 To continually innovate, expand our product range, and maintain the highest standards of quality and customer service.
               </p>
             </div>
@@ -423,7 +423,7 @@ export default function WhyNeptuneView() {
             </span>
             <h2
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue)',
@@ -459,7 +459,7 @@ export default function WhyNeptuneView() {
                   <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.45, margin: 0 }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.45, margin: 0 }}>
                 1st to introduce concept of automatic boom barrier in india
               </h3>
             </div>
@@ -482,7 +482,7 @@ export default function WhyNeptuneView() {
                   <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.45, margin: 0 }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.45, margin: 0 }}>
                 20+ Years of Excellence
               </h3>
             </div>
@@ -505,7 +505,7 @@ export default function WhyNeptuneView() {
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.45, margin: 0 }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.45, margin: 0 }}>
                 UPTO 5 Years Shield Of Trust
               </h3>
             </div>
@@ -531,7 +531,7 @@ export default function WhyNeptuneView() {
                   <line x1="15" y1="9" x2="15.01" y2="9"></line>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.45, margin: 0 }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.45, margin: 0 }}>
                 100% customer satisfaction
               </h3>
             </div>
@@ -554,7 +554,7 @@ export default function WhyNeptuneView() {
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.45, margin: 0 }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.45, margin: 0 }}>
                 24*7 Customer Service Support
               </h3>
             </div>
@@ -569,7 +569,7 @@ export default function WhyNeptuneView() {
             </span>
             <h2
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue)',
@@ -607,10 +607,10 @@ export default function WhyNeptuneView() {
                   <path d="M6 4h12v7a6 6 0 0 1-12 0V4z"></path>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
                 1. Market Leadership
               </h3>
-              <p style={{ fontSize: '0.925rem', lineHeight: 1.65, color: '#475569', margin: 0 }}>
+              <p style={{ fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                 We are recognized leaders in Security, Access Management and Parking Solutions across India.
               </p>
             </div>
@@ -632,10 +632,10 @@ export default function WhyNeptuneView() {
                   <line x1="9" y1="21" x2="9" y2="9"></line>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
                 2. Tailored Solutions
               </h3>
-              <p style={{ fontSize: '0.925rem', lineHeight: 1.65, color: '#475569', margin: 0 }}>
+              <p style={{ fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                 We deliver customized solutions that seamlessly align with each client&apos;s specific needs and operational requirements.
               </p>
             </div>
@@ -655,10 +655,10 @@ export default function WhyNeptuneView() {
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
                 3. Made in India, Made for Excellence
               </h3>
-              <p style={{ fontSize: '0.925rem', lineHeight: 1.65, color: '#475569', margin: 0 }}>
+              <p style={{ fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                 Proudly manufactured in India, our products reflect excellence in quality, reliability, and performance.
               </p>
             </div>
@@ -680,10 +680,10 @@ export default function WhyNeptuneView() {
                   <polyline points="2 12 12 17 22 12"></polyline>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
                 4. Modern Design &amp; Solutions
               </h3>
-              <p style={{ fontSize: '0.925rem', lineHeight: 1.65, color: '#475569', margin: 0 }}>
+              <p style={{ fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                 Our solutions are driven by the latest innovations in technology, quality standards, and modern design aesthetics.
               </p>
             </div>
@@ -704,10 +704,10 @@ export default function WhyNeptuneView() {
                   <polyline points="22 4 12 14.01 9 11.01"></polyline>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
                 5. Tested. Certified. Trusted.
               </h3>
-              <p style={{ fontSize: '0.925rem', lineHeight: 1.65, color: '#475569', margin: 0 }}>
+              <p style={{ fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                 Every product we offer is tested, certified and optimized to meet or exceed industry regulations and standards.
               </p>
             </div>
@@ -727,10 +727,10 @@ export default function WhyNeptuneView() {
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
                 6. Comprehensive Support &amp; Trust
               </h3>
-              <p style={{ fontSize: '0.925rem', lineHeight: 1.65, color: '#475569', margin: 0 }}>
+              <p style={{ fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                 We provide end-to-end support including installation, maintenance, product warranty and extended warranty — to ensure 100% customer satisfaction.
               </p>
             </div>
@@ -750,10 +750,10 @@ export default function WhyNeptuneView() {
                   <path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2m0 4a6 6 0 0 0-6 6 6 6 0 0 0 6 6 6 6 0 0 0 6-6 6 6 0 0 0-6-6z"></path>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
+              <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-logo-blue)', marginBottom: '0.65rem' }}>
                 7. Sustainable Solutions
               </h3>
-              <p style={{ fontSize: '0.925rem', lineHeight: 1.65, color: '#475569', margin: 0 }}>
+              <p style={{ fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                 We are committed to delivering energy-efficient &amp; eco-friendly systems that support a greener future.
               </p>
             </div>
@@ -777,7 +777,7 @@ export default function WhyNeptuneView() {
               </span>
               <h3
                 style={{
-                  fontFamily: "'Lexend', sans-serif",
+                  fontFamily: "'IBM Plex Sans', sans-serif",
                   fontSize: '1.35rem',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue)',
@@ -786,7 +786,7 @@ export default function WhyNeptuneView() {
               >
                 Ready to Upgrade Your Facility with Neptune Automatic?
               </h3>
-              <p style={{ fontSize: '0.925rem', color: '#64748B', lineHeight: 1.6, margin: 0 }}>
+              <p style={{ fontSize: '0.925rem', color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', margin: 0 }}>
                 Consult directly with Neptune&apos;s principal site engineering squads for turnkey CAD layout specs, foundation loop schematics, and certified Make in India hardware pricing.
               </p>
             </div>

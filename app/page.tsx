@@ -14,6 +14,11 @@ import {
   generateFAQPageSchema,
   generateWebSiteSchema,
 } from '@/lib/seo/schemaGenerator';
+import { getDbClients } from '@/lib/clients/getDbClients';
+import { getCmsPageOverride } from '@/lib/cms/pageOverride';
+import CmsOverrideRenderer from '@/components/cms/CmsOverrideRenderer';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: "Neptune Automatic — India's Premier Access Automation & Smart Parking Solutions",
@@ -35,7 +40,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams?: { preview?: string } }) {
+  const cmsOverride = await getCmsPageOverride('home', searchParams?.preview === 'true');
+  if (cmsOverride) {
+    return (
+      <>
+        <JsonLdHead schema={generateWebSiteSchema()} />
+        <JsonLdHead schema={generateOrganizationSchema()} />
+        <CmsOverrideRenderer page={cmsOverride} />
+      </>
+    );
+  }
+  const clients = await getDbClients();
   // 1. Google Official WebSite + Organization Schema
   const webSiteSchema = generateWebSiteSchema();
   const organizationSchema = generateOrganizationSchema({
@@ -79,7 +95,7 @@ export default function HomePage() {
       <JsonLdHead schema={faqSchema} />
 
       <HeroSlider />
-      <ClientsMarquee />
+      <ClientsMarquee clients={clients} />
       <ProductMatrix />
       <PowernPark />
       <WhyChooseUs />

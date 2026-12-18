@@ -3,9 +3,28 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useModal } from '@/context/ModalContext';
+import { useSiteConfig } from '@/context/SiteConfigContext';
+
+const CORE_HEADER_PATHS = new Set([
+  '/',
+  '/products',
+  '/products/parking-management-systems',
+  '/clientele',
+  '/why-neptune',
+  '/about',
+  '/blogs',
+  '/events',
+  '/contact',
+]);
 
 export default function Header() {
   const { openQuote, openSearch } = useModal();
+  const siteConfig = useSiteConfig();
+  const phoneHref = `tel:${siteConfig.contactPhone.replace(/[^+\d]/g, '') || '+918010807000'}`;
+  const customHeaderLinks = siteConfig.primaryHeaderMenu.filter((item) => {
+    const clean = item.url.replace(/\/+$/, '') || '/';
+    return !CORE_HEADER_PATHS.has(clean);
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -38,6 +57,21 @@ export default function Header() {
 
   return (
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
+      {siteConfig.headerAnnouncementEnabled && siteConfig.headerAnnouncementText && (
+        <div
+          style={{
+            background: 'var(--color-logo-blue, #01358b)',
+            color: '#FFFFFF',
+            fontSize: '0.78rem',
+            fontWeight: 600,
+            textAlign: 'center',
+            padding: '0.35rem 1rem',
+            letterSpacing: '0.01em',
+          }}
+        >
+          {siteConfig.headerAnnouncementText}
+        </div>
+      )}
       {/* Top Utility Bar */}
       <div className="header-topbar">
         <div className="layout-container">
@@ -48,23 +82,36 @@ export default function Header() {
               </svg>
               <span>ISO 9001:2015 Certified Access Automation</span>
             </span>
-            <span className="topbar-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span>Pan-India 24/7 Support Hotline</span>
-            </span>
           </div>
           <div className="topbar-right">
-            <a href="tel:+918010807000" className="topbar-link topbar-item">
+            <a href={phoneHref} className="topbar-link topbar-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
               </svg>
-              <strong>+91 8010 807 000</strong>
+              <strong>{siteConfig.contactPhone}</strong>
             </a>
             <Link href="/#faqs" className="topbar-link">FAQs &amp; Support</Link>
-            <a href="https://www.neptuneindia.com" target="_blank" rel="noopener noreferrer" className="topbar-link">Neptune Group</a>
+            <div className="topbar-dropdown">
+              <button type="button" className="topbar-link topbar-dropdown-trigger" aria-haspopup="true">
+                <span>Neptune Group</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="11" height="11">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div className="topbar-dropdown-menu">
+                <a
+                  href="https://www.neptuneindia.com/?utm_source=neptuneautomatic&utm_medium=header_topbar&utm_campaign=neptune_group"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="topbar-dropdown-link"
+                >
+                  Neptune India Limited
+                </a>
+                <span className="topbar-dropdown-link topbar-dropdown-static">
+                  Neptune System Pvt Ltd
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -75,7 +122,9 @@ export default function Header() {
           {/* Brand Logo */}
           <Link href="/" className="brand-logo" aria-label="Neptune Automatic Home" onClick={closeMenu}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/images/neptune-logo.png" alt="Neptune Automatic Logo" width="220" height="55" />
+            <img className="brand-logo-default" src={siteConfig.logoUrl || '/assets/images/neptune-logo.png'} alt={siteConfig.siteTitle} width="220" height="55" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="brand-logo-white" src="/assets/images/neptune-logo-white.png" alt={siteConfig.siteTitle} width="220" height="55" />
             <div className="brand-text-fallback">NEPTUNE<span>AUTOMATIC</span></div>
           </Link>
 
@@ -153,38 +202,38 @@ export default function Header() {
                   {/* Column 2: Pedestrian Entrance Control */}
                   <div className="mega-col">
                     <div className="mega-col-heading-group">
-                      <Link href="/products/pedestrian-gates" className="mega-col-heading" onClick={closeMenu}>
+                      <Link href="/products/pedestrian-entrance-control" className="mega-col-heading" onClick={closeMenu}>
                         Pedestrian Entrance Control
                       </Link>
                       <span className="cyan-accent-line"></span>
                     </div>
                     <ul className="mega-menu-list">
                       <li>
-                        <Link href="/products/pedestrian-gates/tripod-turnstiles" onClick={closeMenu}>
+                        <Link href="/products/pedestrian-entrance-control/tripod-turnstiles" onClick={closeMenu}>
                           <span>Tripod</span>
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
                       </li>
                       <li>
-                        <Link href="/products/pedestrian-gates/flap-barrier" onClick={closeMenu}>
+                        <Link href="/products/pedestrian-entrance-control/flap-barrier" onClick={closeMenu}>
                           <span>Flap Barriers</span>
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
                       </li>
                       <li>
-                        <Link href="/products/pedestrian-gates/swing-barriers" onClick={closeMenu}>
+                        <Link href="/products/pedestrian-entrance-control/swing-barriers" onClick={closeMenu}>
                           <span>Swing Barrier</span>
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
                       </li>
                       <li>
-                        <Link href="/products/pedestrian-gates/full-height-turnstile" onClick={closeMenu}>
+                        <Link href="/products/pedestrian-entrance-control/full-height-turnstile" onClick={closeMenu}>
                           <span>Full Height Turnstile</span>
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
                       </li>
                       <li>
-                        <Link href="/products/pedestrian-gates/p-gate" onClick={closeMenu}>
+                        <Link href="/products/pedestrian-entrance-control/p-gate" onClick={closeMenu}>
                           <span>P Gate</span>
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
@@ -202,13 +251,13 @@ export default function Header() {
                     </div>
                     <ul className="mega-menu-list">
                       <li>
-                        <Link href="/products/vehicular-access-control/automatic-bollard" onClick={closeMenu}>
+                        <Link href="/products/premium-high-security-bollards" onClick={closeMenu}>
                           <span>Bollards</span>
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
                       </li>
                       <li>
-                        <Link href="/products/vehicular-access-control/automatic-tyre-killer" onClick={closeMenu}>
+                        <Link href="/products/vehicular-access-control/hydraulic-electro-mechanical-tyre-killer" onClick={closeMenu}>
                           <span>Tyre Killer</span>
                           <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </Link>
@@ -311,6 +360,24 @@ export default function Header() {
                       <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </Link>
                   </li>
+                  <li>
+                    <a
+                      href="https://products.neptuneindia.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="simple-dropdown-link"
+                      onClick={closeMenu}
+                    >
+                      <span>EV Charging Solutions</span>
+                      <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </a>
+                  </li>
+                  <li>
+                    <Link href="/products/parking-management-solutions/power-n-park-app" className="simple-dropdown-link" onClick={closeMenu}>
+                      <span>POWERnPark</span>
+                      <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </Link>
+                  </li>
                 </ul>
               </div>
             </div>
@@ -390,9 +457,58 @@ export default function Header() {
               </div>
             </div>
 
+            {customHeaderLinks
+              .filter((item) => !item.parentId)
+              .map((item) => {
+                const subItems = siteConfig.primaryHeaderMenu.filter((c) => c.parentId === item.id);
+                if (subItems.length > 0) {
+                  return (
+                    <div key={item.id} className={`nav-item has-dropdown ${activeSubmenu === item.id ? 'open-mobile-sub' : ''}`}>
+                      <Link
+                        href={item.url}
+                        target={item.target === '_blank' ? '_blank' : undefined}
+                        rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
+                        className="nav-link"
+                        onClick={(e) => toggleSubmenu(item.id, e)}
+                      >
+                        <span>{item.icon ? `${item.icon} ` : ''}{item.label}</span>
+                        <svg className="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                      </Link>
+                      <div className="simple-dropdown-menu">
+                        <ul className="simple-dropdown-list">
+                          {subItems.map((sub) => (
+                            <li key={sub.id}>
+                              <Link href={sub.url} target={sub.target === '_blank' ? '_blank' : undefined} className="simple-dropdown-link" onClick={closeMenu}>
+                                <span>{sub.icon ? `${sub.icon} ` : ''}{sub.label}</span>
+                                <svg className="nav-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  );
+                }
+                return (
+                  <div key={item.id} className="nav-item">
+                    <Link
+                      href={item.url}
+                      target={item.target === '_blank' ? '_blank' : undefined}
+                      rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
+                      className="nav-link"
+                      onClick={closeMenu}
+                    >
+                      {item.icon ? `${item.icon} ` : ''}{item.label}
+                    </Link>
+                  </div>
+                );
+              })}
+
             {/* 8. Call Button (Call Us) */}
             <div className="nav-item nav-item-call">
-              <a href="tel:+918010807000" className="nav-call-btn" title="Call Neptune Engineering: +91 8010 807 000" aria-label="Call Us: +91 8010 807 000" onClick={closeMenu}>
+              <a href={phoneHref} className="nav-call-btn" title={`Call Neptune Engineering: ${siteConfig.contactPhone}`} aria-label={`Call Us: ${siteConfig.contactPhone}`} onClick={closeMenu}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="nav-call-icon"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                 <span>Call Us</span>
               </a>

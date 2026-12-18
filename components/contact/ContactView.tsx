@@ -3,9 +3,13 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useSiteConfig } from '@/context/SiteConfigContext';
 
 export default function ContactView() {
   const router = useRouter();
+  const siteConfig = useSiteConfig();
+  const phoneHref = `tel:${siteConfig.contactPhone.replace(/[^+\d]/g, '') || '+918010807000'}`;
+  const salesHref = `tel:${siteConfig.salesPhone.replace(/[^+\d]/g, '') || '+919555500300'}`;
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
@@ -36,6 +40,14 @@ export default function ContactView() {
       });
       if (res.ok) {
         const d = await res.json().catch(() => ({}));
+        if (typeof window !== 'undefined' && typeof (window as any).naplTrack === 'function') {
+          (window as any).naplTrack('form_submit', {
+            formSlug: 'contact-general',
+            submissionId: d.submissionId || undefined,
+            interest: formData.interest,
+            featureKey: 'contact_form_landing',
+          });
+        }
         const params = new URLSearchParams();
         if (d.submissionId) params.set('ref', d.submissionId);
         if (formData.interest) params.set('product', formData.interest);
@@ -114,7 +126,7 @@ export default function ContactView() {
             <h1
               className="force-white-heading contact-hero-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.15,
@@ -139,14 +151,14 @@ export default function ContactView() {
             </p>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
-              <a href="tel:+918010807000" className="btn btn-primary" style={{ padding: '0.85rem 1.75rem', fontWeight: 700 }}>
-                <span>+91 8010 807 000</span>
+              <a href={phoneHref} className="btn btn-primary" style={{ padding: '0.85rem 1.75rem', fontWeight: 700 }}>
+                <span>{siteConfig.contactPhone}</span>
               </a>
-              <a href="tel:+919555500300" className="btn btn-primary" style={{ padding: '0.85rem 1.75rem', fontWeight: 700, background: '#D32628', borderColor: '#D32628' }}>
-                <span>+91 95555 00300</span>
+              <a href={salesHref} className="btn btn-primary" style={{ padding: '0.85rem 1.75rem', fontWeight: 700, background: '#D32628', borderColor: '#D32628' }}>
+                <span>{siteConfig.salesPhone}</span>
               </a>
-              <a href="mailto:connect@neptuneautomatic.com" className="btn btn-outline" style={{ color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.3)', padding: '0.85rem 1.5rem', fontWeight: 600 }}>
-                <span>Email: connect@neptuneautomatic.com</span>
+              <a href={`mailto:${siteConfig.contactEmail}`} className="btn btn-outline" style={{ color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.3)', padding: '0.85rem 1.5rem', fontWeight: 600 }}>
+                <span>Email: {siteConfig.contactEmail}</span>
               </a>
             </div>
           </div>
@@ -167,10 +179,10 @@ export default function ContactView() {
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.25rem' }}>
               Direct Inquiry
             </span>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               Enquiry Form
             </h2>
-            <p style={{ color: 'var(--theme-text-secondary)', fontSize: '0.88rem', marginBottom: '1.5rem' }}>
+            <p style={{ color: '#000000', fontSize: '0.88rem', marginBottom: '1.5rem' }}>
               Our Senior Sizing Engineers reply within 2 business hours with formal CAD specs, datasheets, and project pricing.
             </p>
 
@@ -184,7 +196,7 @@ export default function ContactView() {
                 <h3 style={{ fontSize: 'var(--site-h3-size)', fontWeight: 800, color: '#065F46', marginBottom: '0.5rem' }}>
                   Inquiry Dispatched!
                 </h3>
-                <p style={{ fontSize: '0.9rem', color: '#047857', marginBottom: '1.25rem' }}>
+                <p style={{ fontSize: '0.9rem', color: '#047857', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', marginBottom: '1.25rem' }}>
                   Thank you <strong>{formData.name}</strong> ({formData.company}). Your request regarding <strong>{formData.interest}</strong> has been assigned to our Regional Project Lead.
                 </p>
                 <button type="button" className="btn btn-primary" onClick={() => setSubmitted(false)}>
@@ -192,7 +204,7 @@ export default function ContactView() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={handleSubmit} data-form="contact-general" id="contactGeneralForm">
                 <div className="responsive-grid-2" style={{ gap: '1rem', marginBottom: '1rem' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--theme-text-primary)', marginBottom: '4px' }}>
@@ -200,6 +212,7 @@ export default function ContactView() {
                     </label>
                     <input
                       type="text"
+                      name="name"
                       required
                       placeholder=""
                       style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
@@ -213,6 +226,7 @@ export default function ContactView() {
                     </label>
                     <input
                       type="text"
+                      name="company"
                       required
                       placeholder=""
                       style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
@@ -229,6 +243,7 @@ export default function ContactView() {
                     </label>
                     <input
                       type="email"
+                      name="email"
                       required
                       placeholder=""
                       style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
@@ -242,6 +257,7 @@ export default function ContactView() {
                     </label>
                     <input
                       type="tel"
+                      name="phone"
                       required
                       placeholder=""
                       style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
@@ -258,6 +274,7 @@ export default function ContactView() {
                     </label>
                     <input
                       type="text"
+                      name="city"
                       placeholder=""
                       style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
                       value={formData.city}
@@ -269,6 +286,7 @@ export default function ContactView() {
                       Product Category Interest
                     </label>
                     <select
+                      name="interest"
                       style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none', background: '#FFFFFF' }}
                       value={formData.interest}
                       onChange={(e) => setFormData({ ...formData, interest: e.target.value })}
@@ -299,6 +317,7 @@ export default function ContactView() {
                   </label>
                   <textarea
                     rows={4}
+                    name="message"
                     placeholder=""
                     style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--theme-border)', outline: 'none' }}
                     value={formData.message}
@@ -330,24 +349,24 @@ export default function ContactView() {
                 boxShadow: '0 4px 14px rgba(10, 17, 40, 0.04)',
               }}
             >
-              <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+              <h4 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
                 Operational Hours
               </h4>
               <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1.25rem 0', fontSize: '0.88rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6 }}>
-                <li><strong>Monday &ndash; Saturday:</strong> 9:00 AM &ndash; 6:30 PM IST</li>
+                <li>{siteConfig.contactHours}</li>
               </ul>
 
-              <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.4rem' }}>
+              <h4 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.4rem' }}>
                 Head Quarter and Manufacturing
               </h4>
-              <p style={{ fontSize: '0.88rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6, margin: '0 0 1rem 0' }}>
+              <p style={{ fontSize: '0.88rem', color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', margin: '0 0 1rem 0' }}>
                 Sector 156, Noida, Uttar Pradesh 201304
               </p>
 
-              <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.4rem' }}>
+              <h4 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h4-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.4rem' }}>
                 Operational Office
               </h4>
-              <p style={{ fontSize: '0.88rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6, margin: 0 }}>
+              <p style={{ fontSize: '0.88rem', color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', margin: 0 }}>
                 A-11, A Block, Sector 59, Noida, Uttar Pradesh 201309
               </p>
             </div>

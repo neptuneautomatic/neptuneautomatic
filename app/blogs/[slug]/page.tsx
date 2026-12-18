@@ -6,6 +6,7 @@ import { getBlogPostBySlug, getAllBlogSlugs, BlogPost } from '@/data/blogsData';
 import prisma from '@/lib/prisma';
 import JsonLdHead from '@/components/seo/JsonLdHead';
 import { generateSchemaJsonLd, formatJsonLdScript, generateBreadcrumbSchema } from '@/lib/seo/schemaGenerator';
+import { runScheduledPublishingIfDue } from '@/lib/cms/scheduler';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +35,11 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
         categories: { include: { category: true } },
       },
     });
-    if (dbPost && (dbPost.status === 'published' || searchParams?.preview === 'true' || process.env.NODE_ENV !== 'production')) {
+    if (dbPost && dbPost.status !== 'published' && searchParams?.preview !== 'true') {
+      notFound();
+    }
+
+    if (dbPost && (dbPost.status === 'published' || searchParams?.preview === 'true')) {
       return {
         title: `${dbPost.title} | Neptune Automatic Blog`,
         description: dbPost.excerpt || 'Technical insights and access automation whitepapers from Neptune Automatic.',
@@ -101,6 +106,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 }
 
 export default async function BlogPostPage({ params, searchParams }: PageProps) {
+  await runScheduledPublishingIfDue();
   let post: BlogPost | undefined = getBlogPostBySlug(params.slug);
 
   try {
@@ -108,10 +114,15 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
       where: { slug: params.slug },
       include: {
         categories: { include: { category: true } },
+        authorProfile: true,
       },
     });
 
-    if (dbPost && (dbPost.status === 'published' || searchParams?.preview === 'true' || process.env.NODE_ENV !== 'production' || !post)) {
+    if (dbPost && (dbPost.deletedAt || (dbPost.status !== 'published' && searchParams?.preview !== 'true'))) {
+      notFound();
+    }
+
+    if (dbPost && (dbPost.status === 'published' || searchParams?.preview === 'true')) {
       const catName = dbPost.categories[0]?.category.name || (post ? post.category : 'Access Automation');
       const formattedDate = dbPost.publishedAt
         ? new Date(dbPost.publishedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
@@ -135,6 +146,17 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
         }
       }
 
+      const resolvedAuthorProfile =
+        dbPost.authorProfile && dbPost.authorProfile.isActive
+          ? {
+              slug: dbPost.authorProfile.slug,
+              displayName: dbPost.authorProfile.displayName,
+              photoUrl: dbPost.authorProfile.photoUrl,
+              designation: dbPost.authorProfile.designation,
+              shortBio: dbPost.authorProfile.shortBio,
+            }
+          : null;
+
       if (post) {
         post = {
           ...post,
@@ -144,6 +166,8 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
           category: catName,
           image: dbPost.featuredImage || post.image,
           readTime: dbPost.readTime || post.readTime,
+          author: resolvedAuthorProfile?.displayName || dbPost.authorName || post.author,
+          authorProfile: resolvedAuthorProfile,
           keyTakeaways: parsedTakeaways && parsedTakeaways.length > 0 ? parsedTakeaways : post.keyTakeaways,
         };
       } else {
@@ -157,7 +181,8 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
           readTime: dbPost.readTime || '5 min read',
           image: dbPost.featuredImage || '/assets/images/blog/blog-1.jpg',
           excerpt: dbPost.excerpt || '',
-          author: dbPost.authorName || 'Neptune Editorial',
+          author: resolvedAuthorProfile?.displayName || dbPost.authorName || 'Neptune Editorial',
+          authorProfile: resolvedAuthorProfile,
           contentHtml: dbPost.contentHtml || '',
           keyTakeaways: parsedTakeaways,
           tableOfContents: [],

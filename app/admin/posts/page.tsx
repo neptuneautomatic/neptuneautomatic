@@ -21,22 +21,47 @@ interface PostItem {
   featuredImage?: string | null;
   status: string;
   authorName?: string | null;
+  authorProfileId?: string | null;
+  authorProfile?: { id: string; slug: string; displayName: string; photoUrl?: string | null } | null;
   readTime?: string | null;
   readingTime?: number | null;
   viewsCount?: number;
   viewCount?: number;
+  seoScore?: number | null;
+  seoStatus?: string | null;
+  focusKeyword?: string;
+  scheduledAt?: string | null;
   publishedAt?: string | null;
   updatedAt: string;
   categories?: { category: { id: string; name: string } }[];
   tags?: { tag: { id: string; name: string } }[];
+  _count?: { comments: number };
 }
 
 export default function AdminPostsPage() {
   const [posts, setPosts] = useState<PostItem[]>([]);
+  const [stats, setStats] = useState<{
+    total: number;
+    published: number;
+    draft: number;
+    scheduled: number;
+    pendingReview: number;
+    missingFeaturedImage: number;
+    missingFocusKeyword: number;
+    seoErrorsCount: number;
+  }>({ total: 0, published: 0, draft: 0, scheduled: 0, pendingReview: 0, missingFeaturedImage: 0, missingFocusKeyword: 0, seoErrorsCount: 0 });
   const [categories, setCategories] = useState<any[]>([]);
+  const [authors, setAuthors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [sortBy, setSortBy] = useState<'updatedAt' | 'title' | 'views' | 'seoScore'>('updatedAt');
+
+  // Inline category creation
+  const [showNewCat, setShowNewCat] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [creatingCat, setCreatingCat] = useState(false);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -53,7 +78,9 @@ export default function AdminPostsPage() {
   const [keyTakeaways, setKeyTakeaways] = useState('');
   const [featuredImage, setFeaturedImage] = useState('');
   const [status, setStatus] = useState('published');
+  const [scheduledAt, setScheduledAt] = useState('');
   const [authorName, setAuthorName] = useState('Neptune Editorial');
+  const [authorProfileId, setAuthorProfileId] = useState('');
   const [readingTime, setReadingTime] = useState(5);
   const [categoryId, setCategoryId] = useState('');
   const [tagsInput, setTagsInput] = useState('');
@@ -77,6 +104,7 @@ export default function AdminPostsPage() {
       if (res.ok) {
         const data = await res.json();
         setPosts(data.posts || []);
+        if (data.stats) setStats(data.stats);
       }
     } catch (e) {
       console.error(e);
@@ -97,9 +125,22 @@ export default function AdminPostsPage() {
     }
   };
 
+  const fetchAuthors = async () => {
+    try {
+      const res = await adminFetch('/api/authors/?status=active');
+      if (res.ok) {
+        const data = await res.json();
+        setAuthors(data.authors || []);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   useEffect(() => {
     fetchPosts();
     fetchCategories();
+    fetchAuthors();
   }, []);
 
   const openCreateModal = () => {
@@ -115,7 +156,9 @@ export default function AdminPostsPage() {
     setKeyTakeaways('Hostile vehicle mitigation and perimeter automation require certified crash-rated standards (PAS 68, IWA 14-1, ASTM F2656).\nSeamless throughput in high-volume traffic plazas demands 100% continuous duty cycle motors with sub-second opening times.\nNeptune provides end-to-end turnkey engineering: site surveys, civil foundation design, sensor integration, and pan-India 24/7 SLA maintenance.');
     setFeaturedImage('/assets/images/blog/blog-1.jpg');
     setStatus('published');
+    setScheduledAt('');
     setAuthorName('Neptune Editorial');
+    setAuthorProfileId(authors.length > 0 ? authors[0].id : '');
     setReadingTime(5);
     setCategoryId(categories.length > 0 ? categories[0].id : '');
     setTagsInput('Automation, Washing Systems, Sustainability');
@@ -182,7 +225,9 @@ export default function AdminPostsPage() {
     }
     setFeaturedImage(post.featuredImage || '');
     setStatus(post.status);
+    setScheduledAt(post.scheduledAt ? new Date(post.scheduledAt).toISOString().slice(0, 16) : '');
     setAuthorName(post.authorName || 'Neptune Editorial');
+    setAuthorProfileId(post.authorProfileId || '');
     setReadingTime(post.readingTime || 5);
     setCategoryId(post.categories?.[0]?.category?.id || '');
     setTagsInput(post.tags?.map(t => t.tag.name).join(', ') || '');
@@ -283,7 +328,9 @@ export default function AdminPostsPage() {
         keyTakeaways,
         featuredImage,
         status,
+        scheduledAt: status === 'scheduled' && scheduledAt ? scheduledAt : undefined,
         authorName,
+        authorProfileId: authorProfileId || null,
         readingTime: Number(readingTime) || 5,
         categoryIds,
         tags,
@@ -388,66 +435,143 @@ export default function AdminPostsPage() {
     }
   };
 
-  const filteredPosts = posts.filter(p => {
-    if (statusFilter !== 'all' && p.status !== statusFilter) return false;
-    if (search) {
-      const q = search.toLowerCase();
-      return (
-        p.title.toLowerCase().includes(q) ||
-        p.slug.toLowerCase().includes(q) ||
-        (p.excerpt && p.excerpt.toLowerCase().includes(q))
-      );
+  const handleQuickCreateCategory = async () => {
+    if (!newCatName.trim()) return;
+    setCreatingCat(true);
+    try {
+      const res = await adminFetch('/api/categories/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newCatName.trim(), type: 'blog' }),
+      });
+      const data = await res.json();
+      if (res.ok && data.category) {
+        await fetchCategories();
+        setCategoryId(data.category.id);
+        setNewCatName('');
+        setShowNewCat(false);
+      } else {
+        alert(data.error || 'Could not create category');
+      }
+    } finally {
+      setCreatingCat(false);
     }
-    return true;
-  });
+  };
+
+  const filteredPosts = posts
+    .filter((p) => {
+      if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+      if (categoryFilter !== 'all' && !p.categories?.some((c) => c.category.id === categoryFilter)) return false;
+      if (search) {
+        const q = search.toLowerCase();
+        return (
+          p.title.toLowerCase().includes(q) ||
+          p.slug.toLowerCase().includes(q) ||
+          (p.authorName && p.authorName.toLowerCase().includes(q)) ||
+          (p.focusKeyword && p.focusKeyword.toLowerCase().includes(q)) ||
+          (p.excerpt && p.excerpt.toLowerCase().includes(q))
+        );
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'title') return a.title.localeCompare(b.title);
+      if (sortBy === 'views') return (b.viewsCount || b.viewCount || 0) - (a.viewsCount || a.viewCount || 0);
+      if (sortBy === 'seoScore') return (b.seoScore ?? -1) - (a.seoScore ?? -1);
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+    });
 
   return (
     <div>
       {/* Top Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h2 style={{ fontSize: '1.45rem', fontWeight: 800, color: '#111827', margin: '0 0 0.25rem 0' }}>
             Blog Articles &amp; Insights CMS
           </h2>
           <p style={{ fontSize: '0.88rem', color: '#6B7280', margin: 0 }}>
-            Create and edit technical thought-leadership articles, industry case studies, and engineering updates with visual block building and on-page SEO scoring.
+            Create and edit technical thought-leadership articles, assign author profiles, schedule publication, and monitor real SEO audit health.
           </p>
         </div>
-        <button onClick={openCreateModal} className="admin-btn admin-btn-primary">
-          + Add New Article
-        </button>
+        <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+          <Link href="/admin/authors" className="admin-btn admin-btn-secondary">Manage Authors</Link>
+          <Link href="/admin/comments" className="admin-btn admin-btn-secondary">Moderate Comments</Link>
+          <button onClick={openCreateModal} className="admin-btn admin-btn-primary">
+            + Add New Article
+          </button>
+        </div>
+      </div>
+
+      {/* Blog Health Dashboard Cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: '0.75rem', marginBottom: '1.25rem' }}>
+        <div className="admin-card" style={{ padding: '0.85rem 1rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Total Blogs</div>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#01358b' }}>{stats.total}</div>
+        </div>
+        <div className="admin-card" style={{ padding: '0.85rem 1rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Published</div>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#15803D' }}>{stats.published}</div>
+        </div>
+        <div className="admin-card" style={{ padding: '0.85rem 1rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Drafts / Pending</div>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#D97706' }}>{stats.draft + stats.pendingReview}</div>
+        </div>
+        <div className="admin-card" style={{ padding: '0.85rem 1rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Scheduled</div>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#0369A1' }}>{stats.scheduled}</div>
+        </div>
+        <div className="admin-card" style={{ padding: '0.85rem 1rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>No Image</div>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: stats.missingFeaturedImage > 0 ? '#B91C1C' : '#0F172A' }}>{stats.missingFeaturedImage}</div>
+        </div>
+        <div className="admin-card" style={{ padding: '0.85rem 1rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>No Keyword</div>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: stats.missingFocusKeyword > 0 ? '#B45309' : '#0F172A' }}>{stats.missingFocusKeyword}</div>
+        </div>
       </div>
 
       {/* Filter / Search Bar */}
-      <div className="admin-card" style={{ marginBottom: '1.5rem', padding: '1rem 1.25rem' }}>
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          <div style={{ flex: 1, minWidth: '240px' }}>
+      <div className="admin-card" style={{ marginBottom: '1.25rem', padding: '1rem 1.25rem' }}>
+        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ flex: 1, minWidth: '220px' }}>
             <input
               type="text"
-              placeholder="Search articles by title, slug, or content..."
+              placeholder="Search title, slug, keyword, or author..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="admin-input"
             />
           </div>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            {['all', 'published', 'draft'].map((st) => (
+          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="admin-select" style={{ width: 175 }}>
+            <option value="all">All Categories</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="admin-select" style={{ width: 160 }}>
+            <option value="updatedAt">Sort: Updated</option>
+            <option value="title">Sort: Title A-Z</option>
+            <option value="views">Sort: Views</option>
+            <option value="seoScore">Sort: SEO Score</option>
+          </select>
+          <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+            {['all', 'published', 'draft', 'pending_review', 'scheduled'].map((st) => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
                 style={{
-                  padding: '0.45rem 0.95rem',
+                  padding: '0.4rem 0.75rem',
                   borderRadius: 6,
                   border: statusFilter === st ? '1px solid #01358b' : '1px solid #E5E7EB',
                   backgroundColor: statusFilter === st ? '#EFF6FF' : '#FFFFFF',
                   color: statusFilter === st ? '#01358b' : '#374151',
                   fontWeight: statusFilter === st ? 700 : 500,
-                  fontSize: '0.82rem',
+                  fontSize: '0.78rem',
                   cursor: 'pointer',
                   textTransform: 'capitalize',
                 }}
               >
-                {st}
+                {st.replace('_', ' ')}
               </button>
             ))}
           </div>
@@ -569,9 +693,10 @@ export default function AdminPostsPage() {
                   style={{ width: 16, height: 16, cursor: 'pointer', accentColor: '#01358b' }}
                 />
               </th>
-              <th style={{ width: '38%' }}>Article Title</th>
+              <th style={{ width: '30%' }}>Article Title</th>
               <th>Category</th>
               <th>Author</th>
+              <th>SEO Score</th>
               <th>Status</th>
               <th>Updated</th>
               <th style={{ textAlign: 'right' }}>Actions</th>
@@ -580,13 +705,13 @@ export default function AdminPostsPage() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={7} style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
+                <td colSpan={8} style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
                   Loading articles...
                 </td>
               </tr>
             ) : filteredPosts.length === 0 ? (
               <tr>
-                <td colSpan={7} style={{ textAlign: 'center', padding: '3rem', color: '#9CA3AF' }}>
+                <td colSpan={8} style={{ textAlign: 'center', padding: '3rem', color: '#9CA3AF' }}>
                   No articles found. Click &quot;Add New Article&quot; to publish your first post.
                 </td>
               </tr>
@@ -623,12 +748,19 @@ export default function AdminPostsPage() {
                           </div>
                         )}
                         <div>
-                          <div style={{ fontWeight: 600, color: '#111827', fontSize: '0.9rem' }}>
+                          <div style={{ fontWeight: 700, color: '#111827', fontSize: '0.9rem' }}>
                             {post.title}
                           </div>
-                          <div style={{ fontSize: '0.75rem', color: '#6B7280' }}>
-                            /blogs/{post.slug}
+                          <div style={{ fontSize: '0.75rem', color: '#6B7280', fontFamily: 'monospace' }}>
+                            /blogs/{post.slug}/
                           </div>
+                          {(post.focusKeyword || typeof post.viewsCount === 'number' || post.readTime) && (
+                            <div className="var-chips-wrap" style={{ marginTop: 4 }}>
+                              {post.focusKeyword && <span className="var-chip"><strong>keyword:</strong> {post.focusKeyword}</span>}
+                              {post.readTime && <span className="var-chip"><strong>read:</strong> {post.readTime}</span>}
+                              {typeof post.viewsCount === 'number' && <span className="var-chip"><strong>views:</strong> {post.viewsCount}</span>}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -642,7 +774,21 @@ export default function AdminPostsPage() {
                     )}
                   </td>
                   <td style={{ fontSize: '0.82rem', color: '#374151' }}>
-                    {post.authorName || 'Neptune Editorial'}
+                    <div>{post.authorProfile?.displayName || post.authorName || 'Neptune Editorial'}</div>
+                    {post._count && post._count.comments > 0 && (
+                      <div style={{ fontSize: '0.72rem', color: '#64748B' }}>{post._count.comments} comments</div>
+                    )}
+                  </td>
+                  <td style={{ fontSize: '0.8rem' }}>
+                    {typeof post.seoScore === 'number' ? (
+                      <span style={{ fontWeight: 700, color: post.seoScore >= 80 ? '#15803D' : post.seoScore >= 60 ? '#B45309' : '#B91C1C' }}>
+                        {post.seoScore}/100
+                      </span>
+                    ) : (
+                      <span style={{ color: '#94A3B8', fontSize: '0.75rem' }}>
+                        {post.seoStatus === 'insufficient_content' ? 'Insufficient Content' : 'Not Analyzed'}
+                      </span>
+                    )}
                   </td>
                   <td>
                     <span
@@ -651,8 +797,8 @@ export default function AdminPostsPage() {
                         borderRadius: '9999px',
                         fontSize: '0.75rem',
                         fontWeight: 600,
-                        backgroundColor: post.status === 'published' ? '#DCFCE7' : '#FEF3C7',
-                        color: post.status === 'published' ? '#15803D' : '#D97706',
+                        backgroundColor: post.status === 'published' ? '#DCFCE7' : post.status === 'scheduled' ? '#E0F2FE' : '#FEF3C7',
+                        color: post.status === 'published' ? '#15803D' : post.status === 'scheduled' ? '#0369A1' : '#D97706',
                       }}
                     >
                       {post.status}
@@ -662,7 +808,7 @@ export default function AdminPostsPage() {
                     {new Date(post.updatedAt).toLocaleDateString()}
                   </td>
                   <td style={{ textAlign: 'right' }}>
-                    <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
+                    <div style={{ display: 'inline-flex', gap: '0.4rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                       <button
                         onClick={() => openEditModal(post)}
                         className="admin-btn admin-btn-secondary admin-btn-sm"
@@ -670,6 +816,13 @@ export default function AdminPostsPage() {
                       >
                         Edit
                       </button>
+                      <Link
+                        href={`/admin/builder/post/${post.id}`}
+                        className="admin-btn admin-btn-secondary admin-btn-sm"
+                        title="Open Drag-and-Drop Visual Builder"
+                      >
+                        Builder
+                      </Link>
                       <Link
                         href={`/blogs/${post.slug}/`}
                         target="_blank"
@@ -790,19 +943,33 @@ export default function AdminPostsPage() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
                   <div className="admin-form-group">
-                    <label className="admin-label">Category</label>
-                    <select
-                      value={categoryId}
-                      onChange={(e) => setCategoryId(e.target.value)}
-                      className="admin-select"
-                    >
-                      <option value="">Select Category</option>
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <label className="admin-label">Category</label>
+                      <button type="button" onClick={() => setShowNewCat(!showNewCat)} style={{ background: 'none', border: 'none', color: '#01358b', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                        + New Category
+                      </button>
+                    </div>
+                    {showNewCat ? (
+                      <div style={{ display: 'flex', gap: '0.35rem' }}>
+                        <input type="text" className="admin-input" placeholder="Category name..." value={newCatName} onChange={(e) => setNewCatName(e.target.value)} />
+                        <button type="button" disabled={creatingCat} onClick={handleQuickCreateCategory} className="admin-btn admin-btn-primary admin-btn-sm">
+                          Add
+                        </button>
+                      </div>
+                    ) : (
+                      <select
+                        value={categoryId}
+                        onChange={(e) => setCategoryId(e.target.value)}
+                        className="admin-select"
+                      >
+                        <option value="">Select Category</option>
+                        {categories.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
 
                   <div className="admin-form-group">
@@ -814,8 +981,24 @@ export default function AdminPostsPage() {
                     >
                       <option value="published">Published</option>
                       <option value="draft">Draft</option>
+                      <option value="pending_review">Pending Review</option>
+                      <option value="scheduled">Scheduled</option>
+                      <option value="private">Private</option>
+                      <option value="archived">Archived</option>
                     </select>
                   </div>
+
+                  {status === 'scheduled' && (
+                    <div className="admin-form-group">
+                      <label className="admin-label">Publish Date &amp; Time *</label>
+                      <input
+                        type="datetime-local"
+                        value={scheduledAt}
+                        onChange={(e) => setScheduledAt(e.target.value)}
+                        className="admin-input"
+                      />
+                    </div>
+                  )}
 
                   <div className="admin-form-group">
                     <label className="admin-label">Est. Read Time (mins)</label>
@@ -828,7 +1011,28 @@ export default function AdminPostsPage() {
                   </div>
 
                   <div className="admin-form-group">
-                    <label className="admin-label">Author Name</label>
+                    <label className="admin-label">Author Profile</label>
+                    <select
+                      value={authorProfileId}
+                      onChange={(e) => {
+                        const id = e.target.value;
+                        setAuthorProfileId(id);
+                        const found = authors.find((a) => a.id === id);
+                        if (found) setAuthorName(found.displayName);
+                      }}
+                      className="admin-select"
+                    >
+                      <option value="">Custom Name Below</option>
+                      {authors.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.displayName} {a.designation ? `(${a.designation})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="admin-form-group">
+                    <label className="admin-label">Author Display Name</label>
                     <input
                       type="text"
                       value={authorName}

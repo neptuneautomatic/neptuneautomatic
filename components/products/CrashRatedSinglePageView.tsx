@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { ProductCategory, PRODUCT_CATEGORIES } from '@/data/productsData';
 import { getCategoryArticle } from '@/data/categoryArticlesData';
 import { useModal } from '@/context/ModalContext';
+import CategoryFaqSection from './CategoryFaqSection';
 
 interface ArmVariant {
   id: string;
@@ -77,7 +78,7 @@ export default function CrashRatedSinglePageView({ category }: Props) {
     if (keyLower === 'model') {
       return { ...spec, value: selectedVariant.modelCode };
     }
-    if (keyLower === 'arm width') {
+    if (keyLower === 'arm width' || keyLower === 'max. arm length') {
       return { ...spec, value: selectedVariant.armWidth };
     }
     if (keyLower.startsWith('weight')) {
@@ -110,148 +111,6 @@ export default function CrashRatedSinglePageView({ category }: Props) {
           <span className="breadcrumb-separator">/</span>
           <span className="breadcrumb-current">{category.categoryName}</span>
         </nav>
-
-        {/* 2. Page Hero Banner */}
-        <section
-          className="category-hero-banner"
-          style={{
-            background: 'linear-gradient(135deg, #062179 0%, #2d50a1 60%, #385aa4 100%)',
-            color: '#FFFFFF',
-            borderRadius: 'var(--radius-lg)',
-            padding: '3rem 2.5rem',
-            marginBottom: '2.5rem',
-            position: 'relative',
-            overflow: 'hidden',
-            boxShadow: '0 12px 30px rgba(10, 17, 40, 0.15)',
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              top: '-40%',
-              right: '-10%',
-              width: '400px',
-              height: '400px',
-              background: 'radial-gradient(circle, rgba(86, 172, 221, 0.25) 0%, transparent 70%)',
-              pointerEvents: 'none',
-            }}
-          />
-
-          <div style={{ position: 'relative', zIndex: 1, maxWidth: '880px' }}>
-            <div
-              className="page-badge-eyebrow"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                background: 'rgba(86, 172, 221, 0.15)',
-                border: '1px solid rgba(86, 172, 221, 0.4)',
-                borderRadius: '9999px',
-                padding: '0.35rem 0.85rem',
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                color: '#56ACDD',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                marginBottom: '1rem',
-              }}
-            >
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10B981' }} />
-              <span>{category.division} &bull; ARAI &amp; ASTM M30-P1 (K4) Certified</span>
-            </div>
-
-            <h1
-              className="force-white-heading"
-              style={{
-                fontFamily: "'Lexend', sans-serif",
-                fontSize: 'var(--site-h1-size)',
-                fontWeight: 800,
-                lineHeight: 1.2,
-                marginBottom: '1rem',
-                color: '#FFFFFF',
-                WebkitTextFillColor: '#FFFFFF',
-              }}
-            >
-              {category.h1 || category.categoryName}
-            </h1>
-
-            <p
-              style={{
-                fontSize: '1.0625rem',
-                lineHeight: 1.6,
-                color: '#FFFFFF',
-                marginBottom: '2rem',
-              }}
-            >
-              {category.description || category.tagline}
-            </p>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
-              <a
-                href="#arm-length-variants"
-                className="btn btn-outline"
-                style={{
-                  background: 'rgba(255, 255, 255, 0.12)',
-                  borderColor: 'rgba(255, 255, 255, 0.35)',
-                  color: '#FFFFFF',
-                  padding: '0.85rem 1.5rem',
-                  fontSize: '0.9375rem',
-                  fontWeight: 600,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  borderRadius: '8px',
-                  textDecoration: 'none',
-                }}
-              >
-                <span>Compare Arm Lengths (3m–6m)</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <polyline points="19 12 12 19 5 12" />
-                </svg>
-              </a>
-
-              <a
-                href="#specifications"
-                className="btn btn-outline"
-                style={{
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  borderColor: 'rgba(255, 255, 255, 0.25)',
-                  color: '#FFFFFF',
-                  padding: '0.85rem 1.5rem',
-                  fontSize: '0.9375rem',
-                  fontWeight: 600,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  borderRadius: '8px',
-                  textDecoration: 'none',
-                }}
-              >
-                <span>Full Technical Specs</span>
-              </a>
-
-              <a
-                href="tel:+918010807000"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  color: '#56ACDD',
-                  fontWeight: 700,
-                  fontSize: '0.9375rem',
-                  marginLeft: '0.5rem',
-                  textDecoration: 'none',
-                }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                </svg>
-                <span>+91 8010 807 000</span>
-              </a>
-            </div>
-          </div>
-        </section>
 
         {/* 3. Unified Product Showcase & Arm Length Selector */}
         <section className="prod-detail-hero-card" aria-label="Crash Rated Drop Arm Barrier Configuration">
@@ -292,14 +151,6 @@ export default function CrashRatedSinglePageView({ category }: Props) {
           {/* Right: Arm Length Variant Switcher + Features + Actions */}
           <div className="prod-info-col">
             <div>
-              <div className="prod-eyebrow">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <rect x="4" y="4" width="16" height="16" rx="2" ry="2" />
-                  <rect x="9" y="9" width="6" height="6" />
-                </svg>
-                <span>NCRB K4 Series &bull; 4 Arm-Length Configurations (3m to 6m)</span>
-              </div>
-
               <h2
                 className="prod-title"
                 style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2.05rem)', marginBottom: '0.6rem' }}
@@ -441,7 +292,6 @@ export default function CrashRatedSinglePageView({ category }: Props) {
         >
           <div className="prod-section-header flex-row-header">
             <div>
-              <span className="prod-eyebrow">Clear Opening Configurations</span>
               <h2 className="prod-section-title">Arm Length Variants Comparison</h2>
             </div>
             <span
@@ -452,8 +302,8 @@ export default function CrashRatedSinglePageView({ category }: Props) {
             </span>
           </div>
 
-          <p style={{ color: '#475569', fontSize: '0.9375rem', marginBottom: '1.25rem' }}>
-            All NCRB K4 variants share identical crash rating certification, electro-hydraulic drive unit, IP66 steel cabinet, and manual hand-pump override. Click any configuration below to inspect its full technical specifications.
+          <p style={{ color: '#000000', fontSize: '0.9375rem', marginBottom: '1.25rem' }}>
+            All NCRB K4 variants share identical ARAI / ASTM F2656-18 M30-P1 crash rating certification, electro-hydraulic drive unit, VFD slow-down control, and manual hand-pump override. Click any configuration below to inspect its full technical specifications.
           </p>
 
           <div style={{ overflowX: 'auto' }}>
@@ -516,7 +366,6 @@ export default function CrashRatedSinglePageView({ category }: Props) {
           <div className="prod-overview-card" style={{ marginBottom: 0 }}>
             <div className="prod-section-header flex-row-header">
               <div>
-                <span className="prod-eyebrow">Technical Parameters</span>
                 <h2 className="prod-section-title">
                   Verified Hardware Specifications ({selectedVariant.modelCode})
                 </h2>
@@ -557,7 +406,7 @@ export default function CrashRatedSinglePageView({ category }: Props) {
             <div style={{ maxWidth: '920px', marginBottom: '2rem' }}>
               <h2
                 style={{
-                  fontFamily: "'Lexend', sans-serif",
+                  fontFamily: "'IBM Plex Sans', sans-serif",
                   fontSize: 'var(--site-h2-size)',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue)',
@@ -573,7 +422,8 @@ export default function CrashRatedSinglePageView({ category }: Props) {
               style={{
                 color: '#334155',
                 fontSize: '0.9625rem',
-                lineHeight: 1.75,
+                letterSpacing: 'var(--cds-body-02-letter-spacing, 0)',
+                lineHeight: 'var(--cds-body-02-line-height, 1.5)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '1.15rem',
@@ -603,7 +453,7 @@ export default function CrashRatedSinglePageView({ category }: Props) {
           >
             <h3
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: '1.25rem',
                 fontWeight: 700,
                 color: 'var(--color-logo-blue)',
@@ -642,6 +492,12 @@ export default function CrashRatedSinglePageView({ category }: Props) {
             </div>
           </section>
         )}
+
+        {/* 8. Category-Specific FAQs (6 FAQs) */}
+        <CategoryFaqSection
+          categorySlug={category.categorySlug}
+          categoryName={category.categoryName}
+        />
       </div>
     </div>
   );

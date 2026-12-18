@@ -101,8 +101,8 @@ export const ALL_EVENTS: EventDetail[] = [
       },
       {
         name: 'Swing & Sliding Gate Automation Systems',
-        categorySlug: 'swing-gate-operators',
-        categoryName: 'Gate Operators',
+        categorySlug: 'gate-motors',
+        categoryName: 'Gate Motors',
         image: '/assets/images/slide7-gate-automation.jpg',
         description: 'Industrial electromechanical and hydraulic gate operators engineered for gates weighing up to 2,000 kg.',
       },
@@ -161,7 +161,7 @@ export const ALL_EVENTS: EventDetail[] = [
     productsShowcase: [
       {
         name: 'High Security Automatic Bollards',
-        categorySlug: 'automatic-bollards',
+        categorySlug: 'premium-high-security-bollards',
         categoryName: 'Automatic Bollards',
         image: '/assets/images/slide3-bollards.webp',
         description: 'PAS 68 and ASTM F2656 crash-rated retractable hydraulic bollards for embassies, data centers, and VIP facilities.',
@@ -175,7 +175,7 @@ export const ALL_EVENTS: EventDetail[] = [
       },
       {
         name: 'High-Speed Pedestrian Speed Gates',
-        categorySlug: 'pedestrian-gates',
+        categorySlug: 'pedestrian-entrance-control',
         categoryName: 'Pedestrian Gates',
         image: '/assets/images/slide2-turnstiles.webp',
         description: 'Brushed SUS304 optical speed gates with contactless biometric facial recognition and anti-pinch infrared curtains.',
@@ -237,7 +237,7 @@ export const ALL_EVENTS: EventDetail[] = [
     productsShowcase: [
       {
         name: 'High Security Automatic Bollards (Shallow Mount)',
-        categorySlug: 'automatic-bollards',
+        categorySlug: 'premium-high-security-bollards',
         categoryName: 'Automatic Bollards',
         image: '/assets/images/slide3-bollards.webp',
         description: 'Shallow-depth foundation bollards designed specifically for metro stations, bridges, and city centres.',
@@ -251,7 +251,7 @@ export const ALL_EVENTS: EventDetail[] = [
       },
       {
         name: 'Pedestrian Speed Gates with Fire Alarm Interlock',
-        categorySlug: 'pedestrian-gates',
+        categorySlug: 'pedestrian-entrance-control',
         categoryName: 'Pedestrian Gates',
         image: '/assets/images/slide2-turnstiles.webp',
         description: 'Fail-safe automatic arm drop and barrier retraction upon fire alarm system activation.',
@@ -303,14 +303,14 @@ export const ALL_EVENTS: EventDetail[] = [
     productsShowcase: [
       {
         name: 'High Security Automatic Bollards (Shallow Mount)',
-        categorySlug: 'automatic-bollards',
+        categorySlug: 'premium-high-security-bollards',
         categoryName: 'Automatic Bollards',
         image: '/assets/images/slide3-bollards.webp',
         description: 'Shallow-depth foundation bollards designed specifically for metro stations, bridges, and city centres.',
       },
       {
         name: 'Pedestrian Speed Gates with Fire Alarm Interlock',
-        categorySlug: 'pedestrian-gates',
+        categorySlug: 'pedestrian-entrance-control',
         categoryName: 'Pedestrian Gates',
         image: '/assets/images/slide2-turnstiles.webp',
         description: 'Fail-safe automatic arm drop and barrier retraction upon fire alarm system activation.',
@@ -375,7 +375,7 @@ export const ALL_EVENTS: EventDetail[] = [
       },
       {
         name: 'Crash Rated Hydraulic Bollards',
-        categorySlug: 'automatic-bollards',
+        categorySlug: 'premium-high-security-bollards',
         categoryName: 'Automatic Bollards',
         image: '/assets/images/slide3-bollards.webp',
         description: 'Certified K4/M30 crash bollards built to stop 7.2-tonne vehicles with sub-second emergency response.',

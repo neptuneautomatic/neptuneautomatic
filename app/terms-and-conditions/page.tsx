@@ -6,6 +6,10 @@ import {
   generateBreadcrumbSchema,
   generateWebPageSchema,
 } from '@/lib/seo/schemaGenerator';
+import { getCmsPageOverride } from '@/lib/cms/pageOverride';
+import CmsOverrideRenderer from '@/components/cms/CmsOverrideRenderer';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions of Engineering Supply & Service | Neptune Automatic',
@@ -20,7 +24,8 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function TermsAndConditionsPage() {
+export default async function TermsAndConditionsPage({ searchParams }: { searchParams?: { preview?: string } }) {
+  const cmsOverride = await getCmsPageOverride('terms-and-conditions', searchParams?.preview === 'true');
   const webPageSchema = generateWebPageSchema({
     pageType: 'WebPage',
     title: 'Terms & Conditions of Engineering Supply & Service | Neptune Automatic',
@@ -34,6 +39,16 @@ export default function TermsAndConditionsPage() {
       { name: 'Terms & Conditions' },
     ],
   });
+
+  if (cmsOverride) {
+    return (
+      <>
+        <JsonLdHead schema={webPageSchema} />
+        <JsonLdHead schema={breadcrumbSchema} />
+        <CmsOverrideRenderer page={cmsOverride} />
+      </>
+    );
+  }
 
   return (
     <>
@@ -53,18 +68,18 @@ export default function TermsAndConditionsPage() {
           <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.5rem' }}>
             Commercial B2B Procurement Standards
           </span>
-          <h1 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h1-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+          <h1 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h1-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
             Terms &amp; Conditions of Sale &amp; Turnkey Supply
           </h1>
-          <p style={{ fontSize: '0.95rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6 }}>
+          <p style={{ fontSize: '0.95rem', color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)' }}>
             <strong>Last Updated:</strong> 1st January 2026 &bull; <strong>Issuing Entity:</strong> Neptune Automatic Pvt. Ltd.
           </p>
         </div>
 
         {/* Terms Content */}
-        <div className="legal-content" style={{ fontSize: '1rem', lineHeight: 1.8, color: 'var(--theme-text-secondary)' }}>
+        <div className="legal-content" style={{ fontSize: '1rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: 'var(--theme-text-secondary)' }}>
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               1. General Framework &amp; Scope of Proposal
             </h2>
             <p>
@@ -73,7 +88,7 @@ export default function TermsAndConditionsPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               2. Quotation Validity &amp; Proforma Order Confirmation
             </h2>
             <ul style={{ paddingLeft: '1.5rem', marginBottom: '1rem' }}>
@@ -84,7 +99,7 @@ export default function TermsAndConditionsPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               3. Payment Terms &amp; Dispatch Protocols
             </h2>
             <p>Standard B2B commercial terms for access automation and perimeter security equipment:</p>
@@ -96,7 +111,7 @@ export default function TermsAndConditionsPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               4. Manufacturer Warranty Coverage
             </h2>
             <p>
@@ -111,7 +126,7 @@ export default function TermsAndConditionsPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               5. Site Readiness &amp; Buyer Civil Scope
             </h2>
             <p>
@@ -126,7 +141,7 @@ export default function TermsAndConditionsPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               6. Intellectual Property &amp; Proprietary Schematics
             </h2>
             <p>
@@ -135,7 +150,7 @@ export default function TermsAndConditionsPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               7. Force Majeure &amp; Limitation of Liability
             </h2>
             <p>
@@ -144,7 +159,7 @@ export default function TermsAndConditionsPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem', background: '#F8FAFC', padding: '1.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--theme-border)' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.5rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.5rem' }}>
               8. Dispute Resolution &amp; Jurisdiction
             </h2>
             <p style={{ margin: 0 }}>

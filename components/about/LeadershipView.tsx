@@ -161,7 +161,7 @@ export default function LeadershipView() {
             <h1
               className="force-white-heading leadership-hero-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.15,
@@ -287,7 +287,7 @@ export default function LeadershipView() {
 
                 <h2
                   style={{
-                    fontFamily: "'Lexend', sans-serif",
+                    fontFamily: "'IBM Plex Sans', sans-serif",
                     fontSize: 'clamp(1.65rem, 2.5vw, 2.15rem)',
                     fontWeight: 800,
                     color: 'var(--color-logo-blue)',
@@ -317,8 +317,9 @@ export default function LeadershipView() {
                       key={pIdx}
                       style={{
                         fontSize: '0.96rem',
-                        lineHeight: 1.75,
-                        color: '#475569',
+                        letterSpacing: 'var(--cds-body-02-letter-spacing, 0)',
+                        lineHeight: 'var(--cds-body-02-line-height, 1.5)',
+                        color: '#000000',
                         margin: 0,
                       }}
                     >
@@ -393,7 +394,6 @@ export default function LeadershipView() {
         {/* Corporate Evolution & Milestones */}
         <section style={{ marginBottom: '4rem' }}>
           <div style={{ marginBottom: '1.75rem' }}>
-            <span className="section-eyebrow">Three Decades of Growth</span>
             <h2 className="section-title" style={{ marginBottom: 0 }}>
               Key Leadership &amp; Enterprise Milestones
             </h2>
@@ -405,7 +405,7 @@ export default function LeadershipView() {
                 <div className="leadership-milestone-era">{item.era}</div>
                 <h3
                   style={{
-                    fontFamily: "'Lexend', sans-serif",
+                    fontFamily: "'IBM Plex Sans', sans-serif",
                     fontSize: '1.05rem',
                     fontWeight: 700,
                     color: 'var(--color-logo-blue)',
@@ -417,8 +417,9 @@ export default function LeadershipView() {
                 <p
                   style={{
                     fontSize: '0.875rem',
-                    lineHeight: 1.65,
-                    color: '#475569',
+                    letterSpacing: 'var(--cds-body-02-letter-spacing, 0)',
+                    lineHeight: 'var(--cds-body-02-line-height, 1.5)',
+                    color: '#000000',
                     margin: 0,
                   }}
                 >
@@ -439,12 +440,9 @@ export default function LeadershipView() {
           }}
         >
           <div style={{ textAlign: 'center', maxWidth: '760px', margin: '0 auto 2.25rem auto' }}>
-            <span className="section-eyebrow" style={{ textAlign: 'center' }}>
-              Institutional Accountability
-            </span>
             <h2
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue)',
@@ -454,7 +452,7 @@ export default function LeadershipView() {
             >
               Corporate Governance &amp; ISO 9001:2015 Quality Commitment
             </h2>
-            <p style={{ color: '#475569', lineHeight: 1.65, margin: 0, fontSize: '0.96rem' }}>
+            <p style={{ color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', margin: 0, fontSize: '0.96rem' }}>
               Our leadership team enforces rigid quality audits across all design, manufacturing, civil installation, and after-sales support tiers, ensuring compliance with international defense and life-safety codes.
             </p>
           </div>
@@ -465,7 +463,7 @@ export default function LeadershipView() {
                 <div className="leadership-governance-icon">{pillar.icon}</div>
                 <h3
                   style={{
-                    fontFamily: "'Lexend', sans-serif",
+                    fontFamily: "'IBM Plex Sans', sans-serif",
                     fontSize: '1.02rem',
                     fontWeight: 700,
                     color: 'var(--color-logo-blue)',
@@ -474,7 +472,7 @@ export default function LeadershipView() {
                 >
                   {pillar.title}
                 </h3>
-                <p style={{ fontSize: '0.875rem', lineHeight: 1.6, color: '#475569', margin: 0 }}>
+                <p style={{ fontSize: '0.875rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                   {pillar.desc}
                 </p>
               </div>

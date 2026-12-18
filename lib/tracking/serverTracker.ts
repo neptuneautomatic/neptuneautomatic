@@ -98,6 +98,38 @@ export function anonymizeIp(ip?: string | null): string {
   return crypto.createHash('sha256').update(ip + salt).digest('hex').substring(0, 16);
 }
 
+// Cached TrackingSetting lookup (15s TTL) so /admin/analytics?tab=settings controls live tracking
+let cachedTrackingSettings: { expiresAt: number; map: Record<string, string> } | null = null;
+
+async function getTrackingSettingsMap(): Promise<Record<string, string>> {
+  const now = Date.now();
+  if (cachedTrackingSettings && cachedTrackingSettings.expiresAt > now) {
+    return cachedTrackingSettings.map;
+  }
+  try {
+    const rows = await prisma.trackingSetting.findMany();
+    const map: Record<string, string> = {};
+    for (const r of rows) map[r.key] = r.value;
+    cachedTrackingSettings = { expiresAt: now + 15000, map };
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+function isPathExcluded(pageUrl: string, excludedCsv?: string): boolean {
+  if (!excludedCsv) return false;
+  const patterns = excludedCsv
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  for (const pat of patterns) {
+    const prefix = pat.replace(/\*+$/, '');
+    if (prefix && pageUrl.startsWith(prefix)) return true;
+  }
+  return false;
+}
+
 // Main Ingestion Processor
 export async function processEventsBatch(
   events: IncomingEvent[],
@@ -108,15 +140,32 @@ export async function processEventsBatch(
     return { processed: 0, errors: ['No events provided'] };
   }
 
+  const trackingSettings = await getTrackingSettingsMap();
+  if (trackingSettings['tracking_enabled'] === 'false') {
+    return { processed: 0, errors: [] };
+  }
+
   const errors: string[] = [];
   let processed = 0;
   const uaInfo = parseUserAgent(userAgent);
-  const ipHash = anonymizeIp(clientIp);
+  const ipHash = trackingSettings['anonymize_ip'] === 'false' ? 'disabled' : anonymizeIp(clientIp);
 
   for (const rawEvt of events) {
     const val = validateEventPayload(rawEvt);
     if (!val.valid) {
       errors.push(`Event ${rawEvt.eventName || 'unknown'}: ${val.error}`);
+      continue;
+    }
+
+    // Reject synthetic/demo/mock visitor or session IDs so only live traffic is persisted
+    if (
+      /test_demo|demo_|mock_|seed_/i.test(rawEvt.visitorId) ||
+      /test_demo|demo_|mock_|seed_/i.test(rawEvt.sessionId)
+    ) {
+      continue;
+    }
+
+    if (isPathExcluded(rawEvt.pageUrl, trackingSettings['excluded_paths'])) {
       continue;
     }
 
@@ -177,7 +226,7 @@ export async function processEventsBatch(
           eventsCount: { increment: 1 },
           ...(rawEvt.eventName === 'page_view' ? { pageViewsCount: { increment: 1 } } : {}),
           exitPage: rawEvt.pageUrl,
-          ...(isConversion ? { status: 'converted' } : {}),
+          ...(isConversion ? { status: 'converted', isBounce: false } : {}),
         },
         create: {
           sessionId: rawEvt.sessionId,
@@ -203,9 +252,22 @@ export async function processEventsBatch(
           screenHeight: rawEvt.screenHeight || null,
           ipHash,
           status: isConversion ? 'converted' : 'active',
-          isBounce: true,
+          isBounce: !isConversion,
         },
       });
+
+      // Keep session durationSeconds and isBounce accurate
+      const elapsedSeconds = Math.max(0, Math.floor((now.getTime() - session.startedAt.getTime()) / 1000));
+      const shouldClearBounce = session.isBounce && (session.pageViewsCount >= 2 || session.eventsCount >= 3 || isConversion);
+      if (elapsedSeconds > session.durationSeconds || shouldClearBounce) {
+        session = await prisma.session.update({
+          where: { id: session.id },
+          data: {
+            durationSeconds: Math.max(session.durationSeconds, elapsedSeconds),
+            ...(shouldClearBounce ? { isBounce: false } : {}),
+          },
+        });
+      }
 
       // 3. Insert TrackingEvent Record
       const trackingEvt = await prisma.trackingEvent.create({
@@ -451,9 +513,21 @@ export async function processEventsBatch(
       }
 
       // F. Technical Error Monitoring
-      if (category === 'error' || rawEvt.eventName === 'javascript_error' || rawEvt.eventName === 'api_error') {
+      if (
+        category === 'error' ||
+        rawEvt.eventName === 'javascript_error' ||
+        rawEvt.eventName === 'api_error' ||
+        rawEvt.eventName === 'page_not_found'
+      ) {
         const msg = String(meta.message || rawEvt.elementText || 'Unknown runtime error').substring(0, 500);
-        const errType = rawEvt.eventName === 'api_error' ? 'api' : 'javascript';
+        const errType =
+          rawEvt.eventName === 'page_not_found'
+            ? '404'
+            : rawEvt.eventName === 'api_error'
+            ? 'api'
+            : 'javascript';
+        const resolvedStatusCode =
+          meta.statusCode ? Number(meta.statusCode) : rawEvt.eventName === 'page_not_found' ? 404 : null;
 
         const existingErr = await prisma.technicalErrorLog.findFirst({
           where: { message: msg, pageUrl: rawEvt.pageUrl, resolved: false },
@@ -471,13 +545,13 @@ export async function processEventsBatch(
           await prisma.technicalErrorLog.create({
             data: {
               errorType: errType,
-              severity: rawEvt.eventName === 'api_error' ? 'high' : 'medium',
+              severity: rawEvt.eventName === 'api_error' ? 'high' : rawEvt.eventName === 'page_not_found' ? 'low' : 'medium',
               message: msg,
               stackTraceSanitized: meta.stack ? String(meta.stack).substring(0, 1000) : null,
               pageUrl: rawEvt.pageUrl,
               sessionId: session.id,
               visitorId: visitor.id,
-              statusCode: meta.statusCode ? Number(meta.statusCode) : null,
+              statusCode: resolvedStatusCode,
             },
           });
         }

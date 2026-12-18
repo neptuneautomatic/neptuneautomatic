@@ -1,11 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { CLIENTS_LIST } from '@/data/clientsData';
+import { CLIENTS_LIST, ClientItem } from '@/data/clientsData';
 
-export default function ClientsMarquee() {
-  const row1Clients = CLIENTS_LIST.filter((_, i) => i % 2 === 0);
-  const row2Clients = CLIENTS_LIST.filter((_, i) => i % 2 !== 0);
+export default function ClientsMarquee({ clients = CLIENTS_LIST }: { clients?: ClientItem[] }) {
+  const row1Clients = clients.filter((_, i) => i % 2 === 0);
+  const row2Clients = clients.filter((_, i) => i % 2 !== 0);
 
   return (
     <section className="clients-marquee-section" id="clients">

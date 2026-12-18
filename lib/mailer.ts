@@ -210,6 +210,8 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
     const product = extraData.product || extraData.eventName || '';
     const facility = extraData.facility || '';
     const interest = extraData.interest || '';
+    const isNewsletter =
+      submission.formSlug === 'newsletter' || submission.formSlug === 'blog-newsletter';
     const isDatasheet =
       submission.formSlug === 'datasheet-download' ||
       Boolean(extraData.isDatasheet) ||
@@ -218,7 +220,7 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
       submission.formSlug === 'cad-tender-request' ||
       Boolean(extraData.isTenderCad) ||
       (typeof subject === 'string' && (subject.includes('CAD') || subject.includes('Tender')));
-    const refPrefix = isTenderCad ? 'CAD' : isDatasheet ? 'DS' : 'INQ';
+    const refPrefix = isNewsletter ? 'NEWS' : isTenderCad ? 'CAD' : isDatasheet ? 'DS' : 'INQ';
     const refId = formatReferenceId(submission.id, refPrefix);
 
     const logoFilePath = path.join(process.cwd(), 'public', 'assets', 'images', 'logo.png');
@@ -240,7 +242,19 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
     // 1. Internal Notification Email (to Neptune Internal Team)
     // =========================================================================
     if (settings.notificationsEnabled) {
-      const internalSubject = isTenderCad
+      const newsletterRecipients = Array.from(
+        new Set(
+          ['digital@neptuneindia.com', 'connect@neptuneautomatic.com', settings.internalRecipient]
+            .flatMap((v) => String(v || '').split(','))
+            .map((v) => v.trim())
+            .filter(Boolean)
+        )
+      ).join(', ');
+      const internalTargetRecipient = isNewsletter ? newsletterRecipients : settings.internalRecipient;
+
+      const internalSubject = isNewsletter
+        ? `[New Newsletter Subscriber] ${submitterEmail || submitterName}`
+        : isTenderCad
         ? `[Custom CAD / Tender Specs Request] ${product || subject} — From ${submitterName} (${submitterCompany})`
         : isDatasheet
         ? `[Datasheet Request] ${product || subject} — ${submitterName} from ${submitterCompany}`
@@ -338,21 +352,21 @@ export async function sendFormSubmissionEmails(submission: FormSubmissionPayload
       if (transporter) {
         await transporter.sendMail({
           from: `"${settings.fromName}" <${settings.fromEmail}>`,
-          to: settings.internalRecipient,
+          to: internalTargetRecipient,
           replyTo: submitterEmail || undefined,
           subject: internalSubject,
           html: internalHtml,
         });
-        console.log(`[Mailer] Internal notification dispatched to ${settings.internalRecipient}`);
+        console.log(`[Mailer] Internal notification dispatched to ${internalTargetRecipient}`);
       } else {
-        console.log(`[Mailer Mock/Log] Internal notification from ${settings.fromEmail} to ${settings.internalRecipient}: ${internalSubject}`);
+        console.log(`[Mailer Mock/Log] Internal notification from ${settings.fromEmail} to ${internalTargetRecipient}: ${internalSubject}`);
       }
     }
 
     // =========================================================================
     // 2. Auto-Confirmation Email (to Submitter) — skipped for newsletter because lib/newsletter sends blog promo
     // =========================================================================
-    if (settings.userConfirmationEnabled && submitterEmail && submission.formSlug !== 'newsletter') {
+    if (settings.userConfirmationEnabled && submitterEmail && !isNewsletter) {
       const userSubject = isTenderCad
         ? `CAD Drawings & Tender Specs Request — Neptune Automatic [Ref #${refId}]`
         : isDatasheet
@@ -571,6 +585,137 @@ export async function sendOtpEmail(
     return true;
   } catch (err) {
     console.warn('[OTP Mailer] Email dispatch failed, falling back cleanly:', err);
+    return false;
+  }
+}
+
+/**
+ * Send Admin Backend Login OTP verification + IP & Login Location record to security mailbox (digital@neptuneindia.com)
+ */
+export async function sendAdminLoginOtpEmail(params: {
+  recipientEmail: string;
+  loginEmail: string;
+  userName: string;
+  roleName?: string;
+  otp: string;
+  ipAddress: string;
+  location: string;
+  userAgent?: string;
+}): Promise<{ success: boolean; error?: string }> {
+  try {
+    const settings = await getEmailSettings();
+    const transporter = createTransporter(settings);
+    if (!transporter) {
+      console.log(
+        `[Admin Login OTP] No mail transport configured. OTP for ${params.loginEmail} (${params.ipAddress} / ${params.location}) -> ${params.recipientEmail}: ${params.otp}`
+      );
+      return {
+        success: false,
+        error: 'Outbound email transport is not configured. Check SMTP or Google Mailer settings.',
+      };
+    }
+
+    const timestampIst = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+    await transporter.sendMail({
+      from: `"${settings.fromName} Security" <${settings.fromEmail}>`,
+      to: params.recipientEmail,
+      subject: `[Admin Login OTP: ${params.otp}] ${params.loginEmail} (${params.ipAddress})`,
+      html: `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 28px; background: #f8fafc; color: #0f172a; max-width: 600px; margin: 0 auto; border-radius: 12px; border: 1px solid #e2e8f0;">
+          <div style="background: linear-gradient(135deg, #0A1128 0%, #01358B 100%); color: #ffffff; padding: 20px 24px; border-radius: 10px; margin-bottom: 20px;">
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #93C5FD; font-weight: 700;">Backend Security Verification</div>
+            <h2 style="margin: 6px 0 0; color: #ffffff; font-size: 20px;">Admin Portal Login OTP</h2>
+          </div>
+
+          <p style="font-size: 14px; line-height: 1.6; color: #334155; margin-top: 0;">
+            A user has passed password verification and requested access to the <strong>Neptune Automatic Admin Portal</strong>. Share or enter the 6-digit OTP below to authorize this session:
+          </p>
+
+          <div style="background: #ffffff; border: 2px dashed #01358b; border-radius: 10px; padding: 18px; margin: 18px 0; text-align: center; font-size: 32px; font-weight: 800; letter-spacing: 0.35em; color: #01358b;">
+            ${params.otp}
+          </div>
+
+          <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px 18px; margin: 18px 0; font-size: 13px; line-height: 1.7;">
+            <div style="font-weight: 800; color: #0F172A; margin-bottom: 6px; text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em;">Login Audit Record</div>
+            <div><strong>Email ID:</strong> ${params.loginEmail}</div>
+            <div><strong>User Name:</strong> ${params.userName}${params.roleName ? ` (${params.roleName})` : ''}</div>
+            <div><strong>IP Address:</strong> <code>${params.ipAddress}</code></div>
+            <div><strong>Login Location:</strong> ${params.location}</div>
+            <div><strong>Timestamp:</strong> ${timestampIst} IST</div>
+            <div><strong>Device / Browser:</strong> <span style="color: #475569; font-size: 12px;">${params.userAgent || 'Browser'}</span></div>
+          </div>
+
+          <p style="font-size: 12px; color: #64748b; margin: 0;">
+            This OTP expires in 10 minutes. If this login was not authorized, do not share the code and suspend the user account in Admin &rarr; Users &amp; Roles.
+          </p>
+        </div>
+      `,
+    });
+
+    return { success: true };
+  } catch (err: any) {
+    console.error('[Admin Login OTP Mailer] Error:', err?.message || err);
+    return { success: false, error: err?.message || 'Failed to send admin login OTP email' };
+  }
+}
+
+/**
+ * Alert digital@neptuneindia.com when an unregistered email ID attempts to log in and is blocked pending Admin Approval
+ */
+export async function sendBlockedLoginAlertEmail(params: {
+  recipientEmail: string;
+  attemptedEmail: string;
+  ipAddress: string;
+  location: string;
+  userAgent?: string;
+}): Promise<boolean> {
+  try {
+    const settings = await getEmailSettings();
+    const transporter = createTransporter(settings);
+    if (!transporter) {
+      console.log(
+        `[Security Block Alert] Unregistered login blocked: ${params.attemptedEmail} (${params.ipAddress} / ${params.location})`
+      );
+      return false;
+    }
+
+    const timestampIst = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+    await transporter.sendMail({
+      from: `"${settings.fromName} Security" <${settings.fromEmail}>`,
+      to: params.recipientEmail,
+      subject: `[BLOCKED LOGIN ALERT] Unregistered Email: ${params.attemptedEmail}`,
+      html: `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 28px; background: #fef2f2; color: #0f172a; max-width: 600px; margin: 0 auto; border-radius: 12px; border: 1px solid #fecaca;">
+          <div style="background: #991B1B; color: #ffffff; padding: 18px 24px; border-radius: 10px; margin-bottom: 18px;">
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #FCA5A5; font-weight: 700;">Unauthorized Access Blocked</div>
+            <h2 style="margin: 6px 0 0; color: #ffffff; font-size: 19px;">Unregistered Email Blocked Pending Admin Approval</h2>
+          </div>
+
+          <p style="font-size: 14px; line-height: 1.6; color: #334155;">
+            Someone attempted to log into the backend using an Email ID that is <strong>not registered</strong> by an administrator. The system automatically <strong>blocked</strong> access.
+          </p>
+
+          <div style="background: #ffffff; border: 1px solid #fca5a5; border-radius: 8px; padding: 16px 18px; margin: 16px 0; font-size: 13px; line-height: 1.7;">
+            <div><strong>Attempted Email ID:</strong> ${params.attemptedEmail}</div>
+            <div><strong>Status:</strong> <span style="color: #B91C1C; font-weight: 700;">BLOCKED — Awaiting Admin Approval</span></div>
+            <div><strong>IP Address:</strong> <code>${params.ipAddress}</code></div>
+            <div><strong>Login Location:</strong> ${params.location}</div>
+            <div><strong>Timestamp:</strong> ${timestampIst} IST</div>
+            <div><strong>Device / Browser:</strong> <span style="color: #475569; font-size: 12px;">${params.userAgent || 'Browser'}</span></div>
+          </div>
+
+          <p style="font-size: 13px; color: #475569; margin: 0;">
+            To approve or permanently reject this email ID, open <strong>Admin Dashboard &rarr; Users &amp; Roles &rarr; Pending Approvals</strong>.
+          </p>
+        </div>
+      `,
+    });
+
+    return true;
+  } catch (err) {
+    console.warn('[Security Block Alert Mailer] Failed:', err);
     return false;
   }
 }

@@ -81,6 +81,10 @@ export default function DatasheetModal() {
 
   if (!isDatasheetOpen) return null;
 
+  const hasUploadedDatasheet = Boolean(
+    datasheetData?.datasheetUrl && datasheetData.datasheetUrl.trim().length > 0
+  );
+
   const targetDownloadUrl =
     datasheetData?.datasheetUrl ||
     (datasheetData?.slug
@@ -230,10 +234,22 @@ export default function DatasheetModal() {
         });
       }
 
-      // 4. Redirect to datasheet thank-you page (team will share datasheet via verified email soon)
+      // 4. Trigger instant download when an uploaded datasheet exists, then navigate to thank-you page
+      if (hasUploadedDatasheet && typeof document !== 'undefined') {
+        const link = document.createElement('a');
+        link.href = targetDownloadUrl;
+        link.download = `${(datasheetData?.productName || 'Datasheet').replace(/[^a-z0-9-_]+/gi, '_')}_Datasheet.pdf`;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
       const params = new URLSearchParams();
       if (submitJson.submissionId) params.set('ref', submitJson.submissionId);
       if (datasheetData?.productName) params.set('product', datasheetData.productName);
+      if (hasUploadedDatasheet) params.set('download', targetDownloadUrl);
       closeDatasheet();
       router.push(`/thank-you/datasheet?${params.toString()}`);
 
@@ -302,7 +318,7 @@ export default function DatasheetModal() {
 
             <h3
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: '1.4rem',
                 fontWeight: 800,
                 color: 'var(--color-logo-blue, #0A1128)',
@@ -312,10 +328,9 @@ export default function DatasheetModal() {
               Datasheet Request Confirmed!
             </h3>
 
-            <p style={{ color: '#475569', fontSize: '0.925rem', lineHeight: 1.6, marginBottom: '1.25rem' }}>
+            <p style={{ color: '#000000', fontSize: '0.925rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', marginBottom: '1.25rem' }}>
               Thank you, <strong>{name}</strong>. Our team will share the technical datasheet for{' '}
               <strong>{datasheetData?.productName || 'this solution'}</strong> soon to your verified email.
-              The datasheet downloading feature will be enabled soon.
             </p>
 
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -335,37 +350,47 @@ export default function DatasheetModal() {
               <h3
                 id="datasheetModalTitle"
                 style={{
-                  fontFamily: "'Lexend', sans-serif",
+                  fontFamily: "'IBM Plex Sans', sans-serif",
                   fontSize: '1.35rem',
                   fontWeight: 800,
                   color: 'var(--color-logo-blue, #0A1128)',
                   margin: '0 0 0.4rem 0',
                 }}
               >
-                {step === 'otp' ? 'Verify OTP to Request Datasheet' : 'Request Technical Datasheet'}
+                {step === 'otp'
+                  ? hasUploadedDatasheet
+                    ? 'Verify OTP to Download Datasheet'
+                    : 'Verify OTP to Request Datasheet'
+                  : hasUploadedDatasheet
+                    ? 'Download Technical Datasheet'
+                    : 'Request Technical Datasheet'}
               </h3>
               {step === 'details' && (
-                <p style={{ color: '#64748B', fontSize: '0.875rem', margin: 0 }}>
-                  Please provide your details to verify your email via OTP and request the datasheet.
+                <p style={{ color: '#000000', fontSize: '0.875rem', margin: 0 }}>
+                  {hasUploadedDatasheet
+                    ? 'Please provide your details to verify your email via OTP and download the technical datasheet PDF.'
+                    : 'Please provide your details to verify your email via OTP and request the datasheet.'}
                 </p>
               )}
             </div>
 
-            <div
-              style={{
-                background: '#FFFBEB',
-                border: '1px solid #FDE68A',
-                color: '#92400E',
-                borderRadius: '8px',
-                padding: '0.65rem 0.9rem',
-                marginBottom: '1rem',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                lineHeight: 1.45,
-              }}
-            >
-              Our team will share the technical datasheet soon to your verified email. The datasheet downloading feature will be enabled soon.
-            </div>
+            {!hasUploadedDatasheet && (
+              <div
+                style={{
+                  background: '#FFFBEB',
+                  border: '1px solid #FDE68A',
+                  color: '#92400E',
+                  borderRadius: '8px',
+                  padding: '0.65rem 0.9rem',
+                  marginBottom: '1rem',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  lineHeight: 1.45,
+                }}
+              >
+                Our team will share the technical datasheet soon to your verified email.
+              </div>
+            )}
 
             {errorMessage && (
               <div
@@ -564,7 +589,7 @@ export default function DatasheetModal() {
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
-                      <span>Verify OTP &amp; Submit Request</span>
+                      <span>{hasUploadedDatasheet ? 'Verify OTP & Download Datasheet' : 'Verify OTP & Submit Request'}</span>
                     </>
                   )}
                 </button>

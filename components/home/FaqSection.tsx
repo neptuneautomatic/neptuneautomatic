@@ -95,7 +95,6 @@ export default function FaqSection() {
       <div className="layout-container">
         <div className="section-header scroll-reveal">
           <div className="section-header-left">
-            <span className="section-eyebrow">Enterprise Consultation &amp; Technical FAQs</span>
             <h2 className="section-title">Frequently Asked Questions</h2>
           </div>
           <p className="section-subtitle">

@@ -22,6 +22,7 @@ export default function AdminAuditLogsPage() {
   const [logs, setLogs] = useState<AuditItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [entityFilter, setEntityFilter] = useState('all');
   const [selectedLog, setSelectedLog] = useState<AuditItem | null>(null);
 
   const fetchLogs = async () => {
@@ -44,6 +45,7 @@ export default function AdminAuditLogsPage() {
   }, []);
 
   const filteredLogs = logs.filter((log) => {
+    if (entityFilter !== 'all' && log.entity !== entityFilter) return false;
     const text = `${log.action} ${log.entity} ${log.user?.name || ''} ${log.user?.email || ''} ${log.ipAddress || ''}`.toLowerCase();
     return text.includes(search.toLowerCase());
   });
@@ -66,8 +68,8 @@ export default function AdminAuditLogsPage() {
         </button>
       </div>
 
-      {/* Search Bar */}
-      <div style={{ marginBottom: '1.25rem' }}>
+      {/* Search & Filter Bar */}
+      <div style={{ marginBottom: '1.25rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
         <input
           type="text"
           placeholder="Filter by user, action, entity, or IP..."
@@ -76,6 +78,18 @@ export default function AdminAuditLogsPage() {
           className="admin-input"
           style={{ maxWidth: '340px' }}
         />
+        <select value={entityFilter} onChange={(e) => setEntityFilter(e.target.value)} className="admin-select" style={{ width: 185 }}>
+          <option value="all">All Modules</option>
+          <option value="page">Pages</option>
+          <option value="post">Blog Posts</option>
+          <option value="comment">Comments</option>
+          <option value="author">Authors</option>
+          <option value="product">Products</option>
+          <option value="event">Events</option>
+          <option value="seo">SEO &amp; llms.txt</option>
+          <option value="integrations">Google Integrations</option>
+          <option value="user">Users &amp; Security</option>
+        </select>
       </div>
 
       {/* Logs Table */}
@@ -87,6 +101,7 @@ export default function AdminAuditLogsPage() {
               <th>User</th>
               <th>Action</th>
               <th>Entity</th>
+              <th>Variables Preview</th>
               <th>IP Address</th>
               <th style={{ textAlign: 'right' }}>Details</th>
             </tr>
@@ -94,13 +109,13 @@ export default function AdminAuditLogsPage() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '2rem', color: '#6B7280' }}>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#6B7280' }}>
                   Loading audit stream...
                 </td>
               </tr>
             ) : filteredLogs.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '2rem', color: '#9CA3AF' }}>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#9CA3AF' }}>
                   No audit logs found.
                 </td>
               </tr>
@@ -109,6 +124,17 @@ export default function AdminAuditLogsPage() {
                 const isDelete = log.action.includes('DELETE');
                 const isLogin = log.action.includes('LOGIN');
                 const isUpdate = log.action.includes('UPDATE');
+                let detailEntries: [string, any][] = [];
+                if (log.details) {
+                  try {
+                    const parsed = JSON.parse(log.details);
+                    if (parsed && typeof parsed === 'object') {
+                      detailEntries = Object.entries(parsed).filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== '');
+                    }
+                  } catch {
+                    detailEntries = [['details', log.details]];
+                  }
+                }
 
                 return (
                   <tr key={log.id}>
@@ -139,6 +165,19 @@ export default function AdminAuditLogsPage() {
                       <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#374151' }}>
                         {log.entity}
                       </span>
+                    </td>
+                    <td style={{ minWidth: '200px' }}>
+                      {detailEntries.length === 0 ? (
+                        <span style={{ fontSize: '0.74rem', color: '#94A3B8' }}>—</span>
+                      ) : (
+                        <div className="var-chips-wrap">
+                          {detailEntries.map(([dk, dv]) => (
+                            <span key={dk} className="var-chip">
+                              <strong>{dk}:</strong> <span>{typeof dv === 'object' ? JSON.stringify(dv) : String(dv)}</span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </td>
                     <td style={{ fontSize: '0.78rem', color: '#6B7280' }}>
                       <code>{log.ipAddress || '127.0.0.1'}</code>

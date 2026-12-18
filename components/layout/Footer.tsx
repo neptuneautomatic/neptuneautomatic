@@ -5,12 +5,35 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useModal } from '@/context/ModalContext';
+import { useSiteConfig } from '@/context/SiteConfigContext';
+
+const CORE_FOOTER_PATHS = new Set([
+  '/why-neptune',
+  '/leadership',
+  '/careers',
+  '/events',
+  '/blogs',
+  '/clientele',
+  '/contact',
+  '/privacy-policy',
+  '/terms-and-conditions',
+]);
 
 export default function Footer() {
   const router = useRouter();
   const { openQuote } = useModal();
+  const siteConfig = useSiteConfig();
   const [subscribed, setSubscribed] = useState(false);
   const [email, setEmail] = useState('');
+
+  const customFooterLinks = siteConfig.footerQuickLinksMenu.filter((item) => {
+    const clean = item.url.replace(/\/+$/, '') || '/';
+    return !CORE_FOOTER_PATHS.has(clean);
+  });
+  const addressLines = siteConfig.contactAddress
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,6 +57,12 @@ export default function Footer() {
         });
         const json = await res.json().catch(() => ({}));
         refId = json.submissionId || '';
+        if (typeof window !== 'undefined' && typeof (window as any).naplTrack === 'function') {
+          (window as any).naplTrack('form_submit', {
+            formSlug: 'newsletter',
+            submissionId: refId || undefined,
+          });
+        }
       } catch (err) {
         console.error('Failed to subscribe', err);
       }
@@ -53,8 +82,8 @@ export default function Footer() {
           <div className="footer-col-about">
             <Link href="/" aria-label="Neptune Automatic Home" style={{ display: 'inline-block', marginBottom: '0.5rem' }}>
               <Image
-                src="/assets/images/neptune-logo.png"
-                alt="Neptune Automatic"
+                src="/assets/images/neptune-logo-white.png"
+                alt={siteConfig.siteTitle}
                 width={200}
                 height={50}
                 style={{ height: 'auto', width: '200px' }}
@@ -65,7 +94,7 @@ export default function Footer() {
             </p>
             <div className="footer-social-links">
               <a
-                href="https://www.linkedin.com/company/neptune-automatic-pvt-ltd/"
+                href={siteConfig.socialLinkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-link"
@@ -76,7 +105,7 @@ export default function Footer() {
                 </svg>
               </a>
               <a
-                href="https://www.youtube.com/@NeptuneAutomatic"
+                href={siteConfig.socialYoutube}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-link"
@@ -87,7 +116,7 @@ export default function Footer() {
                 </svg>
               </a>
               <a
-                href="https://www.facebook.com/neptuneautomatic/"
+                href={siteConfig.socialFacebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-link"
@@ -105,11 +134,10 @@ export default function Footer() {
             <h5 className="footer-col-title">Divisions &amp; Products</h5>
             <ul className="footer-menu">
               <li><Link href="/products/access-automation">Access Automation</Link></li>
-              <li><Link href="/products/access-control">Access Control</Link></li>
               <li><Link href="/products/parking-management-systems">Parking Management</Link></li>
               <li><Link href="/products/accessories">System Accessories</Link></li>
               <li><Link href="/products/automatic-boom-barrier">Boom Barriers</Link></li>
-              <li><Link href="/products/automatic-bollards">Security Bollards</Link></li>
+              <li><Link href="/products/premium-high-security-bollards">Security Bollards</Link></li>
               <li><Link href="/products">All Products Catalog &rarr;</Link></li>
             </ul>
           </div>
@@ -125,6 +153,13 @@ export default function Footer() {
               <li><Link href="/blogs">Engineering Blogs</Link></li>
               <li><Link href="/clientele">Client References</Link></li>
               <li><Link href="/contact">Contact Support</Link></li>
+              {customFooterLinks.map((item) => (
+                <li key={item.id}>
+                  <Link href={item.url} target={item.target === '_blank' ? '_blank' : undefined}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -132,9 +167,10 @@ export default function Footer() {
           <div className="footer-col footer-newsletter">
             <h5 className="footer-col-title">Subscribe to Newsletter</h5>
             <p>Subscribe for our latest news, product updates, and smart automation bulletins straight to your inbox.</p>
-            <form className="newsletter-form" onSubmit={handleSubscribe}>
+            <form className="newsletter-form" data-form="newsletter" onSubmit={handleSubscribe}>
               <input
                 type="email"
+                name="email"
                 placeholder="Your work email..."
                 required
                 className="newsletter-input"
@@ -144,10 +180,30 @@ export default function Footer() {
               <button type="submit" className="btn btn-primary btn-sm">Join</button>
             </form>
             <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '1rem', lineHeight: '1.6' }}>
-              <strong>Head Quarter :</strong><br />
-              Sector 156, Noida, Uttar Pradesh 201304<br />
-              <strong style={{ display: 'inline-block', marginTop: '0.5rem' }}>Office :</strong><br />
-              A-11, A Block, Sector 59, Noida, Uttar Pradesh 201309
+              {addressLines.length > 0 ? (
+                addressLines.map((line, idx) => {
+                  const colonIdx = line.indexOf(':');
+                  if (colonIdx > 0 && colonIdx < 24) {
+                    const label = line.slice(0, colonIdx + 1);
+                    const rest = line.slice(colonIdx + 1).trim();
+                    return (
+                      <div key={idx} style={{ marginTop: idx > 0 ? '0.5rem' : 0 }}>
+                        <strong>{label}</strong>
+                        <br />
+                        {rest}
+                      </div>
+                    );
+                  }
+                  return <div key={idx}>{line}</div>;
+                })
+              ) : (
+                <>
+                  <strong>Head Quarter :</strong><br />
+                  Sector 156, Noida, Uttar Pradesh 201304<br />
+                  <strong style={{ display: 'inline-block', marginTop: '0.5rem' }}>Office :</strong><br />
+                  A-11, A Block, Sector 59, Noida, Uttar Pradesh 201309
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -157,14 +213,13 @@ export default function Footer() {
       <div className="footer-bottom-bar">
         <div className="layout-container">
           <div>
-            &copy; 2026 Neptune Automatic Pvt. Ltd. All rights reserved. ISO 9001:2015 Certified.
+            {siteConfig.footerCopyright}
           </div>
           <div className="footer-legal-links">
             <Link href="/privacy-policy">Privacy Policy</Link>
             <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
             <Link href="/contact">Support &amp; Locations</Link>
             <Link href="/products">Sitemap &amp; Directory</Link>
-            <Link href="/admin">Staff Portal</Link>
           </div>
         </div>
       </div>

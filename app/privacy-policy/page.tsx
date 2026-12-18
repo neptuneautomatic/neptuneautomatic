@@ -6,6 +6,10 @@ import {
   generateBreadcrumbSchema,
   generateWebPageSchema,
 } from '@/lib/seo/schemaGenerator';
+import { getCmsPageOverride } from '@/lib/cms/pageOverride';
+import CmsOverrideRenderer from '@/components/cms/CmsOverrideRenderer';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | Neptune Automatic Pvt. Ltd.',
@@ -19,7 +23,8 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage({ searchParams }: { searchParams?: { preview?: string } }) {
+  const cmsOverride = await getCmsPageOverride('privacy-policy', searchParams?.preview === 'true');
   const webPageSchema = generateWebPageSchema({
     pageType: 'WebPage',
     title: 'Privacy Policy | Neptune Automatic Pvt. Ltd.',
@@ -33,6 +38,16 @@ export default function PrivacyPolicyPage() {
       { name: 'Privacy Policy' },
     ],
   });
+
+  if (cmsOverride) {
+    return (
+      <>
+        <JsonLdHead schema={webPageSchema} />
+        <JsonLdHead schema={breadcrumbSchema} />
+        <CmsOverrideRenderer page={cmsOverride} />
+      </>
+    );
+  }
 
   return (
     <>
@@ -52,18 +67,18 @@ export default function PrivacyPolicyPage() {
           <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.5rem' }}>
             Corporate Governance &amp; Data Security
           </span>
-          <h1 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h1-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+          <h1 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h1-size)', fontWeight: 800, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
             Privacy Policy
           </h1>
-          <p style={{ fontSize: '0.95rem', color: 'var(--theme-text-secondary)', lineHeight: 1.6 }}>
+          <p style={{ fontSize: '0.95rem', color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)' }}>
             <strong>Effective Date:</strong> 18th October 2024 &bull; <strong>Entity:</strong> Neptune Automatic Pvt. Ltd. (A Neptune Group Company)
           </p>
         </div>
 
         {/* Policy Body */}
-        <div className="legal-content" style={{ fontSize: '1rem', lineHeight: 1.8, color: 'var(--theme-text-secondary)' }}>
+        <div className="legal-content" style={{ fontSize: '1rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: 'var(--theme-text-secondary)' }}>
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               1. Introduction &amp; Commitment
             </h2>
             <p>
@@ -72,7 +87,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               2. Information We Collect
             </h2>
             <p>
@@ -88,7 +103,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               3. Purpose and Legal Basis of Data Processing
             </h2>
             <p>We process your organizational and personal information strictly for legitimate commercial and engineering purposes:</p>
@@ -102,7 +117,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               4. Non-Disclosure &amp; Information Sharing
             </h2>
             <p>
@@ -116,7 +131,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               5. Data Security &amp; Encryption Architecture
             </h2>
             <p>
@@ -125,7 +140,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               6. Cookie Policy &amp; Tracking Preferences
             </h2>
             <p>
@@ -134,7 +149,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.75rem' }}>
               7. Data Retention &amp; Rights of Data Principals
             </h2>
             <p>
@@ -143,7 +158,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section style={{ marginBottom: '2.5rem', background: '#F8FAFC', padding: '1.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--theme-border)' }}>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.5rem' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.5rem' }}>
               8. Contact Our Data Governance Team
             </h2>
             <p style={{ margin: 0 }}>

@@ -17,9 +17,15 @@ import {
   buildParentDivisionJsonLd,
   buildProductBreadcrumbJsonLd,
   buildProductDetailJsonLd,
+  buildCategoryFaqJsonLd,
 } from '@/lib/seo/productSchemaHelper';
 import prisma from '@/lib/prisma';
-import { fetchMergedCategoryFromDb } from '@/lib/products/dbCategoryMapper';
+import {
+  fetchAllMergedCategoriesFromDb,
+  fetchMergedCategoryFromDb,
+} from '@/lib/products/dbCategoryMapper';
+
+export const dynamic = 'force-dynamic';
 
 interface PageProps {
   params: {
@@ -36,12 +42,7 @@ export function generateStaticParams() {
       category: cat.categorySlug,
     })),
     { category: 'sliding-motor' },
-    { category: 'gate-motor' },
-    { category: 'swing-motor' },
-    { category: 'SwingBarriers' },
     { category: 'vehicular-access-control' },
-    { category: 'parking-management-system' },
-    { category: 'traffic-signal-lights-flashing-lights' },
   ];
 
   const parentCategoryParams = PARENT_CATEGORIES.flatMap((p) => [
@@ -144,6 +145,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function CategoryPage({ params, searchParams }: PageProps) {
+  if (params.category === 'automatic-bollards') {
+    redirect('/products/premium-high-security-bollards');
+  }
   if (params.category === 'road-blocker') {
     redirect('/products/hostile-vehicle-mitigation/road-blocker/');
   }
@@ -153,8 +157,11 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   if (params.category === 'vehicular-access-control') {
     redirect('/products/hostile-vehicle-mitigation');
   }
+  if (params.category === 'pedestrian-gates') {
+    redirect('/products/pedestrian-entrance-control');
+  }
   if (params.category === 'SwingBarriers') {
-    redirect('/products/pedestrian-gates/swing-barriers');
+    redirect('/products/pedestrian-entrance-control/swing-barriers');
   }
   if (params.category === 'parking-management-system') {
     redirect('/products/parking-management-solutions');
@@ -165,7 +172,8 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   if (params.category === 'strong-arm-barrier') {
     const strongArmCat = await fetchMergedCategoryFromDb(
       'strong-arm-barrier',
-      getCategoryBySlug('strong-arm-barrier')
+      getCategoryBySlug('strong-arm-barrier'),
+      { includeDrafts: searchParams?.preview === 'true' }
     );
     if (strongArmCat && strongArmCat.products.length > 0) {
       const prod = strongArmCat.products[0];
@@ -180,17 +188,20 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
         { name: strongArmCat.division, url: `/products/${strongArmCat.divisionSlug}/` },
         { name: prod.name },
       ]);
+      const faqSchema = buildCategoryFaqJsonLd('strong-arm-barrier', strongArmCat.categoryName);
       return (
         <>
           <JsonLdHead schema={productSchema} />
           <JsonLdHead schema={breadcrumbSchema} />
           <ProductDetailView category={strongArmCat} product={prod} />
+          <JsonLdHead schema={faqSchema} />
         </>
       );
     }
   }
   const parentCategory = getParentCategoryBySlug(params.category);
   if (parentCategory) {
+    const allDbCategories = await fetchAllMergedCategoriesFromDb();
     const divisionSchema = buildParentDivisionJsonLd(
       parentCategory,
       `/products/${params.category}/`
@@ -200,18 +211,21 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
       { name: 'Products', url: '/products/' },
       { name: parentCategory.name },
     ]);
+    const faqSchema = buildCategoryFaqJsonLd(params.category, parentCategory.name);
     return (
       <>
         <JsonLdHead schema={divisionSchema} />
         <JsonLdHead schema={breadcrumbSchema} />
-        <ParentCategoryDetailView parentCategory={parentCategory} />
+        <ParentCategoryDetailView parentCategory={parentCategory} dbCategories={allDbCategories} />
+        <JsonLdHead schema={faqSchema} />
       </>
     );
   }
 
   const category = await fetchMergedCategoryFromDb(
     params.category,
-    getCategoryBySlug(params.category)
+    getCategoryBySlug(params.category),
+    { includeDrafts: searchParams?.preview === 'true' }
   );
 
   if (!category) {
@@ -227,12 +241,24 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
           '/products/crash-rated-barrier/'
         )
       : null;
-  const breadcrumbSchema = buildProductBreadcrumbJsonLd([
+  const breadcrumbItems: { name: string; url?: string }[] = [
     { name: 'Home', url: '/' },
     { name: 'Products', url: '/products/' },
-    { name: category.division, url: `/products/${category.divisionSlug}/` },
-    { name: category.categoryName },
-  ]);
+  ];
+  if (
+    category.divisionSlug &&
+    category.divisionSlug !== 'access-control' &&
+    category.divisionSlug !== category.categorySlug
+  ) {
+    breadcrumbItems.push({
+      name: category.division,
+      url: `/products/${category.divisionSlug}/`,
+    });
+  }
+  breadcrumbItems.push({ name: category.categoryName });
+  const breadcrumbSchema = buildProductBreadcrumbJsonLd(breadcrumbItems);
+
+  const faqSchema = buildCategoryFaqJsonLd(category.categorySlug, category.categoryName);
 
   return (
     <>
@@ -240,6 +266,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
       <JsonLdHead schema={categorySchema} />
       <JsonLdHead schema={breadcrumbSchema} />
       <CategoryDetailView category={category} />
+      <JsonLdHead schema={faqSchema} />
     </>
   );
 }

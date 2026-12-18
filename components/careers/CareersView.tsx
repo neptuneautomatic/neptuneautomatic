@@ -46,6 +46,13 @@ export default function CareersView() {
       });
       const json = await res.json().catch(() => ({}));
       refId = json.submissionId || '';
+      if (typeof window !== 'undefined' && typeof (window as any).naplTrack === 'function') {
+        (window as any).naplTrack('form_submit', {
+          formSlug: 'job-application',
+          submissionId: refId || undefined,
+          role: selectedJob || undefined,
+        });
+      }
     } catch (err) {
       console.error('Failed to submit career inquiry', err);
     }
@@ -118,7 +125,7 @@ export default function CareersView() {
             <h1
               className="force-white-heading careers-hero-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.15,
@@ -159,7 +166,7 @@ export default function CareersView() {
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.35rem' }}>
               Why Work With Us
             </span>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
               Growth, Autonomy &amp; Impact
             </h2>
           </div>
@@ -202,10 +209,10 @@ export default function CareersView() {
                 <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#EFF6FF', color: 'var(--color-logo-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, marginBottom: '1rem' }}>
                   {i + 1}
                 </div>
-                <h3 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.5rem' }}>
+                <h3 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h3-size)', fontWeight: 700, color: 'var(--theme-text-primary)', marginBottom: '0.5rem' }}>
                   {card.title}
                 </h3>
-                <p style={{ fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--theme-text-secondary)', margin: 0 }}>
+                <p style={{ fontSize: '0.88rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', color: '#000000', margin: 0 }}>
                   {card.desc}
                 </p>
               </div>
@@ -220,7 +227,7 @@ export default function CareersView() {
               <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.25rem' }}>
                 Job Opportunities
               </span>
-              <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
+              <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
                 Current Openings Across India
               </h2>
             </div>
@@ -259,7 +266,7 @@ export default function CareersView() {
             </div>
             <h3
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: '1.35rem',
                 fontWeight: 700,
                 color: 'var(--theme-text-primary)',
@@ -271,8 +278,9 @@ export default function CareersView() {
             <p
               style={{
                 fontSize: '0.95rem',
-                lineHeight: 1.65,
-                color: 'var(--theme-text-secondary)',
+                letterSpacing: 'var(--cds-body-02-letter-spacing, 0)',
+                lineHeight: 'var(--cds-body-02-line-height, 1.5)',
+                color: '#000000',
                 maxWidth: '640px',
                 margin: '0 auto 1.75rem auto',
               }}
@@ -307,10 +315,10 @@ export default function CareersView() {
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-logo-blue)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.25rem' }}>
               Direct Application
             </span>
-            <h2 style={{ fontFamily: "'Lexend', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
+            <h2 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 'var(--site-h2-size)', fontWeight: 800, color: 'var(--theme-text-primary)' }}>
               Submit Your Resume
             </h2>
-            <p style={{ color: 'var(--theme-text-secondary)', fontSize: '0.9rem', marginTop: '0.5rem' }}>
+            <p style={{ color: '#000000', fontSize: '0.9rem', marginTop: '0.5rem' }}>
               Interested in joining our team? Fill up the application form below or email your resume directly to{' '}
               <a href="mailto:careers@neptuneautomatic.com" style={{ color: 'var(--color-logo-blue)', fontWeight: 700 }}>
                 careers@neptuneautomatic.com
@@ -329,7 +337,7 @@ export default function CareersView() {
               <h3 style={{ fontSize: 'var(--site-h3-size)', fontWeight: 800, color: '#065F46', marginBottom: '0.5rem' }}>
                 Application Submitted Successfully!
               </h3>
-              <p style={{ fontSize: '0.9rem', color: '#047857', maxWidth: '500px', margin: '0 auto 1.5rem auto' }}>
+              <p style={{ fontSize: '0.9rem', color: '#047857', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', maxWidth: '500px', margin: '0 auto 1.5rem auto' }}>
                 Thank you <strong>{formData.name}</strong>. Our Human Resources and Technical Hiring committee will review your profile for <strong>{selectedJob}</strong>{resumeFile ? ` along with your uploaded CV / Resume (${resumeFile.name})` : ''} and contact you within 48 business hours.
               </p>
               <button
@@ -344,7 +352,7 @@ export default function CareersView() {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} data-form="job-application" id="careersApplicationForm">
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--theme-text-primary)', marginBottom: '4px' }}>
@@ -487,7 +495,7 @@ export default function CareersView() {
                       <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--color-logo-blue)', textDecoration: 'underline' }}>
                         Click to browse and upload your CV / Resume
                       </span>
-                      <p style={{ margin: '4px 0 0 0', fontSize: '0.78rem', color: 'var(--theme-text-secondary)' }}>
+                      <p style={{ margin: '4px 0 0 0', fontSize: '0.78rem', color: '#000000' }}>
                         Supported formats: PDF, DOC, DOCX (Max 10 MB)
                       </p>
                     </div>

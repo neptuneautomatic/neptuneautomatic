@@ -64,7 +64,7 @@ export default function CategoryLivePreview({
         ];
 
   return (
-    <div style={{ backgroundColor: '#FFFFFF', minHeight: '100%', color: '#1E293B', fontFamily: "'Lexend', sans-serif" }}>
+    <div style={{ backgroundColor: '#FFFFFF', minHeight: '100%', color: '#1E293B', fontFamily: "'IBM Plex Sans', sans-serif" }}>
       {/* 1. Category Hero Banner with White H1 */}
       <section
         className="category-hero-banner"

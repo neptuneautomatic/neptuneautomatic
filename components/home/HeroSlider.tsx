@@ -10,13 +10,16 @@ interface SlideData {
   label: string;
   dotLabel: string;
   title: string | React.ReactNode;
-  bgImage: string;
+  bgImage?: string;
+  rightImage?: string;
   alt: string;
   exploreHref?: string;
   exploreText?: string;
   quoteProduct?: string;
   isPowernPark?: boolean;
   objectPosition?: string;
+  productImage?: string;
+  productAlt?: string;
 }
 
 const slides: SlideData[] = [
@@ -25,8 +28,9 @@ const slides: SlideData[] = [
     label: '1 of 6: Automatic Boom Barriers for Smarter Vehicle Access',
     dotLabel: '01 Boom Barriers',
     title: 'Automatic Boom Barriers for Smarter Vehicle Access',
-    bgImage: '/assets/images/slide2-boom-barrier-installed.jpg?v=3',
-    alt: 'Authentic Neptune Automatic boom barrier installation across facility entrance',
+    bgImage: '/assets/images/hero-boom-barriers-v2.png',
+    alt: 'Neptune Automatic Boom Barrier at Sunny Gated Courtyard Entrance',
+    objectPosition: 'center center',
     exploreHref: '#solutions',
     exploreText: 'Explore Boom Barriers',
     quoteProduct: 'Automatic Boom Barriers',
@@ -36,9 +40,9 @@ const slides: SlideData[] = [
     label: '2 of 6: Pedestrian Entrance Control: Tripods, Flap Barriers & Swing Gates',
     dotLabel: '02 Pedestrian Gates',
     title: 'Pedestrian Entrance Control',
-    bgImage: '/assets/images/slide-pedestrian-entrance-control.jpg?v=2',
+    bgImage: '/assets/images/hero-pedestrian-v2.png',
     alt: 'Neptune Pedestrian Entrance Control Tripod Turnstiles, Flap Barriers and Swing Gates',
-    exploreHref: '/products/pedestrian-gates',
+    exploreHref: '/products/pedestrian-entrance-control',
     exploreText: 'Explore Pedestrian Entrance Control',
     quoteProduct: 'Pedestrian Entrance Control Systems',
     objectPosition: '88% center',
@@ -48,7 +52,7 @@ const slides: SlideData[] = [
     label: '3 of 6: High-Security Automatic Bollards for Vehicle Protection',
     dotLabel: '03 Bollards',
     title: 'High-Security Automatic Bollards for Vehicle Protection',
-    bgImage: '/assets/images/slide3-bollards-installed.jpg?v=2',
+    bgImage: '/assets/images/slide3-bollards-installed.png',
     alt: 'Neptune High Security Crash Rated Automatic Bollards Testing Installation',
     exploreHref: '#solutions',
     exploreText: 'Explore Bollards',
@@ -59,7 +63,7 @@ const slides: SlideData[] = [
     label: '4 of 6: High-Security Vehicular Access Control & Perimeter Defense',
     dotLabel: '04 Vehicle Access',
     title: 'High-Security Vehicular Access Control & Road Blockers',
-    bgImage: '/assets/images/slide-vehicular-access-control.jpg',
+    bgImage: '/assets/images/slide-vehicular-access-control.png',
     alt: 'Neptune Heavy Duty Vehicular Access Control Tyre Killer and Road Blocker System',
     exploreHref: '/products/hostile-vehicle-mitigation',
     exploreText: 'Explore Vehicular Access',
@@ -70,12 +74,12 @@ const slides: SlideData[] = [
     label: '5 of 6: Intelligent Parking Management, From Entry to Exit',
     dotLabel: '05 Parking Mgmt',
     title: 'Intelligent Parking Management, From Entry to Exit',
-    bgImage: '/assets/images/slide4-parking-management.jpg?v=3',
+    bgImage: '/assets/images/hero-parking-v2.png',
     alt: 'Modern multi-level parking facility with digital occupancy guidance and space counters',
     exploreHref: '#solutions',
     exploreText: 'Explore Parking Solutions',
     quoteProduct: 'Intelligent Parking Management (PMS)',
-    objectPosition: 'center top',
+    objectPosition: 'right top',
   },
   {
     id: 6,
@@ -86,7 +90,7 @@ const slides: SlideData[] = [
         POWERnPARK Application:<br />Frictionless Parking in Your Pocket
       </>
     ),
-    bgImage: '/assets/images/slide5-powernpark-parking.png?v=3',
+    bgImage: '/assets/images/slide5-powernpark-parking.png?v=5',
     alt: 'POWERnPARK Digital Mobility and Smart Parking Ecosystem Background',
     isPowernPark: true,
   },
@@ -100,9 +104,10 @@ export default function HeroSlider() {
   const [isPlaying, setIsPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
 
-  const videoRef = useRef<HTMLVideoElement>(null);
   const startTimeRef = useRef<number>(performance.now());
   const reqIdRef = useRef<number | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
 
   const totalSlides = slides.length;
 
@@ -126,10 +131,6 @@ export default function HeroSlider() {
   const togglePlay = () => {
     setIsPlaying((prev) => {
       const next = !prev;
-      if (videoRef.current) {
-        if (next) videoRef.current.play().catch(() => {});
-        else videoRef.current.pause();
-      }
       if (next) {
         startTimeRef.current = performance.now();
       }
@@ -159,25 +160,35 @@ export default function HeroSlider() {
 
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
-  return (
-    <section className="hero-slider-section" id="hero-slider" aria-label="Neptune Automatic Solutions Showcase">
-      {/* Dynamic Ambient Video Background */}
-      <div className="hero-video-bg-layer" aria-hidden="true">
-        <video
-          ref={videoRef}
-          className="hero-bg-video"
-          id="heroBgVideo"
-          autoPlay
-          loop
-          muted
-          playsInline
-          poster={`${basePath}/assets/images/slide1-integrated.jpg`}
-        >
-          <source src={`${basePath}/assets/videos/hero-automation.mp4`} type="video/mp4" />
-        </video>
-        <div className="hero-video-tint-overlay" />
-      </div>
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartXRef.current = touch.clientX;
+    touchStartYRef.current = touch.clientY;
+  };
 
+  const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    if (touchStartXRef.current === null || touchStartYRef.current === null) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - touchStartXRef.current;
+    const dy = touch.clientY - touchStartYRef.current;
+    touchStartXRef.current = null;
+    touchStartYRef.current = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) nextSlide();
+      else prevSlide();
+    }
+  };
+
+  return (
+    <section
+      className="hero-slider-section"
+      id="hero-slider"
+      aria-label="Neptune Automatic Solutions Showcase"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       {/* Top Progress Bar */}
       <div className="slider-progress-bar-container">
         <div className="slider-progress-line" style={{ width: `${progress}%` }} />
@@ -201,27 +212,60 @@ export default function HeroSlider() {
                 aria-label={s.label}
                 aria-hidden={!isActive}
               >
-                <div className="slide-bg">
-                  <Image
-                    src={s.bgImage}
-                    alt={s.alt}
-                    fill
-                    priority={idx === 0}
-                    style={{ objectFit: 'cover', objectPosition: s.objectPosition || 'center center' }}
-                    sizes="100vw"
-                  />
-                </div>
-                <div className="slide-overlay" />
+                {s.bgImage && (
+                  <>
+                    <div className="slide-bg">
+                      <Image
+                        src={s.bgImage}
+                        alt={s.alt}
+                        fill
+                        unoptimized
+                        priority={idx === 0}
+                        style={{ objectFit: 'cover', objectPosition: s.objectPosition || 'center center' }}
+                        sizes="100vw"
+                      />
+                    </div>
+                    <div className="slide-overlay" />
+                  </>
+                )}
+
+                {s.rightImage && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      right: 0,
+                      width: '50%',
+                      height: '100%',
+                      zIndex: 1,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <Image
+                      src={s.rightImage}
+                      alt={s.alt}
+                      fill
+                      unoptimized
+                      priority={idx === 0}
+                      style={{ objectFit: 'cover', objectPosition: 'center center' }}
+                      sizes="50vw"
+                    />
+                  </div>
+                )}
 
                 <div className="slide-content-wrapper">
-                  <div className={`layout-container ${s.isPowernPark ? 'slide-split-container' : ''}`}>
+                  <div className={`hero-split-grid ${s.isPowernPark ? 'slide-split-container' : ''}`}>
                     <div className="slide-text-box">
+                      <div className="hero-eyebrow">
+                        <span className="hero-eyebrow-line" aria-hidden="true" />
+                        <span>{s.dotLabel}</span>
+                      </div>
                       <h1 className="slide-title">{s.title}</h1>
 
                       {!s.isPowernPark && (
                         <div className="slide-cta-group">
                           {s.exploreHref && (
-                            <Link href={s.exploreHref} className="btn btn-primary">
+                            <Link href={s.exploreHref} className="btn btn-primary hero-cta-pill">
                               <span>{s.exploreText}</span>
                               <svg className="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <line x1="5" y1="12" x2="19" y2="12" />
@@ -271,6 +315,7 @@ export default function HeroSlider() {
                         </div>
                       )}
                     </div>
+                    <div className="hero-split-spacer" aria-hidden="true" />
                   </div>
                 </div>
               </div>
@@ -279,73 +324,50 @@ export default function HeroSlider() {
         </div>
       </div>
 
-      {/* HERO SLIDER CONTROLS */}
-      <div className="slider-controls-bar">
-        <div className="layout-container">
-          {/* Dedicated Edge Sliding Key (Left) */}
-          <button
-            className="slider-edge-key prev-key"
-            title="Previous Slide"
-            aria-label="Previous Slide"
-            onClick={prevSlide}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
-
-          {/* Center Group: Interactive Dots + Play/Pause Toggle */}
-          <div className="slider-center-controls">
-            <div className="slider-dots-nav" role="tablist" aria-label="Hero slider pagination">
-              {slides.map((s, idx) => (
-                <button
-                  key={s.id}
-                  className={`slider-dot ${idx === currentIndex ? 'active' : ''}`}
-                  role="tab"
-                  aria-selected={idx === currentIndex}
-                  aria-label={`Slide ${idx + 1}: ${s.dotLabel}`}
-                  onClick={() => goToSlide(idx)}
-                >
-                  <span className="dot-circle" />
-                  <span className="dot-label">{s.dotLabel}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* Play/Pause Animation Toggle */}
+      {/* Inline progress pill indicators at bottom of slider */}
+      <div className="hero-indicators" role="tablist" aria-label="Hero slider pagination">
+        {slides.map((slideItem, slideIdx) => {
+          const isSlideActive = slideIdx === currentIndex;
+          return (
             <button
-              className={`slider-media-toggle-btn ${!isPlaying ? 'paused' : ''}`}
-              id="heroMediaToggle"
-              title="Toggle Background Animation & Autoplay"
-              aria-label={isPlaying ? 'Pause animation' : 'Play animation'}
-              onClick={togglePlay}
+              key={slideItem.id}
+              type="button"
+              className={`hero-indicator-btn ${isSlideActive ? 'active' : ''}`}
+              role="tab"
+              aria-selected={isSlideActive}
+              aria-current={isSlideActive ? 'true' : undefined}
+              aria-label={`Slide ${slideIdx + 1}: ${slideItem.dotLabel}`}
+              onClick={() => goToSlide(slideIdx)}
             >
-              {isPlaying ? (
-                <svg className="icon-pause" viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="6" y="4" width="4" height="16" rx="1" />
-                  <rect x="14" y="4" width="4" height="16" rx="1" />
-                </svg>
-              ) : (
-                <svg className="icon-play" viewBox="0 0 24 24" fill="currentColor">
-                  <polygon points="5 3 19 12 5 21 5 3" />
-                </svg>
-              )}
+              <span className="hero-indicator-track">
+                <span
+                  className="hero-indicator-fill"
+                  style={{ width: isSlideActive ? `${progress}%` : '0%' }}
+                />
+              </span>
             </button>
-          </div>
-
-          {/* Dedicated Edge Sliding Key (Right) */}
-          <button
-            className="slider-edge-key next-key"
-            title="Next Slide"
-            aria-label="Next Slide"
-            onClick={nextSlide}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <polyline points="9 18 15 12 9 6" />
+          );
+        })}
+        <button
+          type="button"
+          className={`hero-play-btn ${!isPlaying ? 'paused' : ''}`}
+          title="Toggle Background Animation & Autoplay"
+          aria-label={isPlaying ? 'Pause animation' : 'Play animation'}
+          onClick={togglePlay}
+        >
+          {isPlaying ? (
+            <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
             </svg>
-          </button>
-        </div>
+          ) : (
+            <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+          )}
+        </button>
       </div>
+
     </section>
   );
 }

@@ -1,14 +1,20 @@
 import React from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getEventBySlug, getAllEventSlugs } from '@/data/eventsData';
+import { getAllEventSlugs } from '@/data/eventsData';
+import { fetchAllMergedEventsFromDb, fetchMergedEventBySlug } from '@/lib/events/dbEventMapper';
 import EventDetailView from '@/components/events/EventDetailView';
 import JsonLdHead from '@/components/seo/JsonLdHead';
 import { generateEventSchema, generateBreadcrumbSchema } from '@/lib/seo/schemaGenerator';
 
+export const dynamic = 'force-dynamic';
+
 interface PageProps {
   params: {
     slug: string;
+  };
+  searchParams?: {
+    preview?: string;
   };
 }
 
@@ -18,8 +24,8 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const event = getEventBySlug(params.slug);
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  const event = await fetchMergedEventBySlug(params.slug, searchParams?.preview === 'true');
   if (!event) {
     return {
       title: 'Event Not Found | Neptune Automatic',
@@ -61,8 +67,12 @@ export function generateMetadata({ params }: PageProps): Metadata {
   };
 }
 
-export default function EventPage({ params }: PageProps) {
-  const event = getEventBySlug(params.slug);
+export default async function EventPage({ params, searchParams }: PageProps) {
+  const preview = searchParams?.preview === 'true';
+  const [event, allEvents] = await Promise.all([
+    fetchMergedEventBySlug(params.slug, preview),
+    fetchAllMergedEventsFromDb(preview),
+  ]);
   if (!event) {
     notFound();
   }
@@ -118,7 +128,7 @@ export default function EventPage({ params }: PageProps) {
     <>
       <JsonLdHead schema={eventSchema} />
       <JsonLdHead schema={breadcrumbSchema} />
-      <EventDetailView event={event} />
+      <EventDetailView event={event} relatedEvents={allEvents} />
     </>
   );
 }

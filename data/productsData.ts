@@ -2,6 +2,7 @@
 export interface ProductSpec {
   key: string;
   value: string;
+  value2?: string;
 }
 
 export interface FastFact {
@@ -26,6 +27,13 @@ export interface ProductItem {
   images: string[];
   fastFacts: FastFact[];
   brochureUrl?: string;
+  benefits?: string[];
+  applications?: string[];
+  operatingInfo?: string;
+  downloads?: { label: string; type?: string; url: string }[];
+  enquiryConfig?: { buttonText?: string; buttonUrl?: string; formSlug?: string };
+  faqs?: { question: string; answer: string }[];
+  listingOnly?: boolean;
 }
 
 export interface ProductCategory {
@@ -105,20 +113,18 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         "categoryName": "Automatic Boom Barrier",
         "division": "Access Automation",
         "divisionSlug": "access-automation",
-        "tagline": "Power Fusion XD is a high speed Automatic electro - mechanical barrier",
-        "shortDesc": "Power Fusion XD is a high speed Automatic electro - mechanical barrier",
-        "description": "Neptune Power Fusion XD is a high-speed automatic boom barrier gate, engineered for seamless access control in high-traffic areas across India. Designed with a robust electro-mechanical mechanism and a heavy-duty motor, it supports boom arms up to 8 meters, including optional accessories like a skirt kit and pendulum support.\n\nThe barrier features a powerful 24VDC, 200-watt brushless DC drive unit, delivering consistent operation under extreme weather and demanding conditions. Optional Accessories: Pendulum support, Photocell, Loop detector, Fixed support, Skirt kit.",
+        "tagline": "High-speed 24VDC BLDC electro-mechanical boom barrier with 100% duty cycle, 12 million operation life, and boom lengths up to 8 meters.",
+        "shortDesc": "High-speed automatic electro-mechanical boom barrier with 100% duty cycle, 24VDC 200W BLDC motor, and boom arm support up to 8 meters.",
+        "description": "Neptune Power Fusion XD is a high-speed automatic electro-mechanical boom barrier with 100% duty cycle, specially designed with a heavy motor and mechanism to handle boom arms up to 8 meters, including accessories like a skirt kit and pendulum support.\n\nThe powerful 24VDC 200 watt brushless DC drive unit performs flawlessly even in the most demanding operating and weather conditions, making Power Fusion XD ideal for heavy traffic applications across government institutions, commercial areas, financial institutions, airports, business office centers, hotels, sports complexes, and recreational areas.",
         "features": [
-          "High torque bi-direction 24VDC BLDC motor for heavy and continuous traffic",
-          "Boom arm is made of extruded aluminum alloy in elliptical shape with provision for rubber gasket at bottom and rubber red plastic cover on top to accommodate LED strip",
-          "Elliptical cross section of boom arm provides better resistance to wind speed with 1.6 mm wall thickness",
-          "Single length of boom up to 5 meters; extended length with invisible joint kit (up to 8 m max)",
-          "In-built encoder offers smooth & low noise operation with pre-configurable smooth movement & safety feature",
-          "Reverse on contact obstacle detection safety standard",
-          "Barrier housing made of 2 mm thick galvanized steel with further reinforced motor mounting load area",
-          "Programmable opening and closing speed (2.5 to 5 sec) and smooth deceleration without jerk",
-          "Programmable motor force per boom arm length and load; available in left and right hand versions",
-          "Modern design with removable top cover"
+          "High torque bi-direction 24VDC BLDC motor (400 - 600 Nm) for heavy and continuous traffic",
+          "Extruded aluminium alloy elliptical boom arm (1.6 mm wall thickness) with bottom rubber gasket and top red rubber plastic cover for LED strip",
+          "Elliptical cross section provides superior wind resistance; single boom length up to 8 mtr. (extended with invisible joint kit)",
+          "In-built encoder offers smooth, low-noise operation with pre-configurable movement and reverse-on-contact obstacle detection",
+          "Barrier housing made of 2 mm thick galvanized steel with reinforced motor mounting area and removable top cover",
+          "Programmable opening/closing speed (2.5 to 5 sec.), smooth deceleration without jerk, and programmable motor force per boom load",
+          "Available in left-hand and right-hand versions; 12 million operation life with IP 65 protection (-30~60°C)",
+          "Optional accessories: Pendulum support, Photocell, Loop detector, Fixed support, and Skirt kit"
         ],
         "specs": [
           {
@@ -130,27 +136,27 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Power Fusion XD"
           },
           {
-            "key": "Power Supply",
-            "value": "220 - 240V AC ~ 50/60 Hz"
+            "key": "Power supply",
+            "value": "220 - 240V AC ~50/60 Hz"
           },
           {
-            "key": "Electric Motor",
+            "key": "Electric motor",
             "value": "24V DC brushless"
           },
           {
-            "key": "Maximum Power",
-            "value": "200 Watt"
+            "key": "Max. power",
+            "value": "200 watt"
           },
           {
-            "key": "Maximum Torque",
+            "key": "Max. torque",
             "value": "400 - 600 Nm"
           },
           {
             "key": "Opening/closing speed",
-            "value": "2.5 to 5 Second"
+            "value": "2.5 to 5 sec."
           },
           {
-            "key": "Surface Treatment",
+            "key": "Surface treatment",
             "value": "Pre hot dip galvanized and dust painted"
           },
           {
@@ -158,44 +164,44 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Integrated with motor"
           },
           {
-            "key": "Beam Type",
+            "key": "Beam type",
             "value": "Elliptical with rubber gasket and plastic"
           },
           {
-            "key": "Protection Class",
-            "value": "I P 65"
+            "key": "Protection class",
+            "value": "IP 65"
           },
           {
-            "key": "Use Frequency",
+            "key": "Use frequency",
             "value": "100 %"
           },
           {
-            "key": "Ambient Temperature",
-            "value": "-30 ~ 60 C"
+            "key": "Ambient temperature",
+            "value": "-30~60°C"
           },
           {
-            "key": "Relative Humidity",
-            "value": "95 %"
+            "key": "Relative humidity",
+            "value": "95%"
           },
           {
-            "key": "Operation Cycle",
-            "value": "10 million cycle"
+            "key": "Operation Life",
+            "value": "12 million cycle"
           },
           {
             "key": "Remote control distance",
-            "value": "~ 30 mtr."
+            "value": "~30 mtr."
           },
           {
-            "key": "Height Of Boom",
+            "key": "Height of boom",
             "value": "900 mm from centre"
           },
           {
-            "key": "Output of LED",
+            "key": "Output for LED",
             "value": "12V 5Amp."
           },
           {
             "key": "Max. boom length",
-            "value": "8 Mtr."
+            "value": "8 mtr."
           },
           {
             "key": "Certification",
@@ -208,19 +214,27 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         "fastFacts": [
           {
             "label": "Max Boom Length",
-            "value": "8 Mtr."
+            "value": "8 mtr."
           },
           {
-            "label": "Opening Time",
-            "value": "2.5 to 5 Second"
+            "label": "Opening Speed",
+            "value": "2.5 to 5 sec."
           },
           {
-            "label": "Use Frequency",
-            "value": "100 %"
+            "label": "Operation Life",
+            "value": "12 million cycle"
           },
           {
             "label": "Protection",
-            "value": "I P 65"
+            "value": "IP 65"
+          }
+        ],
+        "brochureUrl": "/assets/datasheets/power-fusion-xd-automatic-boom-barrier.pdf",
+        "downloads": [
+          {
+            "label": "Power Fusion XD Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/power-fusion-xd-automatic-boom-barrier.pdf"
           }
         ]
       },
@@ -232,20 +246,17 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         "categoryName": "Automatic Boom Barrier",
         "division": "Access Automation",
         "divisionSlug": "access-automation",
-        "tagline": "PowerLite boom Barrier designed for optimal performance in heavy traffic",
-        "shortDesc": "PowerLite boom Barrier designed for optimal performance in heavy traffic",
-        "description": "Neptune PowerLite Automatic Boom Barrier is a high speed electro-mechanical barrier with 100% duty cycle, specially designed with suitable motor and mechanism to take load of boom arm up to 6 meters telescopic boom. The powerful 24VDC 100 watt brushless DC drive unit performs flawlessly even in demanding operating and weather conditions, making PowerLite ideal for medium to heavy traffic applications at airports, industries, and gated communities.\n\nOptional Accessories: Pendulum support, Photocell, Loop detector, Fixed support, Skirt kit.",
+        "tagline": "High-speed 24VDC Brushless / Servo automatic boom barrier with 100% duty cycle, 12 million MCBF cycles, and telescopic boom up to 6 meters.",
+        "shortDesc": "High-speed 24VDC Brushless / Servo electro-mechanical barrier with 100% duty cycle, 12 million MCBF cycles, and octagonal telescopic boom up to 6 meters.",
+        "description": "Neptune PowerLite is a high-speed automatic electro-mechanical barrier with 100% duty cycle, engineered for traffic applications in businesses, parking lots, toll stations, and heavy-traffic premises.\n\nDriven by a 24VDC Brushless / Servo DC unit with no winding and no overheat, it delivers 12 million open and close cycles, adjustable octagonal telescopic boom lengths up to 6 meters, in-built encoder motion control with auto-reverse on contact, and seamless integration with Neptune Parking Management System and access control equipment.",
         "features": [
-          "High torque bi-direction 24VDC BLDC motor for heavy and continuous traffic",
-          "Boom arm made of extruded aluminium alloy in round shape with bottom rubber gasket and top red rubber plastic cover for LED strip",
-          "Round cross section of boom arm offers better resistance to wind speed (1.4 + 0.1 mm wall thickness)",
-          "Maximum telescopic boom length up to 6 mtr.",
-          "In-built encoder offers smooth & low noise operation with pre-configurable safety features",
-          "Reverse on contact obstacle detection safety standard",
-          "Barrier housing made of 2 mm thick galvanized steel with reinforced motor mounting area",
-          "Programmable opening and closing speed (1.8 to 5 sec.) with smooth deceleration",
-          "Programmable motor force per boom arm length and load; left and right hand versions available",
-          "Modern design with removable top cover"
+          "High bi-directional 24VDC Brushless or Servo Drive motor (180 NM torque, 1800 RPM) with 100% intensive duty cycle",
+          "12 Million MCBF (Mean Cycle Between Failure) with compression spring balancing and no-overheat motor technology",
+          "Adjustable octagonal aluminium telescopic boom arm up to 6 mtr. with rubber protection (1.8s–6s open/close time)",
+          "In-built encoder/limit switch with auto-reverse on contact, safety photocell support, and 8 digital inputs / 6/4 relay outputs",
+          "IP 65 housing (IP 67 operator) rated for -25°C to +70°C indoor/outdoor operation",
+          "On-site interchangeable left/right arm direction with adjustable anchorage and elevated control unit",
+          "Optional accessories: Manual Emergency Override Switch, Crash Detector Arm, 90° Articulated Arm, Flashing Light, Traffic Lights, Loop Sensor, Wireless Remote, Control Keyboard"
         ],
         "specs": [
           {
@@ -254,79 +265,119 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Model",
-            "value": "Powerlite"
+            "value": "PowerLite"
           },
           {
-            "key": "Power Supply",
-            "value": "220 - 240V AC ~ 50/60 Hz"
+            "key": "Application",
+            "value": "Indoor / Outdoor"
           },
           {
-            "key": "Electric Motor",
-            "value": "24V DC brushless"
+            "key": "Drive Motor",
+            "value": "24VDC Brushless or Servo Drive"
           },
           {
-            "key": "Max. Power",
-            "value": "100 Watt"
+            "key": "Type of Use",
+            "value": "Intensive"
           },
           {
-            "key": "Max. Torque",
-            "value": "200 Nm (Max.)"
-          },
-          {
-            "key": "Opening/Closing Speed",
-            "value": "1.8 to 5 sec."
-          },
-          {
-            "key": "Surface Treatment",
-            "value": "Pre hot dip galvanized and dust painted"
-          },
-          {
-            "key": "Encoder",
-            "value": "Integrated with motor"
-          },
-          {
-            "key": "Beam Type",
-            "value": "Elliptical with rubber gasket and plastic"
-          },
-          {
-            "key": "Protection Class",
-            "value": "IP 65"
-          },
-          {
-            "key": "Use Frequency",
+            "key": "Frequency of Use",
             "value": "100%"
           },
           {
-            "key": "Ambient temperature",
-            "value": "-30 ~ 60 C"
+            "key": "Motor Power Supply",
+            "value": "24V DC"
           },
           {
-            "key": "Relative Humidity",
-            "value": "95%"
+            "key": "Absorbed Power",
+            "value": "100 Watt"
           },
           {
-            "key": "Operation Life",
-            "value": "10 million cycle"
+            "key": "Protection Degree",
+            "value": "IP 65 (IP 67 Operator)"
           },
           {
-            "key": "Remote control distance",
-            "value": "~ 30 mtr."
+            "key": "Adjustable Thrust",
+            "value": "Yes"
           },
           {
-            "key": "Height Of Boom",
-            "value": "900 mm from centre"
+            "key": "Decelerations",
+            "value": "Yes"
           },
           {
-            "key": "Output for LED",
-            "value": "12V 5Amp."
+            "key": "Torque",
+            "value": "180 NM"
           },
           {
-            "key": "Max. boom length",
-            "value": "6 mtr. (Telescopic)"
+            "key": "RPM",
+            "value": "1800 RPM"
+          },
+          {
+            "key": "Operating Voltage",
+            "value": "AC 230V (+/-10%), 50Hz"
+          },
+          {
+            "key": "Environment Condition",
+            "value": "-25°C to +70°C (RH 10% - 95%)"
+          },
+          {
+            "key": "Type of Boom Balancing",
+            "value": "Compression Spring"
+          },
+          {
+            "key": "The Height of Boom Support",
+            "value": "885 MM"
+          },
+          {
+            "key": "Encoder/Limit Switch",
+            "value": "Available"
+          },
+          {
+            "key": "Weight of the Unit",
+            "value": "~45 KG"
+          },
+          {
+            "key": "Housing Dimension",
+            "value": "355x242x1058 MM"
+          },
+          {
+            "key": "Housing Colour",
+            "value": "Red & Black"
+          },
+          {
+            "key": "Boom Arm Material",
+            "value": "Octagonal Aluminium with Rubber protection"
           },
           {
             "key": "Certification",
             "value": "CE"
+          },
+          {
+            "key": "MCBF (Mean Cycle Between Failure)",
+            "value": "12 Millions"
+          },
+          {
+            "key": "Arm Length",
+            "value": "Upto 6 mtr."
+          },
+          {
+            "key": "No. of Digital Inputs",
+            "value": "8"
+          },
+          {
+            "key": "No. of Relays/Digital Outputs",
+            "value": "6/4"
+          },
+          {
+            "key": "Modular Expansion of Control System",
+            "value": "Radio receiver and other detector modules"
+          },
+          {
+            "key": "Maximum Remote Control Distance",
+            "value": "Less than 30 M"
+          },
+          {
+            "key": "Integrated and Access Control",
+            "value": "Compatible with all kinds of access equipment; Seamless integration with Neptune Parking Management System"
           }
         ],
         "images": [
@@ -334,20 +385,28 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         ],
         "fastFacts": [
           {
-            "label": "Max Boom Length",
-            "value": "6 mtr. (Telescopic)"
+            "label": "Arm Length",
+            "value": "Upto 6 mtr."
           },
           {
-            "label": "Opening Time",
-            "value": "1.8 to 5 sec."
+            "label": "MCBF",
+            "value": "12 Millions"
           },
           {
-            "label": "Use Frequency",
+            "label": "Frequency of Use",
             "value": "100%"
           },
           {
-            "label": "Protection",
-            "value": "IP 65"
+            "label": "Protection Degree",
+            "value": "IP 65 (IP 67 Operator)"
+          }
+        ],
+        "brochureUrl": "/assets/datasheets/powerlite-automatic-barrier.pdf",
+        "downloads": [
+          {
+            "label": "Neptune PowerLite Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/powerlite-automatic-barrier.pdf"
           }
         ]
       },
@@ -359,15 +418,16 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         "categoryName": "Automatic Boom Barrier",
         "division": "Access Automation",
         "divisionSlug": "access-automation",
-        "tagline": "The B614 electromechanical barrier is designed with a high-power motor",
-        "shortDesc": "The B614 electromechanical barrier is designed with a high-power motor",
-        "description": "The FAAC B614 is a powerful and durable electromechanical solution designed for smooth and secure vehicle access from residential to commercial use. Supporting boom arms up to 5 meters, it is equipped with a high-performance 24V brushed motor and integrated incremental encoder for precise motion control and reverse-on-obstacle anti-crushing safety, paired with a quadrilateral lever system and two reduction stages.",
+        "tagline": "24V electromechanical barrier with quadrilateral two-stage lever system, integrated incremental encoder, and 3m opening in under 2 seconds.",
+        "shortDesc": "24V electromechanical barrier with quadrilateral lever system, integrated encoder anti-crushing safety, and E614 electronics for passages up to 5 m.",
+        "description": "The FAAC B614 increases the performance of electromechanical barriers, engineered for requirements ranging from residential to commercial use up to 5 meters. Built with a self-supporting polyester powder-coated steel casing in a distinctive V-shape, it combines a 24V brushed motor with an integrated incremental encoder for reverse-on-obstacle anti-crushing safety and a quadrilateral lever system with two reduction stages for smooth beam motion.\n\nIntegrated upper E614 electronics provide intuitive button and display programming, OMNIDEC universal radio decoding, two-wire BUS 2Easy accessory connectivity, optional integrated red/green LED flashing traffic light, and optional XBAT 24 NiMH backup batteries for uninterrupted mains-outage operation.",
         "features": [
-          "Modern design: Self-supporting polyester powder coated steel casing with distinctive V shape and large internal wiring space",
-          "Maximum anti-crushing safety: 24V motor with integrated encoder meets reverse on obstacle safety standards",
-          "Robust, reliable performance: Quadrilateral lever system with two reduction stages makes beam movement smoother",
-          "Dedicated intuitive E614 electronics in upper section with button/display programming, OMNIDEC radio decoding, and two-wire BUS 2Easy accessories",
-          "Optional back-up batteries and accessories: beam lights, traffic light kit, hedge kit, joint kit, end foot, and beam support fork"
+          "Modern V-shaped self-supporting pre-hot dip galvanized (20μm) + polyester powder-coated steel casing with large internal wiring space",
+          "Maximum anti-crushing safety: 24V brushed motor with integrated incremental encoder meets reverse-on-obstacle standards",
+          "Speed: 3m beam in less than 2 seconds; quadrilateral lever system with two reduction stages for smooth movement",
+          "Dedicated upper E614 electronics with button/display programming, OMNIDEC radio decoding, and two-wire BUS 2Easy accessories",
+          "Optimised logistics: single version for left or right hand configuration and single/double balancing spring for passages up to 5 m",
+          "Optional XBAT 24 NiMH backup batteries, integrated flashing traffic light, rectangular/rounded beams with rubber anti-impact profile and LED lighting"
         ],
         "specs": [
           {
@@ -375,7 +435,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "FAAC"
           },
           {
-            "key": "Power Supply",
+            "key": "Power supply",
             "value": "220-240V ~ 50/60 Hz"
           },
           {
@@ -383,7 +443,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "24V brushed"
           },
           {
-            "key": "Maximum Power",
+            "key": "Max. power",
             "value": "165 W"
           },
           {
@@ -392,14 +452,14 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Back-up batteries",
-            "value": "YES (Optional)"
+            "value": "Yes (optional)"
           },
           {
             "key": "Material",
             "value": "Steel"
           },
           {
-            "key": "Surface Treatment",
+            "key": "Surface treatment",
             "value": "Pre-hot dip galvanized, 20μm thick + polyester powder coated"
           },
           {
@@ -411,28 +471,24 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Electronic + mechanical"
           },
           {
-            "key": "Beam Type",
-            "value": "Rectangular and R ounded"
+            "key": "Beam type",
+            "value": "Rectangular and rounded"
           },
           {
             "key": "Ambient operating temperature",
             "value": "-20°C to +55°C"
           },
           {
-            "key": "Protection Class",
+            "key": "Protection class",
             "value": "IP55 (Electronic control unit) - IP44"
           },
           {
             "key": "Weight",
-            "value": "40 KG"
+            "value": "40 Kg"
           },
           {
             "key": "Use frequency",
             "value": "Continuous use"
-          },
-          {
-            "key": "IP protection rating",
-            "value": "IP 44"
           },
           {
             "key": "Electronic equipment",
@@ -444,20 +500,28 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         ],
         "fastFacts": [
           {
-            "label": "Max Boom Length",
-            "value": "5 Mtr."
+            "label": "Opening Speed",
+            "value": "3m in < 2s"
           },
           {
-            "label": "Opening Time",
-            "value": "2 sec."
-          },
-          {
-            "label": "Max Torque",
+            "label": "Max. Torque",
             "value": "300 Nm"
           },
           {
-            "label": "Protection",
-            "value": "IP 44"
+            "label": "Use Frequency",
+            "value": "Continuous use"
+          },
+          {
+            "label": "Protection Class",
+            "value": "IP55 (E614) - IP44"
+          }
+        ],
+        "brochureUrl": "/assets/datasheets/faac-b614-automatic-boom-barrier.pdf",
+        "downloads": [
+          {
+            "label": "FAAC B614 Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/faac-b614-automatic-boom-barrier.pdf"
           }
         ]
       },
@@ -469,40 +533,45 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         "categoryName": "Automatic Boom Barrier",
         "division": "Access Automation",
         "divisionSlug": "access-automation",
-        "tagline": "Hybrid automatic barrier with 24V hydraulic barrier for beams measuring 2 to 8 m",
-        "shortDesc": "Hybrid automatic barrier with 24V hydraulic barrier for beams measuring 2 to 8 m",
-        "description": "The FAAC B680H has an Hybrid heart (hydraulic pump with 36 Vdc brushless motor) which, together with its \"everlasting\" springs, allows it to exceed 2,000,000 cycles of continuous-use, raising 8 m beams in less than 6 seconds with reverse-on-contact safety.\n\nIts internal load-bearing structure and external removable housing give great stability and easy replacement, while one single model with modular beams controls net passage widths from 2 m to 8 m.",
+        "tagline": "24V hybrid hydraulic barrier with 36 Vdc brushless motor, >2,000,000 continuous-use cycles, and modular beams for 2 m to 8 m passages.",
+        "shortDesc": "24V hybrid hydraulic barrier with 36 Vdc brushless motor, >2,000,000 cycles, and modular beams controlling 2 m to 8 m passages.",
+        "description": "The FAAC B680H has a 24V Hybrid hydraulic heart (hydraulic pump with 36 Vdc brushless motor) which, together with its \"everlasting\" springs, allows it to exceed 2,000,000 cycles of continuous use—raising 2.3 m beams in less than 1.5 seconds and 8.3 m beams in less than 6 seconds with integrated absolute-encoder reverse-on-contact safety.\n\nIts internal load-bearing upright and non-load-bearing removable housing (100-micron epoxy zinc anti-corrosion primer + paint in four RAL colours or stainless steel) provide high stability and easy replacement. One single model controls net passage widths from 2 m to 8 m with modular elliptically-profiled or round beams, while the E680 microprocessor board includes two high-sensitivity loop detectors, programmable integrated flashing traffic lights, and GSM/Ethernet/Wi-Fi expansion.",
         "features": [
-          "24V Hybrid heart: Hydraulic pump with 36 Vdc brushless motor for high speed and 100% duty cycle",
-          "Exceeds 2,000,000 cycles of continuous use with \"everlasting\" springs and reverse-on-contact safety",
-          "Raises 8 m beams in less than 6 seconds; modular beams handle passages from 2 m to 8 m",
-          "Internal load-bearing structure with external removable housing for stability and easy maintenance",
-          "Programmable integrated flashing traffic light connector and LED beam lights for poor visibility conditions"
+          "24V Hybrid heart: hydraulic pump with 36 Vdc brushless motor (100% duty cycle) and \"everlasting\" springs exceeding 2,000,000 cycles",
+          "High-speed actuation: 2.3 m beam in less than 1.5 seconds; 8.3 m beam in less than 6 seconds",
+          "Single model controls net passages from 2 m to 8 m with windproof modular round or elliptical beams and invisible connection joint",
+          "Non-load-bearing removable housing with 100-micron epoxy zinc anti-corrosion treatment (4 RAL colours or stainless steel) and IP56 (TÜV Süd) protection",
+          "Integrated absolute encoder for reverse-on-obstacle safety, switching power supply (100–240 Vac), and optional XBAT 24 backup battery kit",
+          "E680 microprocessor control board with two integrated high-sensitivity Loop Detectors, integrated red/green LED flashing traffic light, and retrocompatibility with FAAC 620/640 foundation plates"
         ],
         "specs": [
           {
-            "key": "Power supply voltage",
+            "key": "Make",
+            "value": "FAAC"
+          },
+          {
+            "key": "Power supply",
             "value": "100 ÷ 240 ~ 50 (60) Hz"
           },
           {
-            "key": "Electric motor",
+            "key": "Electric Motor",
             "value": "36 Vdc Brushless"
           },
           {
-            "key": "Absorbed Power",
+            "key": "Absorbed power",
             "value": "240 W"
           },
           {
-            "key": "Absorbed Current",
-            "value": "1.1 A/230 V"
+            "key": "Absorbed current",
+            "value": "1,1 A/230 V"
           },
           {
             "key": "Motor rotation speed",
-            "value": "1000 - 6000 RPM"
+            "value": "1.000 ÷ 6.000 RPM"
           },
           {
-            "key": "Pump Capacity",
-            "value": "3.2 l/min (max)"
+            "key": "Pump capacity",
+            "value": "3,2 l/min (max)"
           },
           {
             "key": "Electronic deceleration",
@@ -517,24 +586,24 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "85 kg (65 kg body + 20 kg housing)"
           },
           {
-            "key": "Type of oil",
-            "value": "FAAC HP oil"
+            "key": "Oil type",
+            "value": "FAAC HP OIL"
           },
           {
             "key": "Barrier body treatment",
             "value": "Epoxy zinc anti-corrosion treatment 100 microns + paint"
           },
           {
-            "key": "IP protection rating",
+            "key": "Protection class",
             "value": "IP56"
           },
           {
-            "key": "Type of beam",
+            "key": "Beam type",
             "value": "Round or elliptical with lights and rubber bumper"
           },
           {
-            "key": "Dimensions (L x D x H) in mm",
-            "value": "469 x 279 x 1100"
+            "key": "Dimensions (LxHxD) (mm)",
+            "value": "469x279x1100"
           }
         ],
         "images": [
@@ -542,34 +611,42 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         ],
         "fastFacts": [
           {
-            "label": "Max Boom Length",
-            "value": "2 to 8 m"
+            "label": "Passage Width",
+            "value": "2 m to 8 m"
           },
           {
-            "label": "Opening Time",
-            "value": "< 6 seconds (8 m)"
+            "label": "Opening Speed",
+            "value": "< 1.5s (2.3m) / < 6s (8.3m)"
           },
           {
-            "label": "Pump Capacity",
-            "value": "3.2 l/min (max)"
+            "label": "Cycle Life",
+            "value": "> 2,000,000 cycles"
           },
           {
-            "label": "Protection",
+            "label": "Protection Class",
             "value": "IP56"
+          }
+        ],
+        "brochureUrl": "/assets/datasheets/faac-b680h-hydraulic-barrier.pdf",
+        "downloads": [
+          {
+            "label": "FAAC B680H Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/faac-b680h-hydraulic-barrier.pdf"
           }
         ]
       }
     ]
   },
   {
-    "categorySlug": "automatic-bollards",
-    "categoryName": "Automatic Bollards",
-    "division": "Access Automation",
-    "divisionSlug": "access-automation",
-    "title": "Automatic Bollards — Crash-Rated & Traffic Control Bollards | Neptune Automatic",
-    "h1": "Automatic Bollards",
-    "tagline": "Hydraulic and electromechanical rising bollards engineered for high-security perimeter protection, embassies, government institutions, and pedestrian zones against hostile vehicular attacks.",
-    "description": "Hydraulic and electromechanical rising bollards engineered for high-security perimeter protection, embassies, government institutions, and pedestrian zones against hostile vehicular attacks.",
+    "categorySlug": "premium-high-security-bollards",
+    "categoryName": "Premium High Security Bollards",
+    "division": "Hostile Vehicle Mitigation",
+    "divisionSlug": "hostile-vehicle-mitigation",
+    "title": "Premium High Security Bollards — Crash-Rated & Fixed Bollards | Neptune Automatic",
+    "h1": "Premium High Security Bollards",
+    "tagline": "Crash-tested hydraulic rising and fixed security bollards certified to BSI PAS 68, IWA 14-1, and ISO 22343-1:2023—delivering zero-penetration hostile vehicle mitigation for embassies, government complexes, airports, and high-security pedestrian zones.",
+    "description": "Crash-tested hydraulic rising and fixed security bollards certified to BSI PAS 68, IWA 14-1, and ISO 22343-1:2023—delivering zero-penetration hostile vehicle mitigation for embassies, government complexes, airports, and high-security pedestrian zones.",
     "heroImage": "/assets/images/product-automatic-bollard.png",
     "highlights": [
       "PAS 68 / IWA 14-1 / ASTM crash-rated defense",
@@ -619,85 +696,123 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     ],
     "products": [
       {
-        "slug": "powershield-removable-fixed-bollard-ps-50-k4",
-        "name": "Power Shield Removable/Fixed Bollard [PS-50-K4]",
-        "modelCode": "PS-50-K4",
-        "categorySlug": "automatic-bollards",
-        "categoryName": "Automatic Bollards",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "High security crash-rated retractable rising bollard preventing unauthorised wheeled access whilst enabling free pedestrian movement.",
-        "shortDesc": "Neptune POWER SHIELD security bollards are designed for Hostile Vehicle Mitigation and vehicle access control. High security hydraulically controlled retractable rising bollard certified to BSI PAS 68 and IWA 14-1.",
-        "description": "Neptune POWER SHIELD security bollards are designed for Hostile Vehicle Mitigation and vehicles access control. High security hydraulically controlled retractable rising bollard preventing unauthorised wheeled access, whilst enabling free pedestrian movement. Bollards are the most common solution for perimeter security. Neptune offers a broad range of bollards which are widely used in places such as embassies, airports, military bases, nuclear power stations, industrial zones, hotels, office buildings and shopping centres.\n\nA Single Power Shield bollard has successfully passed crash test and certified according to BSI PAS 68:2013: type 7500 [N2]/48/90 and IWA 14-1:2013: 7500 [N2]/48/90. It can withstand the impact of one 7500 KG (7.5T) truck travelling at 48km/h with high break-in resistance of 673,000 J.",
+        "slug": "high-security-automatic-bollard",
+        "name": "Automatic Bollard",
+        "modelCode": "PS-50-KA1",
+        "categorySlug": "premium-high-security-bollards",
+        "categoryName": "Premium High Security Bollards",
+        "division": "Hostile Vehicle Mitigation",
+        "divisionSlug": "hostile-vehicle-mitigation",
+        "tagline": "Crash-Tested M30 / K4 Hydraulic Rising Bollard — Stops a 7.5-Ton Truck at 48 km/h (715 kJ) with Zero Penetration.",
+        "shortDesc": "Independently crash-tested to BSI PAS 68:2013 & IWA 14-1:2013 (715 kJ, 0.0 m penetration), Neptune Power Shield Automatic Bollard pairs 2-second Emergency Fast Operation (EFO), 5M-cycle endurance, bio-degradable hydraulic oil, and a 10-year spare parts guarantee.",
+        "description": "Empowering Safety, Transforming Perimeter Standards: Neptune Power Shield Automatic Bollards deliver certified Hostile Vehicle Mitigation (HVM) without restricting pedestrian freedom. A single Power Shield unit has passed full-scale independent physical crash testing (CTS Certificate No. TC-12221-4494-19955-EN) to BSI PAS 68:2013 (V/7500[N2]/48/90:-0.5:0.0) and IWA 14-1:2013 (V/7200[N2A]/48/90:-0.2), equivalent to ASTM F2656-18 M30/K4—arresting a 7,500 kg (7.5-ton) hostile truck at 48 km/h with 715,000 J impact energy and zero vehicle penetration.\n\nBuilt for mission-critical readiness, Power Shield offers four hydraulic drive architectures (Standard External, External with EFO, Built-in Hydraulic, and Built-in with EFO). Smooth 4–6 second daily cycling handles up to 300 full cycles/hour (5 Million MCBF, 25-ton axle load), while optional Emergency Fast Operation (EFO) deploys the 18 mm ASTM A1006 high-tensile cylinder in ~2 seconds—backed by an integrated hydraulic accumulator for power-outage raises and a special key-release manual override.\n\nEngineered with bio-degradable hydraulic oil for eco-safe underground installation, IP67 weatherproofing, and 100% pre-shipment factory testing, Neptune backs every Power Shield bollard with a 10-year spare parts availability guarantee and plug-and-play integration with boom barriers, tyre killers, axle breakers, road blockers, RFID, ANPR, and access control systems.",
         "features": [
-          "Crash Tested & Certified: Validated to BSI PAS 68:2013 (7500 [N2]/48/90) and IWA 14-1:2013 standards.",
-          "Zero-Compromise Impact Resistance: Withstands the full impact of a 7,500 kg vehicle at 48 km/h with 673,000 J resistance energy.",
-          "High-Frequency Operation: Designed for intensive perimeter defense in embassies, military bases, airports, and power plants.",
-          "Corrosion-Resistant Housing: Hot-dip galvanized cylinder with AISI 304 stainless steel protective outer sleeve.",
-          "Integrated LED Illumination: Visual indicators with 55 mm yellow reflective perimeter warning collar.",
-          "Emergency Manual Override: Operable during power failure with hydraulic manual release.",
-          "Heavy-Duty Foundation: 100 kg underground base with precision guided subterranean enclosure."
+          "715 kJ Certified Stopping Power: Single bollard independently crash-tested by CTS to BSI PAS 68:2013 & IWA 14-1:2013 (K4 / M30), halting a 7.5-ton truck at 48 km/h with 0.0 m penetration.",
+          "2-Second Emergency Fast Operation (EFO): Rapid ~2 sec emergency rise (optional) plus hydraulic accumulator reserves for predetermined operations during total power loss.",
+          "5 Million Cycle Heavy-Duty Endurance: Engineered for 300 full cycles/hour intensive use, 25-ton axle load, 30-min MTTR, and IP67 all-weather protection.",
+          "10-Year Spare Parts Guarantee: Factory-tested prior to dispatch with serialized hydraulic pump unit and assured 10-year OEM spare parts availability.",
+          "Eco-Friendly Bio-Degradable Oil: Uses bio-degradable hydraulic fluid to protect surrounding soil and groundwater in sensitive urban and campus installations.",
+          "4 Flexible Drive & Custom Finishes: Available with Inbuilt or External Hydraulic Drive (with/without EFO) in RAL 7021 powder coat or AISI 304/316 INOX satin stainless steel.",
+          "Seamless Security Ecosystem Integration: Interlocks cleanly with remote controllers, card readers, ANPR, boom barriers, tyre killers, axle breakers, and road blockers."
         ],
+        "benefits": [
+          "Zero-penetration M30/K4 perimeter defense certified on a single bollard—reducing lane bollard count and civil cost",
+          "Uninterrupted pedestrian flow when lowered flush with chequered aluminium ground plate",
+          "Accumulator-backed EFO and special key-release manual lowering ensure zero-downtime emergency readiness",
+          "Low lifecycle cost with 5 million MCBF, 30-minute MTTR, and 10-year spare parts guarantee"
+        ],
+        "applications": [
+          "Embassies, Defense & Government Institutions",
+          "Airports, Seaports & Nuclear Power Stations",
+          "Financial Institutions & Business Office Centers",
+          "Hotels, Shopping Centres & Sports Complexes"
+        ],
+        "operatingInfo": "Drive Unit Options: Standard External Hydraulic Drive, External Hydraulic with EFO, Built-in Hydraulic Drive, and Built-in Hydraulic Drive with EFO.\nSafety & Override: Gentle-stop microprocessor deceleration, LED crown with reflective stickers, accumulator-assisted EFO (~2 sec), and special key-release manual lowering.\nPower & Environment: Three-phase 380–415V AC (50–60Hz), 1500W max, IP67 protection, -15°C to +60°C (-25°C to +70°C with heater/cooling fan), bio-degradable hydraulic oil.",
         "specs": [
           {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
             "key": "Model",
-            "value": "Power Shield [PS-50-K4] INOX (Removable/Fixed)"
+            "value": "POWER SHIELD [PS-50-KA1]",
+            "value2": "POWER SHIELD [PS-50-KA1] INOX"
           },
           {
             "key": "Cylinder height from ground",
-            "value": "1000 mm"
+            "value": "1000mm / 39.4 inches",
+            "value2": "1000mm / 39.4 inches"
           },
           {
             "key": "Cylinder diameter",
-            "value": "275 mm"
+            "value": "~275mm / 10.8 inches",
+            "value2": "~275mm / 10.8 inches"
           },
           {
-            "key": "Cylinder Treatment",
-            "value": "Hot dip galvanized"
+            "key": "Cylinder Thickness",
+            "value": "18 mm / 0.71 inches",
+            "value2": "18 mm / 0.71 inches"
           },
           {
-            "key": "Protective Cover Type",
-            "value": "AISI 304 stainless steel"
+            "key": "Cylinder material",
+            "value": "High Tensile carbon steel Grade B (ASTM A1006)",
+            "value2": "High Tensile carbon steel Grade B (ASTM A1006)"
           },
           {
-            "key": "Reflective Strip Height",
-            "value": "55 mm"
+            "key": "Cylinder Finish",
+            "value": "polyester powder paint (Dark grey metallized RAL 7021 or customised)",
+            "value2": "AISI 304 Satin finish AISI 316 (optional)"
           },
           {
-            "key": "Standard Reflecting Strip Color",
-            "value": "Yellow"
+            "key": "Cylinder head",
+            "value": "Aluminium",
+            "value2": "Aluminium"
           },
           {
-            "key": "Head material type",
-            "value": "Aluminum"
+            "key": "Illumination",
+            "value": "LED with Reflective Stickers",
+            "value2": "LED with Reflective Stickers"
           },
           {
-            "key": "Head treatment type",
-            "value": "Powder Coated"
+            "key": "Axle Load",
+            "value": "25 Ton",
+            "value2": "25 Ton"
           },
           {
-            "key": "Cylinder wall thickness",
-            "value": "18 mm"
+            "key": "Max force",
+            "value": "9000 N",
+            "value2": "9000 N"
           },
           {
-            "key": "Type of use",
-            "value": "Perimeter Security / Hostile Vehicle Mitigation"
+            "key": "Impact resistance",
+            "value": "715000 J",
+            "value2": "715000 J"
           },
           {
-            "key": "Break in Resistance",
-            "value": "673,000 J"
+            "key": "Impact Rating Classification",
+            "value": "K4 / M30",
+            "value2": "K4 / M30"
           },
           {
-            "key": "Weight of underground base",
-            "value": "100 kg"
+            "key": "MCBF",
+            "value": "5 Million cycles",
+            "value2": "5 Million cycles"
           },
           {
-            "key": "Traffic Bollard Weight",
-            "value": "120 kg"
+            "key": "Ingress Protection",
+            "value": "IP 67",
+            "value2": "IP 67"
+          },
+          {
+            "key": "Certification",
+            "value": "CE , ISO",
+            "value2": "CE , ISO"
+          },
+          {
+            "key": "Bollard Weight",
+            "value": "530 kg // 1168 pounds (with internal power pack) & 500 kg (with external power pack)",
+            "value2": "530 kg // 1168 pounds (with internal power pack) & 500 kg (with external power pack)"
+          },
+          {
+            "key": "Pit Weight",
+            "value": "200 kg // 463 pounds",
+            "value2": "200 kg // 463 pounds"
           }
         ],
         "images": [
@@ -705,305 +820,58 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         ],
         "fastFacts": [
           {
-            "label": "Crash Rating",
-            "value": "PAS 68 / IWA 14-1 (7.5T @ 48 km/h)"
+            "label": "Impact Resistance",
+            "value": "715,000 J"
+          },
+          {
+            "label": "Impact Rating",
+            "value": "K4 / M30"
           },
           {
             "label": "Cylinder Height",
-            "value": "1,000 mm"
+            "value": "1000 mm / 39.4\""
           },
           {
-            "label": "Diameter",
-            "value": "275 mm"
+            "label": "Cylinder Diameter",
+            "value": "~275 mm / 10.8\""
           },
           {
-            "label": "Wall Thickness",
-            "value": "18 mm High-Tensile Steel"
+            "label": "Cylinder Thickness",
+            "value": "18 mm (ASTM A1006)"
           },
           {
-            "label": "Impact Energy",
-            "value": "673,000 Joules"
+            "label": "Axle Load",
+            "value": "25 Ton"
+          },
+          {
+            "label": "MCBF Endurance",
+            "value": "5 Million Cycles"
+          },
+          {
+            "label": "Protection / Cert",
+            "value": "IP 67 | CE & ISO"
           }
         ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "powershield-automatic-traffic-bollard-ps-275-h800",
-        "name": "Power Shield Automatic Bollard [PS-275-H800]",
-        "modelCode": "PS-275-H800",
-        "categorySlug": "automatic-bollards",
-        "categoryName": "Automatic Bollards",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "The automatic traffic bollard is designed to maximize safety in all areas that may be threatened by vehicles.",
-        "shortDesc": "Powershield automatic traffic bollard has been designed to control vehicle access to secured perimeters, providing reliable anti-terrorist protection with 208 KJ impact resistance.",
-        "description": "The bollard is a device commonly used to regulate road traffic or vehicle parking. The automatic traffic bollard were conceived with the purpose of maximizing safety in all areas that may be threatened by vehicles. It provide an innovative answer to protecting sensitive buildings, squares, market areas and places with high traffic.\n\nPowershield automatic traffic bollard has been designed to control access to areas delimited by vehicle access. They are intended to prevent unauthorized access of vehicle to a secured perimeter and provide high level of anti-terrorist protection. It can be installed as a single unit or in a multiple unit configuration. Transit is permitted only when the cylinder is completely lowered. Perimeter protection is only ensured when the cylinder is completely raised.",
-        "features": [
-          "Intensive Duty Cycle: Engineered for continuous 24/7 traffic regulation in commercial and urban centers.",
-          "Electro-Hydraulic Actuation: Fast, smooth raising and lowering driven by a high-pressure 415-440V 3PH hydraulic power unit.",
-          "Certified Impact Resistance: Absorbs 208 KJ of vehicle kinetic impact energy.",
-          "Architectural SS-304 Finish: Satin brushed AISI 304 stainless steel cylinder resisting weather, salt, and urban pollutants.",
-          "Integrated LED Crown: Super-bright visual LED warning rings ensuring high visibility day and night.",
-          "Emergency Manual Hand Pump: Rapid manual lowering option in case of mains power failure.",
-          "Seamless Master Controller Integration: Interconnects with loop detectors, traffic lights, RFID tags, and ANPR cameras."
-        ],
-        "specs": [
+        "brochureUrl": "/assets/datasheets/automatic-bollard.pdf",
+        "downloads": [
           {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "Power Shield [PS-275-H800]"
-          },
-          {
-            "key": "Total Raising Height",
-            "value": "800 mm"
-          },
-          {
-            "key": "LED / Visual Indicators",
-            "value": "Available"
-          },
-          {
-            "key": "Drive",
-            "value": "Electro Hydraulic"
-          },
-          {
-            "key": "Power Supply",
-            "value": "415-440VAC 3PH"
-          },
-          {
-            "key": "Type of Use",
-            "value": "Intensive Commercial / Traffic Regulation"
-          },
-          {
-            "key": "Impact Resistant",
-            "value": "208 KJ"
-          },
-          {
-            "key": "Weight of Bollard",
-            "value": "130 kg"
-          },
-          {
-            "key": "Weight of Underground Base",
-            "value": "68 kg"
-          },
-          {
-            "key": "Bollard Material",
-            "value": "A 615 Grade 60"
-          },
-          {
-            "key": "Cylinder Diameter",
-            "value": "275 mm"
-          },
-          {
-            "key": "Cylinder Material",
-            "value": "SS 304"
-          },
-          {
-            "key": "Thickness of Cylinder",
-            "value": "6 mm"
-          },
-          {
-            "key": "Head Type",
-            "value": "Round"
-          },
-          {
-            "key": "Head Material Type",
-            "value": "Aluminum"
-          },
-          {
-            "key": "Application",
-            "value": "Outdoor"
-          },
-          {
-            "key": "Concrete Class",
-            "value": "C 25"
-          },
-          {
-            "key": "Excavation Dimension",
-            "value": "1000 x 1000 x 1500 mm"
-          },
-          {
-            "key": "Cylinder Finish",
-            "value": "SS-304 Satin"
-          },
-          {
-            "key": "Certification",
-            "value": "CE Certified"
+            "label": "Automatic Bollard Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/automatic-bollard.pdf"
           }
-        ],
-        "images": [
-          "/assets/images/products/bollard-52.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Raising Height",
-            "value": "800 mm"
-          },
-          {
-            "label": "Diameter",
-            "value": "275 mm"
-          },
-          {
-            "label": "Wall Thickness",
-            "value": "6 mm SS-304"
-          },
-          {
-            "label": "Impact Rating",
-            "value": "208 KJ Energy Absorption"
-          },
-          {
-            "label": "Power Supply",
-            "value": "415-440V AC 3-Phase"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "powershield-automatic-traffic-bollard-k2-275-h800",
-        "name": "Power Shield Automatic Bollard [K2-275-H800]",
-        "modelCode": "K2-275-H800",
-        "categorySlug": "automatic-bollards",
-        "categoryName": "Automatic Bollards",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "High-security electro-hydraulic automatic bollard delivering 650 KJ impact resistance for critical anti-terrorist protection.",
-        "shortDesc": "Powershield K2 automatic traffic bollard features heavy 10mm SS-304 cylinder construction delivering 650 KJ twin-bollard impact resistance for demanding government, airport, and military installations.",
-        "description": "The automatic traffic bollard has been designed to control access to areas delimited by vehicle access. They are intended to prevent unauthorized access of vehicle to a secured perimeter and provide high level of anti-terrorist protection. It can be installed as a single unit or in a multiple unit configuration. Transit is permitted only when the cylinder is completely lowered. Perimeter protection is only ensured when the cylinder is completely raised.\n\nThe bollard is a device commonly used to regulate road traffic or vehicle parking. The automatic traffic bollard were conceived with the purpose of maximizing safety in all areas that may be threatened by vehicles. It provide an innovative answer to protecting sensitive buildings, squares, market areas and places with high traffic.",
-        "features": [
-          "Heavy-Gauge 10mm SS-304 Cylinder: Superior wall thickness designed for high-threat vehicular mitigation.",
-          "650 KJ Twin Bollard Impact Resistance: High-level anti-terrorist defense for critical government and military installations.",
-          "Electro-Hydraulic Power: 415-440V 3PH hydraulic unit providing fast, quiet, and reliable cycle actuation.",
-          "All-Weather Satin Finish: AISI 304 stainless steel exterior with durable aluminum round cap.",
-          "Built-in LED Flashing Ring: High-intensity LED warning lights around the crown for traffic safety.",
-          "Manual Egress Override: Emergency hand release system ensures seamless traffic flow during power loss.",
-          "Drop-in Access Control Compatibility: Integrates with biometric readers, ANPR cameras, and building management systems."
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "Power Shield [K2-275-H800]"
-          },
-          {
-            "key": "Total Raising Height",
-            "value": "800 mm"
-          },
-          {
-            "key": "LED / Visual Indicators",
-            "value": "Available"
-          },
-          {
-            "key": "Drive",
-            "value": "Electro Hydraulic"
-          },
-          {
-            "key": "Power Supply",
-            "value": "415-440VAC 3PH"
-          },
-          {
-            "key": "Type of Use",
-            "value": "Intensive Anti-Terrorist / Critical Infrastructure"
-          },
-          {
-            "key": "Impact Resistance",
-            "value": "650 KJ (For Twin Bollard)"
-          },
-          {
-            "key": "Weight of Bollard",
-            "value": "~ 170 kg"
-          },
-          {
-            "key": "Weight of Underground Base",
-            "value": "68 kg"
-          },
-          {
-            "key": "Bollard Material",
-            "value": "A 615 Grade 60"
-          },
-          {
-            "key": "Cylinder Diameter",
-            "value": "275 mm"
-          },
-          {
-            "key": "Cylinder Material",
-            "value": "SS-304"
-          },
-          {
-            "key": "Thickness of Cylinder",
-            "value": "10 mm"
-          },
-          {
-            "key": "Head Type",
-            "value": "Round"
-          },
-          {
-            "key": "Head Material Type",
-            "value": "Aluminum"
-          },
-          {
-            "key": "Application Type",
-            "value": "Outdoor"
-          },
-          {
-            "key": "Concrete Class",
-            "value": "C-25"
-          },
-          {
-            "key": "Excavation Dimension",
-            "value": "1000 x 1000 x 1500 mm"
-          },
-          {
-            "key": "Cylinder Finish",
-            "value": "SS-304 Satin"
-          },
-          {
-            "key": "Certification",
-            "value": "CE Certified"
-          }
-        ],
-        "images": [
-          "/assets/images/products/automatic-traffic-bollard-k2-1.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Raising Height",
-            "value": "800 mm"
-          },
-          {
-            "label": "Diameter",
-            "value": "275 mm"
-          },
-          {
-            "label": "Wall Thickness",
-            "value": "10 mm SS-304"
-          },
-          {
-            "label": "Impact Rating",
-            "value": "650 KJ Twin Bollard Impact"
-          },
-          {
-            "label": "Power Supply",
-            "value": "415-440V AC 3-Phase"
-          }
-        ],
-        "brochureUrl": ""
+        ]
       },
       {
         "slug": "crash-rated-fixed-bollard",
-        "name": "High Security Fixed Bollards",
+        "name": "Fixed Bollards",
         "modelCode": "PS-50-K4-F",
-        "categorySlug": "automatic-bollards",
-        "categoryName": "Automatic Bollards",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "Fixed bollard delivers unmatched strength and style in perimeter security certified to ISO 22343-1:2023 with zero penetration.",
-        "shortDesc": "Neptune PowerShield PS-50-K4 F Fixed Bollard delivers unmatched strength and style in perimeter security. Certified ISO 22343-1:2023 crash-tested by Horiba-MIRA (7,200 kg vehicle at 48 km/h with ZERO penetration).",
-        "description": "Neptune PowerShield PS-50-K4 F Fixed Bollard delivers unmatched strength and style in perimeter security. Designed to protect against high-velocity vehicle attacks, bollard is certified ISO 22343-1:2023 and successfully crash-tested by Horiba-MIRA. With a powerful core of steel, the bollards can withstand a 7,200 KG vehicle at 48 KM/HR (30 M/HR) with ZERO PENETRATION. PS-50-K4 F Fixed bollards provide long-term protection by creating a permanent barrier against unauthorized vehicle access. Constructed from high-strength metals and securely anchored into the ground, they deliver uncompromising safety and resilience. Equivalent to ASTM M30 / DOS K4. Available in a variety of finishes and refined designs, these bollards seamlessly integrate with modern architecture while enhancing the security of public spaces, commercial environments, and critical infrastructure.\n\nAvailable Architectural Tops:\n• Flat Top: Sleek modern appearance which fits with modern architecture design seamlessly and complements the harmony and elegance of your public or commercial space.\n• Slant Top: An angular finish with a distinctive directional visual effect, creating contemporary character for both functional and decorative bollard applications.\n• Dome Top: A rounded, polished cap emulating a time-tested, elegant look that fits both modern architectural designs and classic urban environments.",
+        "categorySlug": "premium-high-security-bollards",
+        "categoryName": "Premium High Security Bollards",
+        "division": "Hostile Vehicle Mitigation",
+        "divisionSlug": "hostile-vehicle-mitigation",
+        "tagline": "ISO 22343-1:2023 Crash-Tested Fixed Bollard by Horiba-MIRA — Halts a 7,200 kg Vehicle at 48 km/h with 0.0 m Penetration.",
+        "shortDesc": "Neptune PowerShield PS-50-K4 F Fixed Bollard delivers unmatched strength and architectural elegance. Independently crash-tested by Horiba-MIRA to ISO 22343-1:2023 (≥ 640,000 J, 0.0 m penetration) with a shallow 500 mm foundation and Flat, Slant, or Dome Top finishes.",
+        "description": "Neptune PowerShield PS-50-K4 F Fixed Bollard delivers unmatched strength and architectural style in permanent perimeter defense. Designed to protect against high-velocity hostile vehicle attacks, it is independently crash-tested by Horiba-MIRA and certified to ISO 22343-1:2023 (Bollard V/7200[N2A]/48/90:0.0/10.7)—withstanding a 7,200 kg N2A vehicle at 48 km/h (30 mph) with ≥ 640,000 J impact resistance and ZERO penetration (0.0 m), equivalent to ASTM M30 / DOS K4.\n\nEngineered from 12 mm high-tensile carbon steel (ASTM A1006) with a shallow 500 mm maximum foundation depth, the PS-50-K4 F minimizes excavation clashes with underground utilities while providing maintenance-free 24/7 protection for governmental and commercial institutions, financial hubs, airports, hotels, and sports complexes.\n\nAvailable Architectural Tops & Finishes:\n• Flat Top: Sleek modern silhouette that complements contemporary public and commercial architecture.\n• Slant Top: Angular directional finish creating distinctive visual character.\n• Dome Top: Classic rounded, polished cap suited to both modern and heritage urban environments.",
         "features": [
           "Horiba-MIRA Crash Tested: Certified ISO 22343-1:2023 (Bollard V/7200[N2A]/48/90:0.0/10.7) with ZERO vehicle penetration.",
           "Massive Kinetic Resistance: Absorbs >= 640,000 J resistance energy stopping a 7.2-ton truck at 48 km/h.",
@@ -1015,12 +883,8 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         ],
         "specs": [
           {
-            "key": "MAKE",
-            "value": "NEPTUNE"
-          },
-          {
             "key": "Model",
-            "value": "PS-50-K4 F"
+            "value": "PowerShield PS-50-K4 F"
           },
           {
             "key": "Height From Ground",
@@ -1031,11 +895,11 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "220 mm"
           },
           {
-            "key": "Max foundation depth",
+            "key": "Max Foundation Depth",
             "value": "500 mm"
           },
           {
-            "key": "Cylinder wall thickness",
+            "key": "Cylinder Wall Thickness",
             "value": "12 mm"
           },
           {
@@ -1059,7 +923,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Horiba-MIRA"
           },
           {
-            "key": "Impact resistance",
+            "key": "Impact Capability",
             "value": "7200 kg vehicle at 48 km/h"
           },
           {
@@ -1072,224 +936,296 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Vehicle Penetration",
-            "value": "0.0 m (Zero Penetration)"
+            "value": "0.0 m"
+          },
+          {
+            "key": "Customisation Options",
+            "value": "Height: 800–1200 mm | Diameter: 114 / 141 / 168 / 219 / 273 mm | Wall Thickness: 3–12 mm"
           }
         ],
         "images": [
-          "/assets/images/products/untitled-design-61.png"
+          "/assets/images/products/untitled-design-60.png"
         ],
         "fastFacts": [
           {
-            "label": "Crash Rating",
-            "value": "ISO 22343-1:2023 (Horiba-MIRA Tested)"
+            "label": "Crash Standard",
+            "value": "ISO 22343-1:2023"
+          },
+          {
+            "label": "Certification Agency",
+            "value": "Horiba-MIRA"
           },
           {
             "label": "Vehicle Penetration",
             "value": "0.0 m (Zero Penetration)"
           },
           {
-            "label": "Impact Energy",
-            "value": "≥ 640,000 Joules"
+            "label": "Resistance Energy",
+            "value": "≥ 640,000 J"
           },
           {
-            "label": "Height From Ground",
-            "value": "1,100 mm"
+            "label": "Impact Capability",
+            "value": "7,200 kg @ 48 km/h"
+          },
+          {
+            "label": "Height / Diameter",
+            "value": "1100 mm / 220 mm"
           },
           {
             "label": "Wall Thickness",
-            "value": "12 mm ASTM A1006 Carbon Steel"
+            "value": "12 mm (ASTM A1006)"
+          },
+          {
+            "label": "Max Foundation Depth",
+            "value": "500 mm Shallow Mount"
           }
         ],
-        "brochureUrl": ""
+        "brochureUrl": "/assets/datasheets/fixed-bollard.pdf",
+        "downloads": [
+          {
+            "label": "High Security Fixed Bollard Catalogue",
+            "type": "PDF",
+            "url": "/assets/datasheets/fixed-bollard.pdf"
+          }
+        ]
+      },
+      {
+        "slug": "flat-top-fixed-bollard",
+        "name": "Flat Top Fixed Bollard",
+        "modelCode": "PS-50-K4-F (Flat Top)",
+        "categorySlug": "premium-high-security-bollards",
+        "categoryName": "Premium High Security Bollards",
+        "division": "Hostile Vehicle Mitigation",
+        "divisionSlug": "hostile-vehicle-mitigation",
+        "tagline": "Sleek modern appearance which fits with modern architecture design seamlessly and complements the harmony and elegance of your public or commercial space.",
+        "shortDesc": "Sleek modern appearance which fits with modern architecture design seamlessly and complements the harmony and elegance of your public or commercial space.",
+        "description": "Sleek modern appearance which fits with modern architecture design seamlessly and complements the harmony and elegance of your public or commercial space.",
+        "features": [],
+        "specs": [],
+        "images": [
+          "/assets/images/products/flat-top-fixed-bollard.png"
+        ],
+        "fastFacts": [],
+        "listingOnly": true
+      },
+      {
+        "slug": "slant-top-fixed-bollard",
+        "name": "Slant Top Fixed Bollard",
+        "modelCode": "PS-50-K4-F (Slant Top)",
+        "categorySlug": "premium-high-security-bollards",
+        "categoryName": "Premium High Security Bollards",
+        "division": "Hostile Vehicle Mitigation",
+        "divisionSlug": "hostile-vehicle-mitigation",
+        "tagline": "A slant top gives an angular finish with a distinctive directional visual effect, creating contemporary character for both functional and decorative bollard applications.",
+        "shortDesc": "A slant top gives an angular finish with a distinctive directional visual effect, creating contemporary character for both functional and decorative bollard applications.",
+        "description": "A slant top gives an angular finish with a distinctive directional visual effect, creating contemporary character for both functional and decorative bollard applications.",
+        "features": [],
+        "specs": [],
+        "images": [
+          "/assets/images/products/slant-top-fixed-bollard.png"
+        ],
+        "fastFacts": [],
+        "listingOnly": true
+      },
+      {
+        "slug": "dome-top-fixed-bollard",
+        "name": "Dome Top Fixed Bollard",
+        "modelCode": "PS-50-K4-F (Dome Top)",
+        "categorySlug": "premium-high-security-bollards",
+        "categoryName": "Premium High Security Bollards",
+        "division": "Hostile Vehicle Mitigation",
+        "divisionSlug": "hostile-vehicle-mitigation",
+        "tagline": "It is a rounded, polished cap, a dome top, which emulates a time tested, elegant look that fits both modern architectural designs and more classic urban environments.",
+        "shortDesc": "It is a rounded, polished cap, a dome top, which emulates a time tested, elegant look that fits both modern architectural designs and more classic urban environments.",
+        "description": "It is a rounded, polished cap, a dome top, which emulates a time tested, elegant look that fits both modern architectural designs and more classic urban environments.",
+        "features": [],
+        "specs": [],
+        "images": [
+          "/assets/images/products/dome-top-fixed-bollard.png"
+        ],
+        "fastFacts": [],
+        "listingOnly": true
       }
     ]
   },
   {
     "categorySlug": "crash-rated-barrier",
     "categoryName": "Crash Rated Barrier",
-    "division": "Access Automation",
-    "divisionSlug": "access-automation",
+    "division": "Hostile Vehicle Mitigation",
+    "divisionSlug": "hostile-vehicle-mitigation",
     "title": "Crash Rated Boom Barrier | K4 Crash Barrier | Neptune Automatic",
     "h1": "Crash Rated Drop Arm Barrier",
-    "tagline": "ARAI-certified ASTM 2656-18 M30-P1 / K4 crash-rated hydraulic drop arm barrier engineered to stop 7.2-ton hostile vehicles at military sites, embassies, and critical perimeters.",
-    "description": "NEPTUNE Crash Rated Boom Barriers are designed to protect sensitive areas that require high level of security. Cutting edge internal hydraulic power pack of NCRB Series provides silent and smooth operation with ease of installation and maintenance. The product is engineered to withstand high impact forces by destroying the front suspension system of the hostile vehicle. In cooperation with an accredited crash test laboratory, the product is certified from ARAI for Crash Rating ASTM 2656-18 M30-P1, equivalent to ISO IWA 14-2:2013 and BSI PAS 68.",
+    "tagline": "ARAI-certified ASTM F2656-18 M30-P1 (K4) / ISO IWA 14-2 / BSI PAS 68 electro-hydraulic crash rated barrier engineered to stop 7,200 kg hostile vehicles at 48 km/h (30 mph) within 1 meter.",
+    "description": "The internal hydraulic power pack of the NCRB Series provides silent, smooth operation with ease of installation and maintenance. Engineered to withstand extreme impact forces by destroying the front suspension system of a hostile vehicle, the NEPTUNE Crash Rated Barrier (NCRB K4 Series) is certified by ARAI for Crash Rating ASTM F2656-18 M30-P1 — equivalent to ISO IWA 14-2:2013 (D/7200[N2B]/48/90.0.0) and BSI PAS 68:2013 (D/7200/48/90/640) — stopping a 7,200 kg truck at 48 km/h (30 mph) within 1 meter (750 mm) at 640 kJ impact energy.",
     "heroImage": "/assets/images/products/crash-barrier.png",
     "highlights": [
-      "Certified ASTM 2656-18 M30-P1 (K4 equivalent to stop 7.2-ton vehicle at 50 km/h with zero breach)",
-      "Certified equivalent to ISO IWA 14-2:2013 D/7200[N2B]/48/90:0.0 and BSI PAS 68:2013",
-      "Electro-hydraulic drive unit with heavy-duty internal power pack and smooth actuation",
-      "15-year exterior corrosion protection system (shot blast, hot zinc spray, polyurethane finish to BS5493)",
-      "Heavy-duty structural steel (S235/RAEX250 or FE 360) designed to destroy hostile vehicle suspension",
-      "Emergency manual hand pump override ensures uninterrupted operation during power failures"
+      "ARAI-certified ASTM F2656-18 M30-P1 (K4), equivalent to ISO IWA 14-2:2013 D/7200[N2B]/48/90.0.0 and BSI PAS 68:2013 D/7200/48/90/640",
+      "Stops a 7,200 kg truck traveling at 48 km/h (30 mph) within 1 meter (750 mm) — 640 kJ impact energy",
+      "Electro-hydraulic drive with VFD slow-down control, 60–100 bar working pressure, and intensive duty cycle",
+      "Max. arm length up to 6000 mm (5400 mm max passage width) with AISI 304 / steel boom and ~1000 mm ground clearance",
+      "Frame work in ASTM1006 steel, EN-08 shaft & bearing block, ST 52 cylinder, pre hot-dip galvanised and dust painted",
+      "Manual hand pump power-off operation and release-valve manual lowering with full access-control I/O integration"
     ],
     "overviewSpecs": [
       {
         "key": "Crash Rating Certification",
-        "value": "ASTM 2656-18 M30-P1 / ISO IWA 14-2 / BSI PAS 68"
+        "value": "CE, ARAI (ASTM F2656-18 M30-P1 / ISO IWA 14-2 / BSI PAS 68), ISO"
       },
       {
         "key": "Vehicle Stopping Capacity",
-        "value": "7,200 kg at 50 km/h (30 MPH) within 750 mm (P1)"
+        "value": "7,200 kg at 48 km/h (30 mph) within 1 m (640 kJ Impact)"
       },
       {
-        "key": "Clear Opening Boom Span",
-        "value": "3.0m, 4.0m, 5.0m, and 6.0m Clear Opening"
+        "key": "Max. Arm Length & Passage",
+        "value": "Up to 6000 mm Arm Length / 5400 mm Max. Passage Width"
       },
       {
-        "key": "Operating Speed",
-        "value": "4 to 6 Seconds (Length & Configuration Dependent)"
+        "key": "Opening / Closing Time",
+        "value": "4 - 8 sec. Opening / 4 - 6 sec. Closing (VFD Slow-Down Control)"
       },
       {
         "key": "Drive Mechanism",
-        "value": "Internal Self-Contained Electro-Hydraulic Power Unit"
+        "value": "Electro Hydraulic (60 - 100 bar Working Pressure)"
       },
       {
-        "key": "Operating Voltage",
-        "value": "380V–420V AC, 3-Phase, 50Hz (6~8A)"
+        "key": "Power Supply & Consumption",
+        "value": "380-440 VAC, 3 Phase 50-60 Hzs (Max. 1.5 KW for 6 mtr.)"
       },
       {
-        "key": "Chassis & Cabinet Finish",
-        "value": "IP66 Heavy Steel with 15-Year Corrosion Protection (BS5493)"
+        "key": "Ingress Protection & Temp",
+        "value": "IP 44, Electronic IP 55 (-15° to +55°C, 95% Humidity)"
       },
       {
         "key": "Emergency Operation",
-        "value": "Integrated Manual Hand Pump for Complete Power Failures"
+        "value": "Manual Hand Pump (Power Off) & Release Valve (Manual Lowering)"
       },
       {
-        "key": "Duty Cycle Rating",
-        "value": "100% Intensive Continuous Heavy Industrial Duty"
+        "key": "Use Frequency",
+        "value": "Intensive"
       }
     ],
     "products": [
       {
         "slug": "crash-rated-drop-arm-barrier",
         "name": "Crash Rated Drop Arm Barrier [NCRB K4 Series]",
-        "modelCode": "NCRB K4-3 / K4-4 / K4-5 / K4-6",
+        "modelCode": "NCRB K4",
         "categorySlug": "crash-rated-barrier",
         "categoryName": "Crash Rated Barrier",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "ASTM 2656-18 M30-P1 (K4) Certified Crash Rated Drop Arm Barrier available in 3m, 4m, 5m & 6m clear openings",
-        "shortDesc": "Certified ASTM 2656-18 M30-P1 hydraulic crash rated boom barrier available in 3m, 4m, 5m & 6m arm lengths, stopping 7.2-ton vehicles traveling at 50 km/h.",
-        "description": "NEPTUNE Crash Rated Drop Arm Barrier (NCRB K4 Series) is engineered to protect sensitive perimeters requiring the highest level of security across clear openings from 3 meters up to 6 meters. Equipped with a cutting-edge internal electro-hydraulic power pack, the NCRB Series provides silent and smooth actuation with ease of installation and maintenance. Engineered to withstand high impact forces by destroying the front suspension and chassis of hostile vehicles, it is certified by ARAI for Crash Rating ASTM 2656-18 M30-P1 (equivalent to ISO IWA 14-2:2013 D/7200[N2B]/48/90:0.0 and BSI PAS 68:2013 D/7200/48/90/640).\n\nAvailable in four arm-length configurations—NCRB K4-3 (3m), NCRB K4-4 (4m), NCRB K4-5 (5m), and NCRB K4-6 (6m)—sharing heavy-duty S235/RAEX250 structural steel, 15-year exterior corrosion protection to BS5493, an emergency manual hand pump override, and an IP66 continuously ventilated cabinet.",
+        "division": "Hostile Vehicle Mitigation",
+        "divisionSlug": "hostile-vehicle-mitigation",
+        "tagline": "ARAI-certified ASTM F2656-18 M30-P1 (K4) Electro-Hydraulic Crash Rated Barrier engineered to stop a 7,200 kg truck at 48 km/h within 1 meter.",
+        "shortDesc": "Electro-hydraulic crash rated barrier (NCRB K4) certified by ARAI to ASTM F2656-18 M30-P1, ISO IWA 14-2:2013, and BSI PAS 68:2013, stopping a 7,200 kg truck at 48 km/h within 1 meter.",
+        "description": "The internal hydraulic power pack of the NCRB Series provides silent and smooth operation with ease of installation and maintenance. Engineered to withstand high impact forces by destroying the front suspension system of a hostile vehicle, the NEPTUNE Crash Rated Barrier (NCRB K4) is certified by ARAI for Crash Rating ASTM F2656-18 M30-P1 — equivalent to ISO IWA 14-2:2013 D/7200[N2B]/48/90.0.0 and BSI PAS 68:2013 D/7200/48/90/640 — stopping a 7,200 kg truck moving at 48 km/h (30 mph) within 1 meter (750 mm) at 640 kJ impact energy.\n\nFeaturing microprocessor-controlled electronics for seamless integration with card readers, biometric systems, radio receivers, key switches, inductive loop detectors, photocells, flashing/traffic lights, and ANPR, the NCRB K4 delivers intensive-duty perimeter protection up to 6000 mm max arm length (5400 mm passage width) with VFD slow-down control, AISI 304 / steel boom construction, pre hot-dip galvanised and dust-painted treatment, and manual hand-pump / release-valve emergency override.",
         "features": [
-          "Certified: ASTM 2656-18 M30-P1 equivalent to K4 Crash Certification Standards to stop 7.2 Ton vehicle traveling at 50 km/h (30 MPH) within 750 mm",
-          "Equivalent to D/7200 [N2B]/48/90:0.0 as per ISO IWA 14-2:2013 and D/7200/48/90/640 as per BSI PAS 68:2013 standards",
-          "Four configurable boom arm lengths: 3m (NCRB K4-3), 4m (NCRB K4-4), 5m (NCRB K4-5), and 6m (NCRB K4-6)",
-          "Reliable internal electro-hydraulic power drive unit provides silent, smooth actuation and long-term durability",
-          "15-Year corrosion protection: shot blast, hot zinc spray, and polyurethane finish tested to BS5493",
-          "Heavy-duty S235/RAEX250 structural steel engineered to destroy front suspension systems of hostile vehicles",
-          "Manual hand pump override guarantees rapid manual raising and lowering during total electrical failure",
-          "Full integration with access control card readers, biometrics, UHF RFID, loop detectors, flashing lights, and ANPR cameras"
+          "ARAI-certified ASTM F2656-18 M30-P1 (K4), equivalent to ISO IWA 14-2:2013 D/7200[N2B]/48/90.0.0 and BSI PAS 68:2013 D/7200/48/90/640",
+          "Stops a 7,200 kg truck at 48 km/h (30 mph) within 1 meter (750 mm) with 640 kJ impact energy by destroying front suspension",
+          "Electro-hydraulic drive with VFD slow-down control, 60–100 bar working pressure, and intensive duty cycle",
+          "Max. arm length up to 6000 mm (5400 mm max passage width) with ~1000 mm boom ground clearance and 2 boom supports",
+          "AISI 304 (100x100x5 mm) or steel (125x63x5 mm) boom with ASTM1006 frame, EN-08 shaft/bearing block, and ST 52 cylinder",
+          "Pre hot-dip galvanised and dust-painted finish with IP 44 housing and IP 55 electronic enclosure",
+          "Manual hand pump power-off operation and release-valve manual lowering for total electrical outage resilience",
+          "Microprocessor control supporting wireless remote, loop detector, photocell, flashing light, buzzer, traffic light, and ANPR"
         ],
         "specs": [
           {
             "key": "Make",
-            "value": "Neptune Automatic"
+            "value": "NEPTUNE"
           },
           {
             "key": "Model",
-            "value": "NCRB K4-3 / NCRB K4-4 / NCRB K4-5 / NCRB K4-6"
+            "value": "NCRB K4"
           },
           {
-            "key": "Arm Width",
-            "value": "3000 mm (3m) / 4000 mm (4m) / 5000 mm (5m) / 6000 mm (6m)"
+            "key": "Power Supply",
+            "value": "380-440 VAC, 3 Phase 50-60 Hzs"
           },
           {
-            "key": "Crash Beam Height",
-            "value": "800 mm ~ 1050 mm"
+            "key": "Drive",
+            "value": "Electro Hydraulic"
           },
           {
-            "key": "Weight (approximately)",
-            "value": "1100 kg (3m) / 1250 kg (4m) / 1450 kg (5m) / 1600 kg (6m)"
+            "key": "Max. Arm Length",
+            "value": "6000 mm"
           },
           {
-            "key": "Drive Unit",
-            "value": "Electro-Hydraulic"
+            "key": "Max. Passage Width",
+            "value": "5400 mm"
           },
           {
-            "key": "Environmental Durability",
-            "value": "Shot blast, hot zinc sprayed (galvanised), primed and finished with polyurethane paint (15-year corrosion protection to BS5493)"
+            "key": "Slow Down Control",
+            "value": "By VFD"
           },
           {
-            "key": "Structure",
-            "value": "Heavy Duty"
+            "key": "Time for Opening",
+            "value": "4 - 8 sec."
           },
           {
-            "key": "Type of Steel",
-            "value": "S235/RAEX250-Quality 37 minimum or FE 360 (Galvanised)"
+            "key": "Time for Closing",
+            "value": "4 - 6 sec."
           },
           {
-            "key": "Red/Green LED Traffic Light (Optional)",
-            "value": "Available with steel post 2 meter height and electrostatically powder coated"
+            "key": "Material of Boom",
+            "value": "AISI 304"
           },
           {
-            "key": "Hinges",
-            "value": "Heavy duty hardened AISI 303 stainless steel quality for hydraulic cylinder connections and moving parts"
+            "key": "No. of Boom Support",
+            "value": "2"
           },
           {
-            "key": "Bearing",
-            "value": "Bronze"
+            "key": "Max. Power Consumption for 6 mtr.",
+            "value": "1.5 KW"
           },
           {
-            "key": "Power",
-            "value": "380V-420V, 3 Phase, 50 Hz"
+            "key": "Ingress Protection",
+            "value": "IP 44, Electronic IP 55"
           },
           {
-            "key": "Current Consumption",
-            "value": "6~8 Ampere"
+            "key": "Material of Construction",
+            "value": "Frame work steel ASTM1006; Shaft, Bearing block, EN-08; Cylinder ST 52"
           },
           {
-            "key": "Power Failure Option",
+            "key": "Boom Cross Section",
+            "value": "SS 304 (100x100x5) mm, or steel (125x63x5) mm"
+          },
+          {
+            "key": "Treatment",
+            "value": "Pre hot dip galvanised and dust painted"
+          },
+          {
+            "key": "Ground Clearance of Boom",
+            "value": "~1000 mm"
+          },
+          {
+            "key": "Use Frequency",
+            "value": "Intensive"
+          },
+          {
+            "key": "Optional Accessories",
+            "value": "Wireless remote, Loop Detector, Photocell, Flashing Light, Buzzer, Traffic Light"
+          },
+          {
+            "key": "Power Off Operation",
             "value": "Manual Hand Pump"
           },
           {
-            "key": "Raise / Lower Time",
-            "value": "4~6 Seconds (depending upon length & configuration)"
+            "key": "Manual Lowering",
+            "value": "By Release valve"
           },
           {
-            "key": "Electronic Motion Adjustment",
-            "value": "1 ~ 20 Levels"
+            "key": "Working Pressure",
+            "value": "60 - 100 bar"
           },
           {
-            "key": "Duty Cycle",
-            "value": "100% (for intensive use frequency)"
+            "key": "Working Temperature",
+            "value": "-15° to +55°C"
           },
           {
-            "key": "Desktop Button",
-            "value": "Raise, lower, emergency stop, key operated"
-          },
-          {
-            "key": "Extra I/O at the PCB",
-            "value": "Enough I/O’s to connect card reader, biometric reader, extra override keyboard etc."
-          },
-          {
-            "key": "Limit Switch",
-            "value": "Available to sense the position of the barrier"
-          },
-          {
-            "key": "Loop Detector (Optional)",
-            "value": "Available for vehicle safety detection"
-          },
-          {
-            "key": "Power Back-up System Options",
-            "value": "DC motor and batteries, UPS"
-          },
-          {
-            "key": "Cabinet",
-            "value": "IP 66 with continuous ventilation"
-          },
-          {
-            "key": "Motor Power",
-            "value": "1500 Watt (3m/4m) / 2000 Watt (5m/6m), 1500 rpm"
+            "key": "Humidity",
+            "value": "95%"
           },
           {
             "key": "Certification",
-            "value": "ARAI Certified ASTM 2656-18 M30-P1, ISO IWA 14-2:2013, BSI PAS 68:2013, CE Approved, ISO"
-          },
-          {
-            "key": "Environmental Conditions",
-            "value": "-20 to +65°C, 95% Humidity"
+            "value": "CE, ARAI, ISO"
           }
         ],
         "images": [
@@ -1301,19 +1237,42 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "ASTM M30-P1 (K4)"
           },
           {
-            "label": "Arm Span",
-            "value": "3m / 4m / 5m / 6m"
+            "label": "Max. Arm Length",
+            "value": "6000 mm"
           },
           {
-            "label": "Motor Power",
-            "value": "1500W – 2000W"
+            "label": "Max. Passage Width",
+            "value": "5400 mm"
           },
           {
-            "label": "Protection",
-            "value": "IP-66 Enclosure"
+            "label": "Open / Close Time",
+            "value": "4-8s / 4-6s"
+          },
+          {
+            "label": "Drive & Control",
+            "value": "Electro Hydraulic / VFD"
+          },
+          {
+            "label": "Power Consumption",
+            "value": "1.5 KW (6 mtr.)"
+          },
+          {
+            "label": "Ingress Protection",
+            "value": "IP 44 / Electronic IP 55"
+          },
+          {
+            "label": "Certification",
+            "value": "CE, ARAI, ISO"
           }
         ],
-        "brochureUrl": ""
+        "brochureUrl": "/assets/datasheets/crash-rated-barrier.pdf",
+        "downloads": [
+          {
+            "label": "Crash Rated Barrier Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/crash-rated-barrier.pdf"
+          }
+        ]
       }
     ]
   },
@@ -1484,1103 +1443,6 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "IP-55"
           }
         ]
-      }
-    ]
-  },
-  {
-    "categorySlug": "swing-gate-operators",
-    "categoryName": "Swing Gate Operators",
-    "division": "Access Automation",
-    "divisionSlug": "access-automation",
-    "title": "Swing Gate Automation - Neptune Automatic | Access Automation",
-    "h1": "Swing Gate Automation",
-    "tagline": "Underground and articulated arm automation motors designed for architectural, residential, and industrial swing gates with whisper-quiet continuous operations.",
-    "description": "Underground and articulated arm automation motors designed for architectural, residential, and industrial swing gates with whisper-quiet continuous operations.",
-    "heroImage": "/assets/images/product-swing-gate-operator.jpg",
-    "highlights": [
-      "Supports leaf weights up to 1000 kg and 5m length",
-      "Underground invisible foundation casing (IP67)",
-      "Soft-start and soft-stop decelerated motion curves",
-      "Integrated mechanical stop limiters & battery backup",
-      "Full integration with FASTag, RFID UHF, and AI ANPR Cameras",
-      "Manual key override mechanism for zero-downtime during power outage"
-    ],
-    "overviewSpecs": [
-      {
-        "key": "Model Classification",
-        "value": "Neptune Industrial Enterprise Series"
-      },
-      {
-        "key": "Operational Duty Cycle",
-        "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-      },
-      {
-        "key": "Response &amp; Operating Speed",
-        "value": "Microprocessor-Regulated Rapid Actuation"
-      },
-      {
-        "key": "Housing &amp; Chassis Material",
-        "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-      },
-      {
-        "key": "Weather Ingress Protection",
-        "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-      },
-      {
-        "key": "Power Input &amp; Motor Drive",
-        "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-      },
-      {
-        "key": "Control &amp; Telemetry Interfaces",
-        "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-      },
-      {
-        "key": "Safety Sensor Interlocks",
-        "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-      },
-      {
-        "key": "Warranty &amp; Service SLA",
-        "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-      }
-    ],
-    "products": [
-      {
-        "slug": "390-electro-mechanical-operator",
-        "name": "390 Electro-Mechanical Operator",
-        "modelCode": "NAPL-390-ELECTR",
-        "categorySlug": "swing-gate-operators",
-        "categoryName": "Swing Gate Operators",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "Electro-mechanical operator with articulated arm for residential swing-leaf gates",
-        "shortDesc": "Electro-mechanical operator with articulated arm for residential swing-leaf gates",
-        "description": "Suitable for residential swing-leaf gates with single-leaf width of 1.8 m (3 m with electric lock), for bi-folding doors with 1.5 m maximum width of single panel.",
-        "features": [
-          "Non reversing operator, does not require electric lock up to 1.8 m",
-          "Maximum anti-crushing safety thanks to an exclusive electronic device",
-          "Suitable for residential swing-leaf gates (single-leaf width 1.8 m, 3 m with electric lock)",
-          "Supports bi-folding doors with 1.5 m maximum width of single panel"
-        ],
-        "specs": [
-          {
-            "key": "Power supply voltage",
-            "value": "230 Vac (+6% -10%) 50 (60) Hz"
-          },
-          {
-            "key": "Absorbed power",
-            "value": "280 W"
-          },
-          {
-            "key": "Motor rotation speed",
-            "value": "960 r.p.m."
-          },
-          {
-            "key": "Reduction ratio",
-            "value": "1:700"
-          },
-          {
-            "key": "Angle speed",
-            "value": "8°/s"
-          },
-          {
-            "key": "Max. torque",
-            "value": "250 Nm"
-          },
-          {
-            "key": "Thermal protection on motor winding",
-            "value": "140 °C"
-          },
-          {
-            "key": "Operating ambient temperature",
-            "value": "-20 °C to +55 °C"
-          },
-          {
-            "key": "Protection class",
-            "value": "IP 44"
-          },
-          {
-            "key": "Weight",
-            "value": "11.5 kg"
-          },
-          {
-            "key": "Dimensions (L x D x H) in mm",
-            "value": "410 x 130 x 130"
-          }
-        ],
-        "images": [
-          "/assets/images/products/390.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Max Torque",
-            "value": "250 Nm"
-          },
-          {
-            "label": "Angle Speed",
-            "value": "8°/s"
-          },
-          {
-            "label": "Absorbed Power",
-            "value": "280 W"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 44"
-          }
-        ],
-        "brochureUrl": "",
-        "subCategory": "Electro Mechanical Operators"
-      },
-      {
-        "slug": "412-electro-mechanical-operator",
-        "name": "412 Electro-Mechanical Operator",
-        "modelCode": "NAPL-412-ELECTR",
-        "categorySlug": "swing-gate-operators",
-        "categoryName": "Swing Gate Operators",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "Electro-mechanical operator for residential swing-leaf gates with single-leaf",
-        "shortDesc": "Electro-mechanical operator for residential swing-leaf gates with single-leaf",
-        "description": "Suitable for residential swing-leaf gates with single max leaf length of 1.8 m.",
-        "features": [
-          "Non reversing operator, does not require electric lock",
-          "Applications with lower manoeuvring intensity",
-          "Simplified installation and maintenance",
-          "Anti-crushing safety thanks to the electronic device"
-        ],
-        "specs": [
-          {
-            "key": "Power supply voltage",
-            "value": "230V~ (+6% - 10%) 50 (60) Hz"
-          },
-          {
-            "key": "Absorbed power",
-            "value": "280 W"
-          },
-          {
-            "key": "Absorbed current",
-            "value": "1.5 A"
-          },
-          {
-            "key": "Motor rotation speed",
-            "value": "1400 rpm"
-          },
-          {
-            "key": "Rod extension speed",
-            "value": "16 mm/s"
-          },
-          {
-            "key": "Max traction and thrust force",
-            "value": "3500N"
-          },
-          {
-            "key": "Thermal protection on motor winding",
-            "value": "140 °C"
-          },
-          {
-            "key": "Operating ambient temperature",
-            "value": "-20 °C to +55 °C"
-          },
-          {
-            "key": "Protection class",
-            "value": "IP 44"
-          },
-          {
-            "key": "Weight",
-            "value": "6.5 kg"
-          },
-          {
-            "key": "Dimensions (L x D x H) in mm",
-            "value": "1000 x 90 x 195"
-          }
-        ],
-        "images": [
-          "/assets/images/products/412.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Max Leaf Length",
-            "value": "1.8 m"
-          },
-          {
-            "label": "Rod Speed",
-            "value": "16 mm/s"
-          },
-          {
-            "label": "Thrust Force",
-            "value": "3500N"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 44"
-          }
-        ],
-        "brochureUrl": "",
-        "subCategory": "Electro Mechanical Operators"
-      },
-      {
-        "slug": "413-electro-mechanical-operator",
-        "name": "413 Electro-Mechanical Operator",
-        "modelCode": "NAPL-413-ELECTR",
-        "categorySlug": "swing-gate-operators",
-        "categoryName": "Swing Gate Operators",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "For swing gates with 1.8 m of each leaf (2,5 m with electric lock)",
-        "shortDesc": "For swing gates with 1.8 m of each leaf (2,5 m with electric lock)",
-        "description": "Suitable for swing gates with single-leaf length of 1.8 m (2.5 m with electric lock)",
-        "features": [
-          "Operator with OFF AXIS thrust",
-          "Built-in mechanical stop for opening and closing",
-          "Available with and without limit switch",
-          "Coupling of the half-bodies by gasket",
-          "Aluminium body completely double coated guaranteeing a higher resistance to atmospheric agents"
-        ],
-        "specs": [
-          {
-            "key": "Power supply",
-            "value": "230 Vac"
-          },
-          {
-            "key": "Absorbed power",
-            "value": "250 W"
-          },
-          {
-            "key": "Absorbed current",
-            "value": "1.1 A"
-          },
-          {
-            "key": "Thermal protection",
-            "value": "140° C"
-          },
-          {
-            "key": "Starting capacitor",
-            "value": "6,3 μF"
-          },
-          {
-            "key": "Thrust force",
-            "value": "200 daN"
-          },
-          {
-            "key": "Piston rod length",
-            "value": "300 mm (350 mm without mechanical stops)"
-          },
-          {
-            "key": "Rod extension speed",
-            "value": "1.6 cm/sec"
-          },
-          {
-            "key": "Single leaf max length",
-            "value": "2.5 m"
-          },
-          {
-            "key": "Minimum cycles/hour at 20°C",
-            "value": "~ 25"
-          },
-          {
-            "key": "Operating ambient temperature",
-            "value": "-20° C ÷ +55° C"
-          },
-          {
-            "key": "Operator weight",
-            "value": "6.5 Kg"
-          },
-          {
-            "key": "Protection class",
-            "value": "IP 44"
-          },
-          {
-            "key": "Dimensions (L x D x H) in mm",
-            "value": "785 x 105 x 148"
-          }
-        ],
-        "images": [
-          "/assets/images/products/413.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Max Leaf Length",
-            "value": "2.5 m"
-          },
-          {
-            "label": "Rod Speed",
-            "value": "1.6 cm/sec"
-          },
-          {
-            "label": "Thrust Force",
-            "value": "200 daN"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 44"
-          }
-        ],
-        "brochureUrl": "",
-        "subCategory": "Electro Mechanical Operators"
-      },
-      {
-        "slug": "415-electro-mechanical-operator",
-        "name": "415 Electro-Mechanical Operator",
-        "modelCode": "NAPL-415-ELECTR",
-        "categorySlug": "swing-gate-operators",
-        "categoryName": "Swing Gate Operators",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "For swing gates with single-leaf max length of 3 m and 4 m",
-        "shortDesc": "For swing gates with single-leaf max length of 3 m and 4 m",
-        "description": "Suitable for residential swing-leaf gates with single-leaf max width of 2.5 m (415) and 3 m (415L) - 3 m and 4 m respectively with electric lock",
-        "features": [
-          "\"In-axis\" thrust operator",
-          "Available in versions with a 300 mm (max leaf 3 m) and 400 mm (max leaf 4 m) rod stroke",
-          "Available in versions with/without a travel limit device",
-          "Half bodies are coupled with a seal; die-cast aluminium body double-coat painted for longer life",
-          "Manual release device with simplified key-protected activation",
-          "24 Vdc power supply to travel limit devices (if present) for travel limit stops and slow-down",
-          "Horizontal exit for cables to allow near to ground installation (low installation)",
-          "Designed for use with the \"Gatecoder\" obstacle detection device"
-        ],
-        "specs": [
-          {
-            "key": "Power supply",
-            "value": "230 Vac"
-          },
-          {
-            "key": "Power",
-            "value": "300 W"
-          },
-          {
-            "key": "Absorbed current",
-            "value": "1.3 A"
-          },
-          {
-            "key": "Thermal protection",
-            "value": "140° C"
-          },
-          {
-            "key": "Capacitor",
-            "value": "8 μF"
-          },
-          {
-            "key": "Thrust force",
-            "value": "300 daN"
-          },
-          {
-            "key": "Piston rod length",
-            "value": "300 mm (350 mm without mechanical stops)"
-          },
-          {
-            "key": "Rod extension speed",
-            "value": "1.6 cm/sec"
-          },
-          {
-            "key": "Single leaf max length",
-            "value": "415 (3 m) | 415 L (4 m)"
-          },
-          {
-            "key": "Minimum cycles/hour at 20°C",
-            "value": "415 (~30) | 415 L (~25)"
-          },
-          {
-            "key": "Operating ambient temperature",
-            "value": "-20 °C to +55 °C"
-          },
-          {
-            "key": "Operator weight",
-            "value": "415 (7.8 Kg) | 415 L (8 Kg)"
-          },
-          {
-            "key": "Protection class",
-            "value": "IP 54"
-          },
-          {
-            "key": "Dimensions (L x D x H) in mm",
-            "value": "415 (835 x 105 x 148) | 415 L (940 x 105 x x148)"
-          }
-        ],
-        "images": [
-          "/assets/images/products/415.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Max Leaf Length",
-            "value": "3 m / 4 m (415 L)"
-          },
-          {
-            "label": "Rod Speed",
-            "value": "1.6 cm/sec"
-          },
-          {
-            "label": "Thrust Force",
-            "value": "300 daN"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 54"
-          }
-        ],
-        "brochureUrl": "",
-        "subCategory": "Electro Mechanical Operators"
-      },
-      {
-        "slug": "s-418-electro-mechanical-operator",
-        "name": "S 418 Electro-Mechanical Operator",
-        "modelCode": "NAPL-S-418-ELEC",
-        "categorySlug": "swing-gate-operators",
-        "categoryName": "Swing Gate Operators",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "For residential swing-leaf gates with single-leaf max width of 2.3 m",
-        "shortDesc": "For residential swing-leaf gates with single-leaf max width of 2.3 m",
-        "description": "Suitable for residential swing-leaf gates, for single-leaf up to 2.7 m (2.3 m without electric lock). A new operator with a unique design and easy to install.",
-        "features": [
-          "Long stroke + new multi-position attachments with fittings",
-          "For single-leaf up to 2.7 m (2.3 m without electric lock)",
-          "Integrated mechanical stops",
-          "New control board with anti-crushing system and virtual encoder for inversion on obstacles",
-          "Residential use."
-        ],
-        "specs": [
-          {
-            "key": "Motor supply",
-            "value": "24 Vdc"
-          },
-          {
-            "key": "Power",
-            "value": "35 W"
-          },
-          {
-            "key": "Absorbed current",
-            "value": "1.5 A"
-          },
-          {
-            "key": "Thrust",
-            "value": "180 daN"
-          },
-          {
-            "key": "Rod stroke",
-            "value": "350 mm (390 mm without mechanical stops)"
-          },
-          {
-            "key": "Rod extension speed",
-            "value": "1.8 cm/sec"
-          },
-          {
-            "key": "Single leaf max length",
-            "value": "2.7 m"
-          },
-          {
-            "key": "Type and frequency of use at 20°C Residential use",
-            "value": "Residential use"
-          },
-          {
-            "key": "Operating ambient temperature",
-            "value": "-20°C ÷ +55°C"
-          },
-          {
-            "key": "Weight",
-            "value": "6 Kg"
-          },
-          {
-            "key": "Dimensions (L x D x H) in mm",
-            "value": "825 x 104 x 125"
-          },
-          {
-            "key": "Protection class",
-            "value": "IP 44"
-          },
-          {
-            "key": "Travel limit microswitches",
-            "value": "NO"
-          },
-          {
-            "key": "Opening and closing mechanical stops",
-            "value": "YES"
-          }
-        ],
-        "images": [
-          "/assets/images/products/418.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Max Leaf Length",
-            "value": "2.7 m"
-          },
-          {
-            "label": "Rod Speed",
-            "value": "1.8 cm/sec"
-          },
-          {
-            "label": "Motor Supply",
-            "value": "24 Vdc / 35 W"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 44"
-          }
-        ],
-        "brochureUrl": "",
-        "subCategory": "Electro Mechanical Operators"
-      },
-      {
-        "slug": "770-electro-mechanical-operator",
-        "name": "770 Electro-Mechanical Operator",
-        "modelCode": "NAPL-770-ELECTR",
-        "categorySlug": "swing-gate-operators",
-        "categoryName": "Swing Gate Operators",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "Underground electro-mechanical operator for residential swing-leaf gates",
-        "shortDesc": "Underground electro-mechanical operator for residential swing-leaf gates",
-        "description": "Underground electro-mechanical operator for residential swing-leaf gates with single-leaf width of 3.50 m and max weight of 500 kg.",
-        "features": [
-          "Invisible operator",
-          "Access to the operator is possible without removing the leaf",
-          "Protection class IP 67",
-          "Maximum anti-crushing safety thanks to the exclusive electronic device in the 452 MPS - 455 D unit",
-          "Non reversing"
-        ],
-        "specs": [
-          {
-            "key": "Power supply voltage",
-            "value": "230 Vac (+6%-10%) 50 Hz"
-          },
-          {
-            "key": "Absorbed power",
-            "value": "380 W"
-          },
-          {
-            "key": "Absorbed current",
-            "value": "1.7 A"
-          },
-          {
-            "key": "Motor rotation speed",
-            "value": "1400 r.p.m."
-          },
-          {
-            "key": "Thermal protection on motor winding",
-            "value": "140 °C"
-          },
-          {
-            "key": "Max traction thrust force",
-            "value": "330 Nm"
-          },
-          {
-            "key": "Angle speed",
-            "value": "6°/sec"
-          },
-          {
-            "key": "Type and frequency of use at 20 °C",
-            "value": "S3 - 30%"
-          },
-          {
-            "key": "Leaf max. opening angle",
-            "value": "100° (140° and 180° with optional kit)"
-          },
-          {
-            "key": "Leaf max width",
-            "value": "3.5 m (110°), 3 m (180° with optional opening kit), 2.5 m (140° with optional opening kit)"
-          },
-          {
-            "key": "Weight",
-            "value": "12 kg (14 kg with carrier case)"
-          },
-          {
-            "key": "Protection class",
-            "value": "IP 67"
-          },
-          {
-            "key": "Operator Dimensions",
-            "value": "360 x 150 x 140 mm"
-          },
-          {
-            "key": "Operating ambient temperature",
-            "value": "-20 °C to +55 °C"
-          },
-          {
-            "key": "Carrier case dimensions",
-            "value": "430 x 307.5 x 214 mm"
-          }
-        ],
-        "images": [
-          "/assets/images/products/770.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Leaf Width (Max)",
-            "value": "3.5 m (110°)"
-          },
-          {
-            "label": "Angle Speed",
-            "value": "6°/sec"
-          },
-          {
-            "label": "Max Torque",
-            "value": "330 Nm"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 67"
-          }
-        ],
-        "brochureUrl": "",
-        "subCategory": "Electro Mechanical Operators"
-      },
-      {
-        "slug": "faac-400-hydraulic-operator",
-        "name": "400 Hydraulic Operator",
-        "modelCode": "NAPL-FAAC-400-H",
-        "categorySlug": "swing-gate-operators",
-        "categoryName": "Swing Gate Operators",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "Hydraulic operator for light commercial and industrial swing-leaf gates",
-        "shortDesc": "Hydraulic operator for light commercial and industrial swing-leaf gates",
-        "description": "The FAAC 400 offers a range of 7 different operators, with or without hydraulic locking designed to automate swing gates up to 7 metres per leaf. The whole range is easily installed and models are available for very heavy gates, industrial gates and high frequency operators.",
-        "features": [
-          "Range of 7 different hydraulic operators, with or without hydraulic locking, for gates up to 7 metres per leaf",
-          "Exclusive hydraulic device with two highly sensitive by-pass valves for maximum anti-crushing protection",
-          "Customised release key for emergency manual gate operation",
-          "Exceptionally high resistance against break-in attempts via hydraulic locking",
-          "Compact hydraulic enbloc housing: components oil-bath lubricated, continuously cooled, and low power consumption",
-          "Low-noise precision mechanics reliable across -40° C to +55° C"
-        ],
-        "specs": [
-          {
-            "key": "Power supply voltage",
-            "value": "230 Vac (+6% -10%) 50 (60) Hz"
-          },
-          {
-            "key": "Absorbed power",
-            "value": "220 W"
-          },
-          {
-            "key": "Absorbed current",
-            "value": "1 A"
-          },
-          {
-            "key": "Motor rotation speed",
-            "value": "1.400 r.p.m."
-          },
-          {
-            "key": "Thermal protection on motor winding",
-            "value": "120 °C"
-          },
-          {
-            "key": "Max traction thrust force",
-            "value": "0÷465 daN"
-          },
-          {
-            "key": "Rod extension speed",
-            "value": "1.5 cm/s"
-          },
-          {
-            "key": "Operating ambient temperature",
-            "value": "-40°C ÷ +55°C"
-          },
-          {
-            "key": "Weight",
-            "value": "8.6 kg"
-          },
-          {
-            "key": "Protection class",
-            "value": "IP 55"
-          },
-          {
-            "key": "Type of oil",
-            "value": "FAAC HP OIL"
-          }
-        ],
-        "images": [
-          "/assets/images/products/400pdf.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Max Thrust",
-            "value": "0–465 daN"
-          },
-          {
-            "label": "Rod Speed",
-            "value": "1.5 cm/s"
-          },
-          {
-            "label": "Absorbed Power",
-            "value": "220 W"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 55"
-          }
-        ],
-        "brochureUrl": "",
-        "subCategory": "Hydraulic Operators"
-      },
-      {
-        "slug": "faac-402-hydraulic-operator",
-        "name": "402 Hydraulic Operator",
-        "modelCode": "NAPL-FAAC-402-H",
-        "categorySlug": "swing-gate-operators",
-        "categoryName": "Swing Gate Operators",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "Hydraulic operator for residential swing gates with single-leaf",
-        "shortDesc": "Hydraulic operator for residential swing gates with single-leaf",
-        "description": "Quick and easy to install, the FAAC 402 system is the most practical and economic choice for residential gates of up to 1.8 (402 CBC) and 3 (402 SBS) metres in length per leaf. The FAAC 402 hydraulic device requires little maintenance and is low on electrical power consumption.",
-        "features": [
-          "Practical and economic hydraulic choice for residential gates up to 1.8 m (402 CBC) and 3 m (402 SBS) per leaf",
-          "Exclusive hydraulic device with two highly sensitive by-pass valves for anti-crushing protection",
-          "Emergency manual release key operation",
-          "Compact dimensions for tight installation spaces and quiet oil-lubricated movement (-40°C to +55°C)",
-          "Corrosion-proof coating highly resistant to atmospheric agents"
-        ],
-        "specs": [
-          {
-            "key": "Power supply voltage",
-            "value": "230 Vac (+6% -10%) 50 (60) Hz"
-          },
-          {
-            "key": "Absorbed power",
-            "value": "220 W"
-          },
-          {
-            "key": "Absorbed current",
-            "value": "1 A"
-          },
-          {
-            "key": "Motor rotation speed",
-            "value": "1400 r.p.m."
-          },
-          {
-            "key": "Thermal protection on motor winding",
-            "value": "120 °C"
-          },
-          {
-            "key": "Max traction thrust force",
-            "value": "0÷690 daN"
-          },
-          {
-            "key": "Rod extension speed",
-            "value": "1 cm/s"
-          },
-          {
-            "key": "Pump flow rate",
-            "value": "0.75 l/min"
-          },
-          {
-            "key": "Operating ambient temperature",
-            "value": "-40°C ÷ +55°C"
-          },
-          {
-            "key": "Weight",
-            "value": "6.5 kg"
-          },
-          {
-            "key": "Protection class",
-            "value": "IP 55"
-          },
-          {
-            "key": "Type of oil",
-            "value": "FAAC HP OIL"
-          }
-        ],
-        "images": [
-          "/assets/images/products/402.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Max Thrust",
-            "value": "0–690 daN"
-          },
-          {
-            "label": "Rod Speed",
-            "value": "1 cm/s"
-          },
-          {
-            "label": "Absorbed Power",
-            "value": "220 W"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 55"
-          }
-        ],
-        "brochureUrl": "",
-        "subCategory": "Hydraulic Operators"
-      },
-      {
-        "slug": "faac-s-450h-hydraulic-operator",
-        "name": "S 450H Hydraulic Operator",
-        "modelCode": "NAPL-FAAC-S-450",
-        "categorySlug": "swing-gate-operators",
-        "categoryName": "Swing Gate Operators",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "For residential and condominium swing-leaf gates with single leaf",
-        "shortDesc": "For residential and condominium swing-leaf gates with single leaf",
-        "description": "FAAC S 450H Hydraulic operator is suitable for residential and condominium swing-leaf gates with single leaf max. width of 3 m (SB) and 2 m (CBAC).",
-        "features": [
-          "Hybrid technology",
-          "Integrated encoder with anti-crushing function and reverse upon detection of obstacle",
-          "Useful stroke 311 mm",
-          "New “multi-position” fixing bracket for non-welded applications",
-          "Opening/Closing mechanical stops standard supplied"
-        ],
-        "specs": [
-          {
-            "key": "Power supply voltage",
-            "value": "230 Vac"
-          },
-          {
-            "key": "Electric motor",
-            "value": "24 Vdc"
-          },
-          {
-            "key": "Power",
-            "value": "60 W"
-          },
-          {
-            "key": "Current",
-            "value": "7 A"
-          },
-          {
-            "key": "Max. thrust",
-            "value": ">500 daN"
-          },
-          {
-            "key": "Rod stroke",
-            "value": "311 mm"
-          },
-          {
-            "key": "Frequency of use",
-            "value": "continuous use"
-          },
-          {
-            "key": "Max. rod extension speed (adjustable)",
-            "value": ">2.5 cm/s."
-          },
-          {
-            "key": "Operating ambient temperature",
-            "value": "-20°C to +55°C"
-          },
-          {
-            "key": "Weight",
-            "value": "6.5 kg"
-          },
-          {
-            "key": "Protection class",
-            "value": "IP 55"
-          },
-          {
-            "key": "Type of oil",
-            "value": "FAAC HP OIL"
-          },
-          {
-            "key": "Dimensions (L x D x H) in mm",
-            "value": "1113 x 85 x 119"
-          }
-        ],
-        "images": [
-          "/assets/images/products/s450.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Max Thrust",
-            "value": ">500 daN"
-          },
-          {
-            "label": "Rod Speed",
-            "value": ">2.5 cm/s"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "Continuous use"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 55"
-          }
-        ],
-        "brochureUrl": "",
-        "subCategory": "Hydraulic Operators"
-      },
-      {
-        "slug": "faac-422-hydraulic-operator",
-        "name": "422 Hydraulic Operator",
-        "modelCode": "NAPL-FAAC-422-H",
-        "categorySlug": "swing-gate-operators",
-        "categoryName": "Swing Gate Operators",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "Hydraulic operator 230V for residential and condominium swing-leaf gates",
-        "shortDesc": "Hydraulic operator 230V for residential and condominium swing-leaf gates",
-        "description": "The FAAC 422 Hydraulic operator 230V, suitable for residential and condominium swing-leaf gates with single-leaf max width of 1.8 m (422 CBAC) and 3 m (422 SB)",
-        "features": [
-          "Front attachment with spherical joint",
-          "Anti-corrosion cover with high weather resistance",
-          "Key protected, release device"
-        ],
-        "specs": [
-          {
-            "key": "Power supply voltage",
-            "value": "230 Vac (+6% -10%) 50 (60) Hz"
-          },
-          {
-            "key": "Absorbed power",
-            "value": "220 W"
-          },
-          {
-            "key": "Absorbed current",
-            "value": "1 A"
-          },
-          {
-            "key": "Motor rotation speed",
-            "value": "1400 r.p.m."
-          },
-          {
-            "key": "Rod extension speed",
-            "value": "1 cm/s"
-          },
-          {
-            "key": "Pump flow rate",
-            "value": "0.75 l/min"
-          },
-          {
-            "key": "Thermal protection on motor winding",
-            "value": "120 °C"
-          },
-          {
-            "key": "Max traction thrust force",
-            "value": "0 to 690 daN"
-          },
-          {
-            "key": "Operating ambient temperature",
-            "value": "-20 °C to +55 °C"
-          },
-          {
-            "key": "Weight",
-            "value": "7 kg"
-          },
-          {
-            "key": "Protection class",
-            "value": "IP 55"
-          },
-          {
-            "key": "Type of oil",
-            "value": "FAAC HP OIL"
-          },
-          {
-            "key": "Dimensions (L x D x H) in mm",
-            "value": "987 x 120 x 85 mm - pedestrian 827 x 120 x 85 mm"
-          }
-        ],
-        "images": [
-          "/assets/images/products/422.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Max Thrust",
-            "value": "0–690 daN"
-          },
-          {
-            "label": "Rod Speed",
-            "value": "1 cm/s"
-          },
-          {
-            "label": "Absorbed Power",
-            "value": "220 W"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 55"
-          }
-        ],
-        "brochureUrl": "",
-        "subCategory": "Hydraulic Operators"
-      },
-      {
-        "slug": "faac-750-cp-underground-hydraulic-operator",
-        "name": "FAAC 750 CP Underground Hydraulic Operator",
-        "modelCode": "NAPL-FAAC-750-C",
-        "categorySlug": "swing-gate-operators",
-        "categoryName": "Swing Gate Operators",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "Underground hydraulic operator 230V for residential and condominium gates",
-        "shortDesc": "Underground hydraulic operator 230V for residential and condominium gates",
-        "description": "The FAAC 750 CP Underground hydraulic operator 230V for residential and condominium swing-leaf gates with single-leaf max weight of 800 kg.",
-        "features": [
-          "Invisible, quiet operator, consisting of one underground unit and a control unit",
-          "The ideal solution for large antique doors of artistic significance, leaves up to 3.5 m",
-          "Facilitated installation thanks to the carrier case"
-        ],
-        "specs": [
-          {
-            "key": "Power supply voltage",
-            "value": "230 Vac (+6% -10%) 50 (60) Hz"
-          },
-          {
-            "key": "Absorbed power",
-            "value": "220 W"
-          },
-          {
-            "key": "Absorbed current",
-            "value": "1 A"
-          },
-          {
-            "key": "Motor rotation speed",
-            "value": "1400 r.p.m."
-          },
-          {
-            "key": "Pump flow rate",
-            "value": "0.75 l/min"
-          },
-          {
-            "key": "Operating ambient temperature",
-            "value": "-20 °C to +55 °C"
-          },
-          {
-            "key": "Thermal protection on motor winding",
-            "value": "120 °C"
-          },
-          {
-            "key": "Weight",
-            "value": "7.5 kg"
-          },
-          {
-            "key": "Protection class",
-            "value": "IP 55"
-          },
-          {
-            "key": "Type of oil",
-            "value": "FAAC HP OIL"
-          },
-          {
-            "key": "Dimensions (L x D x H) in mm",
-            "value": "carrier case 420 x 254.5 x 205 mm - control unit 353 x 245.6 x 141.5 mm"
-          }
-        ],
-        "images": [
-          "/assets/images/products/750cp.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Max Leaf Weight",
-            "value": "800 kg"
-          },
-          {
-            "label": "Pump Flow",
-            "value": "0.75 l/min"
-          },
-          {
-            "label": "Absorbed Power",
-            "value": "220 W"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 55"
-          }
-        ],
-        "brochureUrl": "",
-        "subCategory": "Hydraulic Operators"
       }
     ]
   },
@@ -4516,433 +3378,6 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     ]
   },
   {
-    "categorySlug": "automatic-rolling-shutters",
-    "categoryName": "Automatic Rolling Shutters",
-    "division": "Access Automation",
-    "divisionSlug": "access-automation",
-    "title": "Automatic Rolling Shutters - Neptune Automatic | Access Automation",
-    "h1": "Automatic Rolling Shutters",
-    "tagline": "Industrial motorized rolling shutters, insulated sectional overhead doors, and high-speed PVC rapid doors providing superior thermal resistance, security, and automated access.",
-    "description": "Industrial motorized rolling shutters, insulated sectional overhead doors, and high-speed PVC rapid doors providing superior thermal resistance, security, and automated access.",
-    "heroImage": "/assets/images/product-rolling-shutter-motor.jpg",
-    "highlights": [
-      "Heavy-duty side-motor and central tubular drive options",
-      "Integrated optical bottom safety edge & photocell beam",
-      "Manual chain hoist release in case of power failure",
-      "Galvanized steel, aluminum, or insulated PU slats",
-      "Full integration with FASTag, RFID UHF, and AI ANPR Cameras",
-      "Manual key override mechanism for zero-downtime during power outage"
-    ],
-    "overviewSpecs": [
-      {
-        "key": "Model Classification",
-        "value": "Neptune Industrial Enterprise Series"
-      },
-      {
-        "key": "Operational Duty Cycle",
-        "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-      },
-      {
-        "key": "Response &amp; Operating Speed",
-        "value": "Microprocessor-Regulated Rapid Actuation"
-      },
-      {
-        "key": "Housing &amp; Chassis Material",
-        "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-      },
-      {
-        "key": "Weather Ingress Protection",
-        "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-      },
-      {
-        "key": "Power Input &amp; Motor Drive",
-        "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-      },
-      {
-        "key": "Control &amp; Telemetry Interfaces",
-        "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-      },
-      {
-        "key": "Safety Sensor Interlocks",
-        "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-      },
-      {
-        "key": "Warranty &amp; Service SLA",
-        "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-      }
-    ],
-    "products": [
-      {
-        "slug": "tm45-tubular-motor",
-        "name": "TM45 Tubular Motor",
-        "modelCode": "NAPL-TM45-TUBUL",
-        "categorySlug": "automatic-rolling-shutters",
-        "categoryName": "Automatic Rolling Shutters",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "The widespread and broadly used amongst all the categories of doors is the motorized rolling shutter the figurative feature of our motorized rolling shutters is its hard assembly gained due to the use of sturdy metals in the formation of slate and guide profile. This feature performances as a shield and safeguard against theft, damage & hurricanes.",
-        "shortDesc": "The widespread and broadly used amongst all the categories of doors is the motorized rolling shutter the figurative feature of our motorized rolling shutters is its hard assembly gained due to the use of sturdy metals in the formation of slate and guide profile. This feature performances as a shield and safeguard against theft, damage & hurricanes.",
-        "description": "The FAAC TM45 Tubular motor Ø 45 mm with mechanical limit switch for switch control.",
-        "features": [
-          "Rolling shutters",
-          "Vertical screens/Projection screens",
-          "Awnings with arms",
-          "Arm awnings",
-          "Cassette awnings",
-          "Rolling garage doors and shutters"
-        ],
-        "specs": [
-          {
-            "key": "#",
-            "value": "SPECIFICATIONS"
-          },
-          {
-            "key": "Max torque [Nm]",
-            "value": "45"
-          },
-          {
-            "key": "Lifting capacity (Kg)",
-            "value": "81"
-          },
-          {
-            "key": "Max speed (rpm)",
-            "value": "12"
-          },
-          {
-            "key": "Utilisation frequency",
-            "value": "20%"
-          },
-          {
-            "key": "Continuous use time (ROT) [s]",
-            "value": "240"
-          },
-          {
-            "key": "Mains power supply voltage",
-            "value": "230V~ 50Hz"
-          },
-          {
-            "key": "Max power [W]",
-            "value": "270"
-          },
-          {
-            "key": "Max revolutions [revs]",
-            "value": "16"
-          },
-          {
-            "key": "Motor diameter (mm)",
-            "value": "45"
-          },
-          {
-            "key": "Length with adapter (mm)",
-            "value": "578"
-          },
-          {
-            "key": "Protection rating",
-            "value": "IP 44"
-          }
-        ],
-        "images": [
-          "/assets/images/products/faac-tm-45.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "578"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "12"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "240"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 44"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "faac-r180-r280-gearmotor",
-        "name": "R180 - R280 Gear Motor",
-        "modelCode": "NAPL-FAAC-R180-",
-        "categorySlug": "automatic-rolling-shutters",
-        "categoryName": "Automatic Rolling Shutters",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "New central motor for spring balanced rolling shutters",
-        "shortDesc": "New central motor for spring balanced rolling shutters",
-        "description": "The FAAC R 180 - R 280 *New* central motor for spring balanced rolling shutters up to 280 kg",
-        "features": [
-          "Body and crown made of aluminium alloy",
-          "Support crown system on a divided cage retainer with steel rollers",
-          "Full epicyclic Gearmotor with high resistance steel gearset",
-          "Equipped with waterproof bearings on the motor-reduction gear axis",
-          "Use of special techno-polymers",
-          "Lubrication with special grease to increase the heat resistance"
-        ],
-        "specs": [
-          {
-            "key": "#",
-            "value": "R180"
-          },
-          {
-            "key": "Power supply voltage",
-            "value": "230 Vac (+6% -10%) – 50 (60) Hz"
-          },
-          {
-            "key": "Absorbed Current",
-            "value": "2.4 A"
-          },
-          {
-            "key": "Max drive torque",
-            "value": "180 Nm"
-          },
-          {
-            "key": "Lifting capacity",
-            "value": "180 kg"
-          },
-          {
-            "key": "Winding speed",
-            "value": "10 rpm"
-          },
-          {
-            "key": "Operating ambient temperature",
-            "value": "-20°C ÷ +55°C"
-          },
-          {
-            "key": "R.O.T.",
-            "value": "50 s"
-          },
-          {
-            "key": "Shutter shaft diameter",
-            "value": "60/48**/42**"
-          },
-          {
-            "key": "Winding flange diameter",
-            "value": "200/220*** mm"
-          },
-          {
-            "key": "Maximum shutter height",
-            "value": "8 m"
-          },
-          {
-            "key": "Maximum shutter width",
-            "value": "4.5 m"
-          },
-          {
-            "key": "Operator weight",
-            "value": "8.7 kg"
-          }
-        ],
-        "images": [
-          "/assets/images/products/faac-r180-r280.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "8 m"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "10 rpm"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "faac-tm58-tubular-motor",
-        "name": "TM58 Tubular Motor",
-        "modelCode": "NAPL-FAAC-TM58-",
-        "categorySlug": "automatic-rolling-shutters",
-        "categoryName": "Automatic Rolling Shutters",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "58 mm with mechanical limit switch for switch control",
-        "shortDesc": "58 mm with mechanical limit switch for switch control",
-        "description": "The FAAC TM58 Ø 58 mm with mechanical limit switch for switch control",
-        "features": [
-          "Rolling shutters",
-          "Vertical screens/Projection screens",
-          "Awnings with arms",
-          "Arm awnings",
-          "Cassette awnings",
-          "Rolling garage doors and shutters"
-        ],
-        "specs": [
-          {
-            "key": "#",
-            "value": "SPECIFICATIONS"
-          },
-          {
-            "key": "Max torque [Nm]",
-            "value": "120"
-          },
-          {
-            "key": "Lifting capacity (Kg)",
-            "value": "138"
-          },
-          {
-            "key": "Max speed (rpm)",
-            "value": "12"
-          },
-          {
-            "key": "Utilisation frequency",
-            "value": "20%"
-          },
-          {
-            "key": "Continuous use time (ROT) [s]",
-            "value": "240"
-          },
-          {
-            "key": "Mains power supply voltage",
-            "value": "230V~ 50Hz"
-          },
-          {
-            "key": "Max power [W]",
-            "value": "450"
-          },
-          {
-            "key": "Max revolutions [revs]",
-            "value": "28"
-          },
-          {
-            "key": "Motor diameter (mm)",
-            "value": "58"
-          },
-          {
-            "key": "Length with adapter (mm)",
-            "value": "617"
-          },
-          {
-            "key": "Protection rating",
-            "value": "IP 44"
-          }
-        ],
-        "images": [
-          "/assets/images/products/faac-tm58.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "617"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "12"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "240"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 44"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "faac-tm-35-tubular-motor",
-        "name": "TM35 Tubular Motor",
-        "modelCode": "NAPL-FAAC-TM-35",
-        "categorySlug": "automatic-rolling-shutters",
-        "categoryName": "Automatic Rolling Shutters",
-        "division": "Access Automation",
-        "divisionSlug": "access-automation",
-        "tagline": "35 mm with mechanical limit switch for switch control",
-        "shortDesc": "35 mm with mechanical limit switch for switch control",
-        "description": "The FAAC TM35 Ø 35 mm with mechanical limit switch for switch control",
-        "features": [
-          "Rolling shutters",
-          "Vertical screens/Projection screens"
-        ],
-        "specs": [
-          {
-            "key": "#",
-            "value": "SPECIFICATIONS"
-          },
-          {
-            "key": "Max torque [Nm]",
-            "value": "13"
-          },
-          {
-            "key": "Lifting capacity (Kg)",
-            "value": "22"
-          },
-          {
-            "key": "Max speed (rpm)",
-            "value": "14"
-          },
-          {
-            "key": "Utilisation frequency",
-            "value": "20%"
-          },
-          {
-            "key": "Continuous use time (ROT) [s]",
-            "value": "240"
-          },
-          {
-            "key": "Mains power supply voltage",
-            "value": "230V~ 50Hz"
-          },
-          {
-            "key": "Max power [W]",
-            "value": "170"
-          },
-          {
-            "key": "Max revolutions [revs]",
-            "value": "50"
-          },
-          {
-            "key": "Motor diameter (mm)",
-            "value": "35"
-          },
-          {
-            "key": "Length with adapter (mm)",
-            "value": "540"
-          },
-          {
-            "key": "Protection rating",
-            "value": "IP 44"
-          }
-        ],
-        "images": [
-          "/assets/images/products/tm35.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "540"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "14"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "240"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 44"
-          }
-        ],
-        "brochureUrl": ""
-      }
-    ]
-  },
-  {
     "categorySlug": "uhf-reader-rfid-long-range",
     "categoryName": "UHF Reader - RFID Long Range",
     "division": "Access Control",
@@ -5719,26 +4154,26 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         "categorySlug": "tripod-turnstiles",
         "categoryName": "Tripod Turnstiles",
         "division": "Pedestrian Entrance Control",
-        "divisionSlug": "pedestrian-gates",
-        "tagline": "Tripod turnstiles are compact and durable access control gates with rotating three-arm mechanisms.",
-        "shortDesc": "Tripod turnstiles are compact and durable access control gates with rotating three-arm mechanisms. They provide controlled entry in high-traffic areas such as stadiums, subway stations, and office buildings, ensuring secure and efficient pedestrian flow.",
-        "description": "Tripod turnstiles are compact and durable access control gates with rotating three-arm mechanisms. They provide controlled entry in high-traffic areas such as stadiums, subway stations, and office buildings, ensuring secure and efficient pedestrian flow. Tripod Turnstiles, also known as Three-Arm Turnstiles, offer a secure way to control pedestrian access to buildings, offices, and public outdoor areas. Whether you are looking to install a Tripod Turnstile or Pedestrian Turnstile to enhance security, maximize space efficiency, or achieve a compact design at your building's entrance, there is a Tripod Turnstile to suit your needs.\n\nThe NEP-9000 Tripod Turnstile features an elegant and modern design, making it an ideal contactless access control solution for sites that require high aesthetics, compactness, and comfort. It is perfect for premises with strict access restrictions to protect valuable assets or confidential data, or for pathways with high bi-directional traffic.\n\nDC Brushless Anti-Collision Motor: New generation of 24 VDC Brushless Motor gives stable operation, energy saving and high efficiency over 12 Million Open and Close Cycles.\n\nVisual Direction Indicators: Guides pedestrian access to the current status and guides pedestrians correct and smooth passage.\n\nSuper Powerful CPU: Industrial-grade 32-bit ARM processor. Strong processing ability and fast response speed.\n\nProtection Feature: Anti-Trailing or Anti Tailgating: Automatic lock per passenger to avoid tailgating until next person is ready to throughput. Automatic Drop Arm function during emergency: In case of fire or emergency tripod arm automatically drops.\n\nAccess Modes: Card Reader: Support IC/ID card, NFC card, CPU card, etc. QR / Barcode Reader: Mobile or Paper QR code. Face Recognition.\n\nIntegrate Multiple Systems: Connected with the Smart Card System, Access Control System, Consumer System, Ticketing system, Visitor System, etc.",
+        "divisionSlug": "pedestrian-entrance-control",
+        "tagline": "Compact AISI 304 stainless steel tripod turnstile with 24VDC brushless anti-collision motor, 12 million MCBF cycles, and automatic emergency drop-arm.",
+        "shortDesc": "Compact, modern NEP-9000 tripod turnstile with 24VDC brushless motor, 32-bit ARM CPU, anti-tailgating protection, and automatic emergency drop-arm for high bi-directional throughput.",
+        "description": "Tripod Turnstiles provide a secure, space-efficient way to control pedestrian access to buildings, offices, and public outdoor areas. Designed in an elegant and modern style, the NEP-9000 Tripod Turnstile delivers a contactless access control solution for sites with strict security requirements, high aesthetics, and high bi-directional throughput (35–40 persons/minute).\n\nPowered by a new-generation 24 VDC Brushless Anti-Collision Motor (12 million open/close cycles) and an industrial-grade 32-bit ARM processor, the NEP-9000 supports single or bi-directional passage in semi-auto, full-auto, or pure mechanical modes. It features colour visual direction indicators (blue standby, green passage, red alarm), anti-tailgating lock per passenger, automatic fire/emergency drop-arm release, and seamless integration with IC/ID/NFC/CPU card readers, QR/barcode scanners, face recognition, ticketing, and visitor management systems.",
         "features": [
-          "New generation 24 VDC Brushless Anti-Collision Motor delivering stable operation, energy savings, and high efficiency over 12 Million cycles",
-          "Integrated visual direction LED indicators guiding pedestrians with clear entry/exit status and smooth passage",
-          "Super powerful industrial-grade 32-bit ARM processor providing fast response speed and strong processing capability",
-          "Anti-tailgating protection logic with automatic lock per passenger to prevent unauthorized trailing",
-          "Automatic fail-safe drop arm mechanism during emergency or fire alarm interlocks for rapid evacuation",
-          "Seamless integration with smart card readers (IC/ID/NFC), mobile QR codes, face recognition, and visitor ticketing systems"
+          "DC Brushless Anti-Collision Motor: 24 VDC brushless/servo drive delivering stable, low-noise (40 dB) operation over 12 Million MCBF cycles",
+          "Super Powerful CPU: Industrial-grade 32-bit ARM processor for fast response (0.2 sec configurable opening/closing) and intensive 100% duty cycle",
+          "Visual Direction Indicators: Blue (standby), green (entry/exit), and red (forced attempt alarm) LED guides for smooth pedestrian flow",
+          "Protection Features: Anti-trailing / anti-tailgating automatic lock per passenger and automatic drop-arm release during fire or power-off emergencies",
+          "Flexible Operating Modes: Semi-auto, full-auto, and pure mechanical modes with single passage, bi-directional, free passage, or locked configurations",
+          "Multi-System & Access Integration: Supports IC/ID/NFC/CPU cards, mobile/paper QR & barcode, face recognition, RS232 (TCP-IP), RS485, and dry contact"
         ],
         "specs": [
           {
             "key": "Make",
-            "value": "Neptune"
+            "value": "NEPTUNE"
           },
           {
             "key": "Model",
-            "value": "NEP-9000"
+            "value": "NEP- 9000"
           },
           {
             "key": "Mechanism",
@@ -5758,7 +4193,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Power Failure",
-            "value": "Fail Safe or Fail Secure"
+            "value": "Fail safe or Fail Secure"
           },
           {
             "key": "Pass Speed or Throughput (Normally Closed)",
@@ -5770,7 +4205,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Opening/Closing Time",
-            "value": "0-2 Sec. Configurable"
+            "value": "0.2 Sec (configurable)"
           },
           {
             "key": "Hold Time",
@@ -5789,186 +4224,11 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "12 Million"
           },
           {
-            "key": "MTTR (Mean Time To Repair)",
+            "key": "MTTR (Mean time To Repair)",
             "value": "Less than 30 min"
           },
           {
-            "key": "Usages",
-            "value": "Intensive Use (100%)"
-          },
-          {
-            "key": "Communication Interface",
-            "value": "RS485, Dry Contact"
-          },
-          {
-            "key": "Input for Voltage Free Contact",
-            "value": "FIRE, Emergency, Access Control"
-          },
-          {
-            "key": "Housing Material (Standard Housing)",
-            "value": "AISI 304 Brushed or Satin"
-          },
-          {
-            "key": "Housing Material (Optional)",
-            "value": "AISI 316 or MS (colour option)"
-          },
-          {
-            "key": "Finish",
-            "value": "Brushed SS or Polished"
-          },
-          {
-            "key": "Thickness of Housing Material",
-            "value": "1.2 MM"
-          },
-          {
-            "key": "Ingress Protection",
-            "value": "IP 54"
-          },
-          {
-            "key": "Application",
-            "value": "Indoor / Outdoor"
-          },
-          {
-            "key": "Working Temperature Range",
-            "value": "-25 to +70 Degree C"
-          },
-          {
-            "key": "Relative humidity",
-            "value": "<95% No Condensation"
-          },
-          {
-            "key": "Overall Dimensions of Cabinet",
-            "value": "480*280*980 mm"
-          },
-          {
-            "key": "Passage Width",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "key": "Weight",
-            "value": "65KG"
-          },
-          {
-            "key": "Noise During Operation",
-            "value": "40db"
-          },
-          {
-            "key": "Certification",
-            "value": "CE"
-          },
-          {
-            "key": "Integration Option",
-            "value": "Any Third Party Access Control"
-          },
-          {
-            "key": "Features",
-            "value": "Anti Tailgating, Auto Reset"
-          }
-        ],
-        "images": [
-          "/assets/images/products/untitled-design-47.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Throughput",
-            "value": "35~40 Person / Min"
-          },
-          {
-            "label": "Drive Unit",
-            "value": "24VDC Brushless / Servo"
-          },
-          {
-            "label": "MCBF",
-            "value": "12 Million Cycles"
-          },
-          {
-            "label": "Housing",
-            "value": "AISI 304 Stainless Steel"
-          }
-        ]
-      },
-      {
-        "slug": "three-arm-turnstiles",
-        "name": "Tripod Turnstile - NEP 9090",
-        "modelCode": "NEP-9090",
-        "categorySlug": "tripod-turnstiles",
-        "categoryName": "Tripod Turnstiles",
-        "division": "Pedestrian Entrance Control",
-        "divisionSlug": "pedestrian-gates",
-        "tagline": "Tripod Turnstiles, or Three-Arm Turnstiles, are efficient solutions for managing pedestrian access and preventing unauthorized entry.",
-        "shortDesc": "The NEP 9090 Tripod Turnstile combines modern design with bi-directional motorized operation and a drop-arm function, delivering high-quality access control at an affordable price. Its contactless, compact design is perfect for locations with strict access requirements to safeguard sensitive assets or data.",
-        "description": "Tripod Turnstiles, or Three-Arm Turnstiles, are efficient solutions for managing pedestrian access and preventing unauthorized entry. With their three rotating arms, these waist-high turnstiles allow one person at a time, making them ideal for secure, crowd-controlled environments like offices, buildings, and public areas. Often used in settings like amusement parks to track entry and exit flow, they are popular for their reliability and space efficiency.\n\nThe NEP 9090 Tripod Turnstile combines modern design with bi-directional motorized operation and a drop-arm function, delivering high-quality access control at an affordable price. Its contactless, compact design is perfect for locations with strict access requirements to safeguard sensitive assets or data.\n\nOur Entry Experts are ready to help you find the right turnstile solution to meet your security and design needs. With the NEP 9090, experience the perfect blend of safety, efficiency, and elegance.\n\nDC Brushless Anti-Collision Motor: New generation of 24 VDC Brushless Motor gives stable operation, energy saving and high efficiency over 12 Million Open and Close Cycles.\n\nVisual Direction Indicators: Guides pedestrian access to the current status and guides pedestrians correct and smooth passage.\n\nSuper Powerful CPU: Industrial-grade 32-bit ARM processor. Strong processing ability and fast response speed.\n\nProtection Feature: Anti-Trailing or Anti Tailgating: Automatic lock per passenger to avoid tailgating until next person is ready to throughput. Automatic Drop Arm function during emergency: In case of fire or emergency tripod arm automatically drops.\n\nAccess Modes: Card Reader: Support IC/ID card, NFC card, CPU card, etc. QR / Barcode Reader: Mobile or Paper QR code. Face Recognition.\n\nIntegrate Multiple Systems: Connected with the Smart Card System, Access Control System, Consumer System, Ticketing system, Visitor System, etc.",
-        "features": [
-          "New generation 24 VDC Brushless Anti-Collision Motor delivering stable operation, energy savings, and high efficiency over 12 Million cycles",
-          "Integrated visual direction LED indicators guiding pedestrians with clear entry/exit status and smooth passage",
-          "Super powerful industrial-grade 32-bit ARM processor providing fast response speed and strong processing capability",
-          "Anti-tailgating protection logic with automatic lock per passenger to prevent unauthorized trailing",
-          "Automatic fail-safe drop arm mechanism during emergency or fire alarm interlocks for rapid evacuation",
-          "Seamless integration with smart card readers (IC/ID/NFC), mobile QR codes, face recognition, and TCP-IP/RS485 systems"
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "NEP-9090"
-          },
-          {
-            "key": "Mechanism",
-            "value": "Motorized/ Non Motorized"
-          },
-          {
-            "key": "Motor /Drive Unit",
-            "value": "24VDC Brushless DC Motor / Servo Motor"
-          },
-          {
-            "key": "Power Supply",
-            "value": "AC 230V (+/- 10%), 50Hz"
-          },
-          {
-            "key": "Power Consumption",
-            "value": "35 Watt"
-          },
-          {
-            "key": "Power Failure",
-            "value": "Fail Safe or Fail Secure"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally Closed)",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally Open)",
-            "value": "Selectable"
-          },
-          {
-            "key": "Opening/Closing Time",
-            "value": "0-2 Sec. Configurable"
-          },
-          {
-            "key": "Hold Time",
-            "value": "1-60 Sec (configurable)"
-          },
-          {
-            "key": "Movement",
-            "value": "Bi-Directional (Programmable)"
-          },
-          {
-            "key": "LED / Visual Indicators",
-            "value": "Available"
-          },
-          {
-            "key": "MCBF (Mean Cycle Between Failure)",
-            "value": "12 Million"
-          },
-          {
-            "key": "MTTR (Mean Time To Repair)",
-            "value": "Less than 30 min"
-          },
-          {
-            "key": "Usages",
+            "key": "Usage",
             "value": "Intensive Use (100%)"
           },
           {
@@ -6008,7 +4268,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "-25 to +70 Degree C"
           },
           {
-            "key": "Relative humidity",
+            "key": "Relative Humidity",
             "value": "<95% No Condensation"
           },
           {
@@ -6021,23 +4281,206 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Weight",
-            "value": "65KG"
+            "value": "65 KG"
           },
           {
             "key": "Noise During Operation",
-            "value": "40db"
+            "value": "40 db"
           },
           {
             "key": "Certification",
             "value": "CE"
           },
           {
-            "key": "Integration Option",
+            "key": "Integration Options",
             "value": "Any Third Party Access Control"
           },
           {
             "key": "Features",
-            "value": "Anti Tailgating, Auto Reset"
+            "value": "Anti-Tailgating, Auto Reset"
+          }
+        ],
+        "images": [
+          "/assets/images/products/untitled-design-47.png"
+        ],
+        "fastFacts": [
+          {
+            "label": "Throughput",
+            "value": "35~40 Person / Min"
+          },
+          {
+            "label": "Drive Unit",
+            "value": "24VDC Brushless / Servo"
+          },
+          {
+            "label": "MCBF",
+            "value": "12 Million"
+          },
+          {
+            "label": "Ingress Protection",
+            "value": "IP 54 (AISI 304)"
+          }
+        ],
+        "brochureUrl": "/assets/datasheets/tripod-turnstiles.pdf",
+        "downloads": [
+          {
+            "label": "Tripod Turnstile NEP-9000 Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/tripod-turnstiles.pdf"
+          }
+        ]
+      },
+      {
+        "slug": "three-arm-turnstiles",
+        "name": "Tripod Turnstile - NEP 9090",
+        "modelCode": "NEP-9090",
+        "categorySlug": "tripod-turnstiles",
+        "categoryName": "Tripod Turnstiles",
+        "division": "Pedestrian Entrance Control",
+        "divisionSlug": "pedestrian-entrance-control",
+        "tagline": "Bridge-style AISI 304 three-arm tripod turnstile with 24VDC brushless anti-collision motor, 12 million MCBF cycles, and single/dual-lane support.",
+        "shortDesc": "Modern NEP-9090 three-arm tripod turnstile with 24VDC brushless motor, 32-bit ARM processor, anti-tailgating protection, and automatic emergency drop-arm for single or dual-lane access control.",
+        "description": "Tripod Turnstiles provide a secure, space-efficient way to control pedestrian access to buildings, offices, and public outdoor areas. The NEP-9090 Tripod Turnstile features an elegant, modern bridge-style stainless steel housing designed for sites with high aesthetic, compact design, and comfort requirements—ideal for premises with strict access restrictions or walkways with high bi-directional throughput (35–40 persons/minute).\n\nEquipped with a 24 VDC Brushless Anti-Collision Motor (12 million open/close cycles) and an industrial-grade 32-bit ARM processor, the NEP-9090 supports semi-auto, full-auto, and pure mechanical modes in single or dual-lane configurations. It includes blue/green/red visual direction indicators, anti-tailgating locking, automatic drop-arm release during fire or power-off emergencies, and compatibility with IC/ID/NFC/CPU cards, QR/barcode readers, face recognition, and third-party access control via RS232 (TCP-IP), RS485, and dry contact.",
+        "features": [
+          "DC Brushless Anti-Collision Motor: 24 VDC brushless/servo drive delivering stable, energy-saving, low-noise (40 dB) operation over 12 Million cycles",
+          "Super Powerful CPU: Industrial-grade 32-bit ARM processor for rapid 0.2 sec (configurable) response and intensive 100% duty cycle",
+          "Visual Direction Indicators: Colour LED indicators (blue standby, green passage, red forced-attempt alarm) for clear pedestrian guidance",
+          "Protection Features: Anti-trailing / anti-tailgating lock per passenger and automatic drop-arm function during fire or emergency",
+          "Modular & Multi-Mode Design: Easy-to-maintain modular structure supporting semi-auto, full-auto, and pure mechanical single/bi-directional operation",
+          "Universal Access & System Integration: Supports IC/ID/NFC/CPU cards, QR/barcode, face recognition, RS232 (TCP-IP), RS485, and dry contact"
+        ],
+        "specs": [
+          {
+            "key": "Make",
+            "value": "NEPTUNE"
+          },
+          {
+            "key": "Model",
+            "value": "NEP- 9090"
+          },
+          {
+            "key": "Mechanism",
+            "value": "Motorized/ Non Motorized"
+          },
+          {
+            "key": "Motor /Drive Unit",
+            "value": "24VDC Brushless DC Motor / Servo Motor"
+          },
+          {
+            "key": "Power Supply",
+            "value": "AC 230V (+/- 10%), 50Hz"
+          },
+          {
+            "key": "Power Consumption",
+            "value": "35 Watt"
+          },
+          {
+            "key": "Power Failure",
+            "value": "Fail safe or Fail Secure"
+          },
+          {
+            "key": "Pass Speed or Throughput (Normally Closed)",
+            "value": "35~40 Person / Minute (Excluding Card Authentication)"
+          },
+          {
+            "key": "Pass Speed or Throughput (Normally Open)",
+            "value": "Selectable"
+          },
+          {
+            "key": "Opening/Closing Time",
+            "value": "0.2 Sec (configurable)"
+          },
+          {
+            "key": "Hold Time",
+            "value": "1-60 Sec (configurable)"
+          },
+          {
+            "key": "Movement",
+            "value": "Bi-Directional (Programmable)"
+          },
+          {
+            "key": "LED / Visual Indicators",
+            "value": "Available"
+          },
+          {
+            "key": "MCBF (Mean Cycle Between Failure)",
+            "value": "12 Million"
+          },
+          {
+            "key": "MTTR (Mean time to Repair)",
+            "value": "Less than 30 min"
+          },
+          {
+            "key": "Usage",
+            "value": "Intensive Use (100%)"
+          },
+          {
+            "key": "Communication Interface",
+            "value": "RS232 (TCP-IP), RS485, Dry Contact"
+          },
+          {
+            "key": "Input for Voltage Free Contact",
+            "value": "FIRE, Emergency, Access Control"
+          },
+          {
+            "key": "Housing Material (Standard Housing)",
+            "value": "AISI 304 Brushed or Satin"
+          },
+          {
+            "key": "Housing Material (Optional)",
+            "value": "AISI 316 or MS (colour option)"
+          },
+          {
+            "key": "Finish",
+            "value": "Brushed SS or Polished"
+          },
+          {
+            "key": "Thickness of Housing Material",
+            "value": "1.2 MM"
+          },
+          {
+            "key": "Ingress Protection",
+            "value": "IP 54"
+          },
+          {
+            "key": "Application",
+            "value": "Indoor / Outdoor"
+          },
+          {
+            "key": "Working Temperature Range",
+            "value": "-25 to +70 Degree C"
+          },
+          {
+            "key": "Relative Humidity",
+            "value": "<95% No Condensation"
+          },
+          {
+            "key": "Overall Dimensions of Cabinet",
+            "value": "480*280*980 mm"
+          },
+          {
+            "key": "Passage Width",
+            "value": "550 MM (Standard) / 900 MM (Wide)"
+          },
+          {
+            "key": "Weight",
+            "value": "65 KG"
+          },
+          {
+            "key": "Noise During Operation",
+            "value": "40 db"
+          },
+          {
+            "key": "Certification",
+            "value": "CE"
+          },
+          {
+            "key": "Integration Options",
+            "value": "Any Third Party Access Control"
+          },
+          {
+            "key": "Features",
+            "value": "Anti-Tailgating, Auto Reset"
           }
         ],
         "images": [
@@ -6054,11 +4497,19 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "label": "MCBF",
-            "value": "12 Million Cycles"
+            "value": "12 Million"
           },
           {
-            "label": "Housing",
-            "value": "AISI 304 Stainless Steel"
+            "label": "Ingress Protection",
+            "value": "IP 54 (AISI 304)"
+          }
+        ],
+        "brochureUrl": "/assets/datasheets/three-arm-turnstiles.pdf",
+        "downloads": [
+          {
+            "label": "Tripod Turnstile NEP-9090 Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/three-arm-turnstiles.pdf"
           }
         ]
       }
@@ -6109,28 +4560,28 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     ],
     "products": [
       {
-        "slug": "flap-barrier",
-        "name": "Flap Barrier - SB-202",
+        "slug": "automatic-speed-blade-asb-202",
+        "name": "Automatic Speed Blade - SB-202",
         "modelCode": "SB-202",
         "categorySlug": "flap-barrier",
         "categoryName": "Flap Barriers",
         "division": "Pedestrian Entrance Control",
-        "divisionSlug": "pedestrian-gates",
-        "tagline": "Retractable speed gates designed for managing high-throughput pedestrian flow efficiently.",
-        "shortDesc": "The SB-202 Speed Blade manufactured by Neptune, featuring swing retractable glass panels, boasts an elegant and modern design. It provides a contactless access control solution, suitable for sites demanding high standards of aesthetics and comfort.",
-        "description": "Retractable speed gates, such as flap barriers, are high-speed access control systems designed for managing pedestrian flow efficiently. These gates use sliding or swing panels that retract into the housing when a valid credential is presented. The gates open quickly to allow authorized users through while preventing unauthorized access. They are typically used in office buildings, airports, government institutions, and public venues. Flap barriers in India have become a popular choice for such applications, with several leading flap barrier manufacturers offering customizable and technologically advanced solutions.\n\nThe Speed Blade is an effective solution for secure pedestrian access control, ideal for buildings, offices, and public outdoor spaces. Whether aiming to enhance security at your building entrance or manage pedestrian flow, the Speed Blade offers options to meet your needs. For users looking for alternatives to traditional flap barriers, the Speed Blade provides a sleek and innovative solution.\n\nThe SB-202 Speed Blade manufactured by Neptune, featuring swing retractable glass panels, boasts an elegant and modern design. It provides a contactless access control solution, suitable for sites demanding high standards of aesthetics and comfort. Perfect for locations with strict access restrictions to safeguard valuable assets or sensitive data, or for high-traffic walkways requiring bi-directional flow, the SB-202 delivers best-in-class detection and safety. It stands out among flap barrier systems for its design flexibility and premium performance, making it an excellent choice for those seeking high-end alternatives to conventional flap barriers in India.\n\nDC Brushless Anti-Collision Motor: New generation of 24 VDC Brushless Motor gives stable operation, energy saving and high efficiency over 12 Million Open and Close Cycles. High-precision encoder for angle detection and control greatly improve the accuracy of swing arm positioning.\n\nVisual Direction Indicators: Guides pedestrian access to the current status and guides pedestrians correct and smooth passage. Voice and Light Strobe (Optional).\n\nSuper Powerful CPU: Industrial-grade 32-bit ARM processor. Strong processing ability and fast response speed.\n\nProtection Feature: Anti-Trailing or Anti Tailgating: Infrared monitoring judgement, trailing alarm prompt. Anti-Reverse Access Function: Automatic closing and generate alarm on reverse traffic detection by infrared. Auto Re-set function: Automatically reset while no passing during identified card reading time, the passengers are prohibited to pass until their specified reading.\n\nAccess Modes: Card Reader: Support IC/ID card, NFC card, CPU card, etc. QR / Barcode Reader: Mobile or Paper QR code. Face Recognition.\n\nIntegrate Multiple Systems: Connected with the Smart Card System, Access Control System, Consumer System, Ticketing system, Visitor System, etc.",
+        "divisionSlug": "pedestrian-entrance-control",
+        "tagline": "Retractable polycarbonate speed blade with 24VDC brushless anti-collision motor, 10 infrared sensors, and 12 million MCBF cycles.",
+        "shortDesc": "Modern SB-202 Automatic Speed Blade with retractable 10 mm polycarbonate panels, 24VDC brushless motor, 32-bit ARM CPU, and triple anti-pinch safety for high-security walkways.",
+        "description": "The Neptune Automatic Speed Blade SB-202 with retractable 10 mm polycarbonate glass/PU panels is designed in an elegant, modern style that delivers a contactless access control solution for sites with high aesthetic, comfort, and security requirements.\n\nPowered by a new-generation 24 VDC Brushless Anti-Collision Motor (12 million open/close cycles) with a high-precision angle encoder and industrial-grade 32-bit ARM processor, the SB-202 provides 0.3 sec configurable opening/closing and 20–30 persons/minute throughput. It features 10 infrared monitoring sensors, triple anti-pinch protection (infrared, mechanical, and current detection), colour LED direction indicators (blue/green/red), fail-safe/fail-secure fire alarm integration, and support for IC/ID/NFC/CPU cards, QR/barcode readers, and face recognition.",
         "features": [
-          "New generation 24 VDC Brushless Motor delivering stable operation, energy savings, and high efficiency over 12 Million cycles",
-          "High-precision encoder for angle detection and control greatly improving the accuracy of swing retractable arm positioning",
-          "10 pairs of infrared monitoring sensors providing comprehensive anti-tailgating, trailing alarm prompt, and wrong-way reverse traffic detection",
-          "Industrial-grade 32-bit ARM processor delivering strong processing ability and fast 0.3-second configurable opening speed",
-          "Automatic fail-safe / fail-secure operation during power interruptions or fire emergency alarms for unhindered evacuation",
-          "Universal connectivity supporting RS232 (TCP-IP), RS485, Dry Contact, Smart Card (IC/ID/NFC), QR/Barcode, and Face Recognition systems"
+          "DC Brushless Anti-Collision Motor: 24 VDC brushless/servo drive with high-precision angle encoder delivering 12 Million MCBF cycles",
+          "Super Powerful CPU: Industrial-grade 32-bit ARM processor for rapid 0.3 sec (configurable) retractable panel actuation",
+          "10-Sensor Infrared Protection: Anti-trailing / anti-tailgating alarm, anti-reverse traffic auto-close alarm, and automatic timeout reset",
+          "Triple Anti-Pinch & Fault Self-Check: Infrared, mechanical, and current-detection anti-pinch technology with colour LED status indicators",
+          "Modular AISI 304 Brushed/Satin Housing: 1.2 mm stainless steel (1410*300*990 mm, IP 54) with 550 mm standard / 900 mm wide passage",
+          "Multi-System Integration: Supports IC/ID/NFC/CPU cards, QR/barcode, face recognition, RS-485, dry contact, and fire alarm interlocks"
         ],
         "specs": [
           {
             "key": "Make",
-            "value": "Neptune"
+            "value": "NEPTUNE"
           },
           {
             "key": "Model",
@@ -6138,15 +4589,15 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Type of Flap",
-            "value": "RETRACTABLE"
+            "value": "Retractable"
           },
           {
             "key": "Mechanism",
-            "value": "Motorized"
+            "value": "Motorised"
           },
           {
-            "key": "Motor/ Drive Unit",
-            "value": "24VDC Brushless DC Motor / Servo Motor"
+            "key": "Motor /Drive Unit",
+            "value": "24VDC Brushless DC Motor/ Servo Motor"
           },
           {
             "key": "Power Supply",
@@ -6158,23 +4609,23 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Power Failure",
-            "value": "Fail safe or Fail Secure"
+            "value": "Failsafe or Fail Secure"
           },
           {
-            "key": "Pass Speed or Throughput (Normally closed)",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
+            "key": "Pass Speed or Throughput (Normally Closed)",
+            "value": "20~30 Person / Minute (Excluding Card Authentication)"
           },
           {
             "key": "Pass Speed or Throughput (Normally Open)",
             "value": "Selectable"
           },
           {
-            "key": "Opening/ Closing time",
+            "key": "Opening/Closing Time",
             "value": "0.3 Sec (configurable)"
           },
           {
             "key": "Hold Time",
-            "value": "1-60 Sec (configurable)"
+            "value": "1-25 Sec (configurable)"
           },
           {
             "key": "Movement",
@@ -6193,12 +4644,12 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Less than 30 min"
           },
           {
-            "key": "Usages",
+            "key": "Usage",
             "value": "Intensive Use (100%)"
           },
           {
             "key": "Communication Interface",
-            "value": "RS232 (TCP-IP), RS485, Dry Contact"
+            "value": "RS-485, Dry Contact"
           },
           {
             "key": "Input for Voltage Free Contact",
@@ -6209,7 +4660,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "10 Sensors"
           },
           {
-            "key": "Housing Material (Standard Housing )",
+            "key": "Housing Material (Standard Housing)",
             "value": "AISI 304 Brushed or Satin"
           },
           {
@@ -6234,7 +4685,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Application",
-            "value": "Indoor/Outdoor"
+            "value": "Indoor/ Outdoor"
           },
           {
             "key": "Working Temperature Range",
@@ -6250,11 +4701,11 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Passage Width",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
+            "value": "550 MM (Standard)/ 900 MM (Wide)"
           },
           {
             "key": "Weight",
-            "value": "65Kg"
+            "value": "75 KG"
           },
           {
             "key": "Noise During Operation",
@@ -6265,7 +4716,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "CE"
           },
           {
-            "key": "Top Lid Customization",
+            "key": "Top Lid Customisation",
             "value": "Available (Optional)"
           },
           {
@@ -6277,12 +4728,12 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Available (Optional)"
           },
           {
-            "key": "Integration Operations",
+            "key": "Integration Options",
             "value": "Any Third Party Access Control"
           },
           {
             "key": "Features",
-            "value": "Anti-Tailgating, Anti Return, Self Alignment, Wrong way Detection"
+            "value": "Anti-Tailgating, Anti-Return, Self-Alignment, Wrong-Way Detection"
           }
         ],
         "images": [
@@ -6291,7 +4742,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         "fastFacts": [
           {
             "label": "Throughput",
-            "value": "35~40 Person / Min"
+            "value": "20~30 Person / Min"
           },
           {
             "label": "Opening Speed",
@@ -6303,33 +4754,41 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "label": "MCBF",
-            "value": "12 Million Cycles"
+            "value": "12 Million"
+          }
+        ],
+        "brochureUrl": "/assets/datasheets/automatic-speed-blade-asb-202.pdf",
+        "downloads": [
+          {
+            "label": "Automatic Speed Blade SB-202 Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/automatic-speed-blade-asb-202.pdf"
           }
         ]
       },
       {
-        "slug": "flap-barriers-manufacturer",
-        "name": "Flap Barriers Turnstiles - SB-202 Compact",
+        "slug": "compact-automatic-speed-blade-sb-202",
+        "name": "Automatic Speed Blade - SB-202 Compact",
         "modelCode": "SB-202 Compact",
         "categorySlug": "flap-barrier",
         "categoryName": "Flap Barriers",
         "division": "Pedestrian Entrance Control",
-        "divisionSlug": "pedestrian-gates",
-        "tagline": "Speed Blade Compact offers an efficient and secure solution for pedestrian access control in buildings, offices & public outdoor areas.",
-        "shortDesc": "The SB-202 Speed Blade Compact, equipped with retractable polycarbonate panels, combines modern design with advanced functionality, making it a perfect contactless access control system for locations emphasizing aesthetics, safety & comfort.",
-        "description": "Speed Blade Compact offers an efficient and secure solution for pedestrian access control in buildings, offices & public outdoor areas. Whether your goal is to enhance security at entry points or regulate the flow of pedestrians, the Speed Blade Compact—often considered a modern alternative to traditional flap barrier systems—is designed to meet diverse access management needs.\n\nThe SB-202 Speed Blade Compact, equipped with retractable polycarbonate panels, combines modern design with advanced functionality, making it a perfect contactless access control system for locations emphasizing aesthetics, safety & comfort.\n\nIt is particularly suited for high-security environments, where safeguarding valuable goods, confidential information, or restricted areas is critical. With high bi-directional throughput and industry-leading detection accuracy, the SB-202 ensures seamless operation even in busy walkways, much like high-end flap barrier solutions.\n\nOffering a blend of cutting-edge technology and elegant design, the Speed Blade Compact is the ideal choice for premises demanding strict access control and premium pedestrian management systems.\n\nDC Brushless Anti-Collision Motor: The advanced motor technology used in the SB-202 ensures smooth and stable performance, similar to high-end flap barrier mechanisms known for long-life reliability. New generation 24 VDC Brushless Motor for stable operation, energy saving and high efficiency over 12 million open/close cycles. High-precision encoder for angle detection and control improves retractable arm positioning accuracy.\n\nVisual Direction Indicators: Guides pedestrian access to the current status and guides pedestrians correct and smooth passage. Voice and Light Strobe (Optional).\n\nSuper Powerful CPU: Industrial-grade 32-bit ARM processor. Strong processing ability and fast response speed.\n\nProtection Feature: Anti-Trailing or Anti Tailgating: Infrared monitoring judgement, trailing alarm prompt. Anti-Reverse Access Function: Automatic closing and generate alarm on reverse traffic detection by infrared. Auto Re-set function: Automatically reset while no passing during identified card reading time, the passengers are prohibited to pass until their specified reading.\n\nAccess Modes: Card Reader: Support IC/ID card, NFC card, CPU card, etc. QR / Barcode Reader: Mobile or Paper QR code. Face Recognition.\n\nIntegrate Multiple Systems: Connected with the Smart Card System, Access Control System, Consumer System, Ticketing system, Visitor System, etc.",
+        "divisionSlug": "pedestrian-entrance-control",
+        "tagline": "Space-saving 1000 mm compact retractable polycarbonate speed blade with 24VDC brushless motor, 10 infrared sensors, and 12 million MCBF cycles.",
+        "shortDesc": "Compact 1000*300*990 mm SB-202 Speed Blade with retractable polycarbonate panels, 24VDC brushless motor, 32-bit ARM CPU, and triple anti-pinch safety.",
+        "description": "The Neptune Automatic Speed Blade SB-202 Compact with retractable 10 mm polycarbonate panels delivers contactless pedestrian access control in a space-saving 1000*300*990 mm AISI 304 stainless steel cabinet—ideal for lobbies, offices, and tight entrances with high aesthetic and security requirements.\n\nDriven by a 24 VDC Brushless Anti-Collision Motor (12 million open/close cycles) with high-precision angle encoder and 32-bit ARM CPU, the SB-202 Compact offers 0.3 sec configurable opening/closing, 20–30 persons/minute throughput, 10 infrared sensors with anti-tailgating and reverse-traffic alarms, triple anti-pinch protection (infrared, mechanical, current detection), colour LED direction indicators, and seamless IC/ID/NFC/CPU card, QR/barcode, and face recognition integration.",
         "features": [
-          "Retractable polycarbonate barrier panels engineered for high-security, touchless pedestrian throughput",
-          "Advanced 24 VDC Brushless Motor technology providing over 12 Million continuous maintenance-free cycles",
-          "High-precision encoder for angle detection delivering accurate, rapid arm retraction in 0.3 seconds",
-          "10-sensor active infrared safety matrix preventing anti-tailgating, unauthorized reverse transit, and accidental pinching",
-          "Industrial-grade 32-bit ARM central processor enabling rapid algorithmic verification and multi-system synchronization",
-          "Interoperable communication hub with RS232 (TCP-IP), RS485, and dry contact inputs for fire alarm and access control interlocks"
+          "Compact 1000*300*990 mm AISI 304 Cabinet: Space-efficient footprint with 550 mm standard / 900 mm wide passage width",
+          "DC Brushless Anti-Collision Motor: 24 VDC brushless/servo drive with high-precision encoder delivering 12 Million MCBF cycles",
+          "Super Powerful CPU: Industrial-grade 32-bit ARM processor for rapid 0.3 sec (configurable) retractable wing actuation",
+          "10-Sensor Infrared Protection: Anti-trailing / anti-tailgating prompt, anti-reverse traffic closing alarm, and automatic timeout reset",
+          "Triple Anti-Pinch & Fault Self-Check: Infrared, mechanical, and current-detection anti-pinch safety with blue/green/red LED guidance",
+          "Multi-System Integration: Supports IC/ID/NFC/CPU cards, QR/barcode, face recognition, RS485, dry contact, and fire alarm interlocks"
         ],
         "specs": [
           {
             "key": "Make",
-            "value": "Neptune"
+            "value": "NEPTUNE"
           },
           {
             "key": "Model",
@@ -6337,14 +4796,14 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Type of Flap",
-            "value": "RETRACTABLE"
+            "value": "Retractable"
           },
           {
             "key": "Mechanism",
-            "value": "Motorized"
+            "value": "Motorised"
           },
           {
-            "key": "Motor/ Drive Unit",
+            "key": "Motor /Drive Unit",
             "value": "24VDC Brushless DC Motor / Servo Motor"
           },
           {
@@ -6360,20 +4819,20 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Fail safe or Fail Secure"
           },
           {
-            "key": "Pass Speed or Throughput (Normally closed)",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
+            "key": "Pass Speed or Throughput (Normally Closed)",
+            "value": "20~30 Person / Minute (Excluding Card Authentication)"
           },
           {
             "key": "Pass Speed or Throughput (Normally Open)",
             "value": "Selectable"
           },
           {
-            "key": "Opening/ Closing time",
+            "key": "Opening/Closing Time",
             "value": "0.3 Sec (configurable)"
           },
           {
             "key": "Hold Time",
-            "value": "1-60 Sec (configurable)"
+            "value": "1-25 Sec (configurable)"
           },
           {
             "key": "Movement",
@@ -6392,12 +4851,12 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Less than 30 min"
           },
           {
-            "key": "Usages",
+            "key": "Usage",
             "value": "Intensive Use (100%)"
           },
           {
             "key": "Communication Interface",
-            "value": "RS232 (TCP-IP), RS485, Dry Contact"
+            "value": "Rs485, Dry Contact"
           },
           {
             "key": "Input for Voltage Free Contact",
@@ -6408,7 +4867,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "10 Sensors"
           },
           {
-            "key": "Housing Material (Standard Housing )",
+            "key": "Housing Material (Standard Housing)",
             "value": "AISI 304 Brushed or Satin"
           },
           {
@@ -6425,7 +4884,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Material of Flap",
-            "value": "10 MM Polycarbonate Glass/ PU"
+            "value": "10 MM Polycarbonate Glass / PU"
           },
           {
             "key": "Ingress Protection",
@@ -6433,7 +4892,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Application",
-            "value": "Indoor/Outdoor"
+            "value": "Indoor / Outdoor"
           },
           {
             "key": "Working Temperature Range",
@@ -6445,7 +4904,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Overall Dimensions of Cabinet",
-            "value": "1410*300*990 mm"
+            "value": "1000*300*990 mm"
           },
           {
             "key": "Passage Width",
@@ -6453,7 +4912,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Weight",
-            "value": "65Kg"
+            "value": "65 KG"
           },
           {
             "key": "Noise During Operation",
@@ -6464,7 +4923,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "CE"
           },
           {
-            "key": "Top Lid Customization",
+            "key": "Top Lid Customisation",
             "value": "Available (Optional)"
           },
           {
@@ -6476,12 +4935,12 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Available (Optional)"
           },
           {
-            "key": "Integration Operations",
+            "key": "Integration Options",
             "value": "Any Third Party Access Control"
           },
           {
             "key": "Features",
-            "value": "Anti-Tailgating, Anti Return, Self Alignment, Wrong way Detection"
+            "value": "Anti-Tailgating, Anti-Return, Self-Alignment, Wrong-Way Detection"
           }
         ],
         "images": [
@@ -6490,19 +4949,27 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         "fastFacts": [
           {
             "label": "Throughput",
-            "value": "35~40 Person / Min"
+            "value": "20~30 Person / Min"
           },
           {
             "label": "Opening Speed",
             "value": "0.3 Sec (Configurable)"
           },
           {
-            "label": "Sensors",
-            "value": "10 Infrared Sensors"
+            "label": "Cabinet Size",
+            "value": "1000*300*990 mm"
           },
           {
             "label": "MCBF",
-            "value": "12 Million Cycles"
+            "value": "12 Million"
+          }
+        ],
+        "brochureUrl": "/assets/datasheets/compact-automatic-speed-blade-sb-202.pdf",
+        "downloads": [
+          {
+            "label": "Automatic Speed Blade SB-202 Compact Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/compact-automatic-speed-blade-sb-202.pdf"
           }
         ]
       }
@@ -6553,28 +5020,28 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     ],
     "products": [
       {
-        "slug": "automatic-speed-gate",
+        "slug": "automatic-speed-gate-st-303",
         "name": "Automatic Speed Gate - ST 303",
         "modelCode": "ST 303",
         "categorySlug": "swing-barriers",
         "categoryName": "Swing Barriers",
         "division": "Pedestrian Entrance Control",
-        "divisionSlug": "pedestrian-gates",
-        "tagline": "Speed gates are sleek, modern pedestrian gates designed for fast and seamless entry.",
-        "shortDesc": "Speed gates are sleek, modern pedestrian gates designed for fast and seamless entry. Featuring retractable barriers and sensor-based automation, they are ideal for places requiring high throughput, such as corporate offices and transportation hubs.",
-        "description": "Speed gates are sleek, modern pedestrian gates designed for fast and seamless entry. Featuring retractable barriers and sensor-based automation, they are ideal for places requiring high throughput, such as corporate offices and transportation hubs. Swing speed gates, also known as swing barriers, operate by swinging open to allow passage when a valid credential is presented. The gate panels pivot around a central point to create an opening for pedestrians. These gates can accommodate wider lanes for wheelchair access and can be designed for either one-way or bi-directional traffic. Swing speed gates are popular in high-traffic areas like metro stations, stadiums, and corporate offices where controlled and seamless access is required.\n\nDC Brushless Anti-Collision Motor: New generation of 24 VDC Brushless Motor gives stable operation, energy saving and high efficiency over 12 Million Open and Close Cycles. High-precision encoder for angle detection and control greatly improve the accuracy of swing arm positioning.\n\nVisual Direction Indicators: Guides pedestrian access to the current status and guides pedestrians correct and smooth passage. Voice and Light Strobe (Optional).\n\nSuper Powerful CPU: Industrial-grade 32-bit ARM processor. Strong processing ability and fast response speed.\n\nProtection Feature: Anti-Trailing or Anti Tailgating: Infrared monitoring judgement, trailing alarm prompt. Anti-Reverse Access Function: Automatic closing and generate alarm on reverse traffic detection by infrared. Auto Re-set function: Automatically reset while no passing during identified card reading time, the passengers are prohibited to pass until their specified reading.\n\nAccess Modes: Card Reader: Support IC/ID card, NFC card, CPU card, etc. QR / Barcode Reader: Mobile or Paper QR code. Face Recognition.\n\nIntegrate Multiple Systems: Connected with the Smart Card System, Access Control System, Consumer System, Ticketing system, Visitor System, etc.",
+        "divisionSlug": "pedestrian-entrance-control",
+        "tagline": "Modern AISI 304 swing polycarbonate speed gate with 24VDC brushless anti-collision motor, 10 infrared sensors, and 12 million MCBF cycles.",
+        "shortDesc": "Elegant ST-303 Automatic Speed Gate with 10 mm swing polycarbonate glass panels, 24VDC brushless motor, 32-bit ARM CPU, and triple anti-pinch safety for high-throughput lobbies.",
+        "description": "The Neptune Automatic Speed Gate ST-303 with swing 10 mm polycarbonate glass panels is designed in an elegant, modern style that provides a contactless access control solution for sites demanding high aesthetics, comfort, and best-in-class detection safety.\n\nPowered by a new-generation 24 VDC Brushless Anti-Collision Motor (12 million open/close cycles) with a high-precision angle encoder and industrial-grade 32-bit ARM processor, the ST-303 delivers 0.2 sec configurable opening/closing and 35–40 persons/minute throughput. It integrates 10 infrared monitoring sensors, triple anti-pinch protection (infrared, mechanical, current detection), colour LED direction indicators (blue/green/red), optional voice & light strobe, fail-safe/fail-secure fire alarm compliance, and seamless IC/ID/NFC/CPU card, QR/barcode, and face recognition connectivity.",
         "features": [
-          "New generation 24 VDC Brushless Motor delivering stable operation, energy savings, and high efficiency over 12 Million cycles",
-          "High-precision encoder for angle detection and control greatly improving the accuracy of swing glass arm positioning",
-          "10 pairs of active infrared monitoring sensors for anti-tailgating, anti-reverse access, and automatic reset protection",
-          "Industrial-grade 32-bit ARM processor providing high processing capacity and rapid 0.2-second opening speed",
-          "Automatic fail-safe / fail-secure operation during power failure or fire emergency interlocks for rapid evacuation",
-          "Multi-mode access control interfacing with Smart Cards (IC/ID/NFC), Mobile QR/Barcode, and Face Recognition via TCP-IP & RS485"
+          "DC Brushless Anti-Collision Motor: 24 VDC brushless/servo drive with high-precision angle encoder delivering 12 Million MCBF cycles",
+          "Super Powerful CPU: Industrial-grade 32-bit ARM processor for rapid 0.2 sec (configurable) swing arm actuation",
+          "10-Sensor Infrared Protection: Anti-trailing / anti-tailgating alarm, anti-reverse traffic auto-close alarm, and automatic timeout reset",
+          "Triple Anti-Pinch & Fault Self-Check: Infrared, mechanical, and current-detection anti-pinch safety with colour LED direction indicators",
+          "AISI 304 Brushed/Satin Housing: 1.2 mm stainless steel (1400*185*1020 mm, IP 54) with 550 mm standard / 900 mm wide passage",
+          "Multi-System Integration: Supports IC/ID/NFC/CPU cards, QR/barcode, face recognition, RS232 (TCP-IP), RS485, and dry contact"
         ],
         "specs": [
           {
             "key": "Make",
-            "value": "Neptune"
+            "value": "NEPTUNE"
           },
           {
             "key": "Model",
@@ -6582,14 +5049,14 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Type of Flap",
-            "value": "Swing"
+            "value": "SWING"
           },
           {
             "key": "Mechanism",
-            "value": "Motorized"
+            "value": "Motorised"
           },
           {
-            "key": "Motor/ Drive Unit",
+            "key": "Motor /Drive Unit",
             "value": "24VDC Brushless DC Motor / Servo Motor"
           },
           {
@@ -6605,7 +5072,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Fail safe or Fail Secure"
           },
           {
-            "key": "Pass Speed or Throughput (Normally closed)",
+            "key": "Pass Speed or Throughput (Normally Closed)",
             "value": "35~40 Person / Minute (Excluding Card Authentication)"
           },
           {
@@ -6613,7 +5080,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Selectable"
           },
           {
-            "key": "Opening/ Closing time",
+            "key": "Opening/Closing Time",
             "value": "0.2 Sec (configurable)"
           },
           {
@@ -6637,7 +5104,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Less than 30 min"
           },
           {
-            "key": "Usages",
+            "key": "Usage",
             "value": "Intensive Use (100%)"
           },
           {
@@ -6653,7 +5120,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "10 Sensors"
           },
           {
-            "key": "Housing Material (Standard Housing )",
+            "key": "Housing Material (Standard Housing)",
             "value": "AISI 304 Brushed or Satin"
           },
           {
@@ -6678,7 +5145,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Application",
-            "value": "Indoor/Outdoor"
+            "value": "Indoor / Outdoor"
           },
           {
             "key": "Working Temperature Range",
@@ -6698,7 +5165,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Weight",
-            "value": "65Kg"
+            "value": "65 KG"
           },
           {
             "key": "Noise During Operation",
@@ -6709,7 +5176,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "CE"
           },
           {
-            "key": "Top Lid Customization",
+            "key": "Top Lid Customisation",
             "value": "Available (Optional)"
           },
           {
@@ -6721,12 +5188,12 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Available (Optional)"
           },
           {
-            "key": "Integration Operations",
+            "key": "Integration Options",
             "value": "Any Third Party Access Control"
           },
           {
             "key": "Features",
-            "value": "Anti-Tailgating, Anti Return, Self Alignment, Wrong way Detection"
+            "value": "Anti-Tailgating, Anti-Return, Self-Alignment, Wrong-Way Detection"
           }
         ],
         "images": [
@@ -6747,33 +5214,41 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "label": "MCBF",
-            "value": "12 Million Cycles"
+            "value": "12 Million"
+          }
+        ],
+        "brochureUrl": "/assets/datasheets/automatic-speed-gate-st-303.pdf",
+        "downloads": [
+          {
+            "label": "Automatic Speed Gate ST-303 Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/automatic-speed-gate-st-303.pdf"
           }
         ]
       },
       {
-        "slug": "speed-gates-st-600",
+        "slug": "automatic-speed-gates-st-600",
         "name": "Speed Gate ST-600",
         "modelCode": "ST 600",
         "categorySlug": "swing-barriers",
         "categoryName": "Swing Barriers",
         "division": "Pedestrian Entrance Control",
-        "divisionSlug": "pedestrian-gates",
-        "tagline": "Speed gates are sleek, modern pedestrian gates designed for fast and seamless entry.",
-        "shortDesc": "Speed gates are sleek, modern pedestrian gates designed for fast and seamless entry. Featuring retractable barriers and sensor-based automation, they are ideal for places requiring high throughput, such as corporate offices and transportation hubs.",
-        "description": "Speed gates are sleek, modern pedestrian gates designed for fast and seamless entry. Featuring retractable barriers and sensor-based automation, they are ideal for places requiring high throughput, such as corporate offices and transportation hubs.\n\nAUTOMATIC SPEED GATES: Designed with an ultra-slim 120mm profile and high-transparency swing glass wings, the ST-600 speed gate creates an architectural focal point in prestigious corporate lobbies, banks, and executive buildings.\n\nDC Brushless Anti-Collisions Motor: New generation of 24 VDC Brushless Motor gives stable operation, energy saving and high efficiency over 12 Million Open and Close Cycles. High-precision encoder for angle detection and control greatly improve the accuracy of swing arm positioning.\n\nVisual Direction Indicators: Guides pedestrian access to the current status and guides pedestrians correct and smooth passage. Voice and Light Strobe (Optional).\n\nSuper Powerful CPU: Industrial-grade 32-bit ARM processor. Strong processing ability and fast response speed.\n\nProtection Feature: Anti-Trailing or Anti Tailgating: Infrared monitoring judgement, trailing alarm prompt. Anti-Reverse Access Function: Automatic closing and generate alarm on reverse traffic detection by infrared. Auto Re-set function: Automatically reset while no passing during identified card reading time, the passengers are prohibited to pass until their specified reading.\n\nAccess Modes: Card Reader: Support IC/ID card, NFC card, CPU card, etc. QR / Barcode Reader: Mobile or Paper QR code. Face Recognition.\n\nIntegrate Multiple Systems: Connected with the Smart Card System, Access Control System, Consumer System, Ticketing system, Visitor System, etc.",
+        "divisionSlug": "pedestrian-entrance-control",
+        "tagline": "Ultra-slim 120 mm AISI 304 swing speed gate with 24VDC brushless anti-collision motor, 10 infrared sensors, and 12 million MCBF cycles.",
+        "shortDesc": "Ultra-slim 1500*120*980 mm ST-600 Automatic Speed Gate with 10 mm swing polycarbonate panels, 24VDC brushless motor, 32-bit ARM CPU, and triple anti-pinch safety.",
+        "description": "Designed with an ultra-slim 120 mm cabinet profile and 10 mm swing polycarbonate glass panels, the Neptune Automatic Speed Gate ST-600 delivers a contactless, high-aesthetic pedestrian access control solution for prestigious corporate lobbies, financial institutions, airports, and high-traffic walkways.\n\nPowered by a new-generation 24 VDC Brushless Anti-Collision Motor (12 million open/close cycles) with a high-precision angle encoder and industrial-grade 32-bit ARM processor, the ST-600 achieves 0.2 sec configurable opening/closing and 35–40 persons/minute throughput. It features 10 infrared monitoring sensors, triple anti-pinch protection (infrared, mechanical, current detection), colour LED direction indicators (blue/green/red), optional voice & light strobe, fail-safe/fail-secure fire alarm compliance, and seamless IC/ID/NFC/CPU card, QR/barcode, and face recognition integration.",
         "features": [
-          "Ultra-slim 120mm cabinet footprint maximizing architectural lobby aesthetics and space efficiency",
-          "High-efficiency 24 VDC Brushless Motor delivering over 12 Million smooth open/close cycles",
-          "High-precision encoder for angle detection and accurate, whisper-quiet swing arm positioning in 0.2s",
-          "10-sensor active infrared perimeter monitoring with smart anti-tailgating and reverse traffic alarm",
-          "Industrial-grade 32-bit ARM CPU with fast response speed and configurable hold time (1-60s)",
-          "Interoperable with IC/ID/NFC smart cards, QR codes, facial recognition, and dry contact fire alarms"
+          "Ultra-Slim 120 mm Cabinet Profile: 1500*120*980 mm AISI 304 stainless steel chassis with 600 mm standard / 900 mm wide passage",
+          "DC Brushless Anti-Collision Motor: 24 VDC brushless/servo drive with high-precision angle encoder delivering 12 Million MCBF cycles",
+          "Super Powerful CPU: Industrial-grade 32-bit ARM processor for rapid 0.2 sec (configurable) swing arm actuation",
+          "10-Sensor Infrared Protection: Anti-trailing / anti-tailgating alarm, anti-reverse traffic auto-close alarm, and automatic timeout reset",
+          "Triple Anti-Pinch & Fault Self-Check: Infrared, mechanical, and current-detection anti-pinch technology with colour LED direction indicators",
+          "Multi-System Integration: Supports IC/ID/NFC/CPU cards, QR/barcode, face recognition, RS232 (TCP-IP), RS485, and dry contact"
         ],
         "specs": [
           {
             "key": "Make",
-            "value": "Neptune"
+            "value": "NEPTUNE"
           },
           {
             "key": "Model",
@@ -6781,14 +5256,14 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Type of Flap",
-            "value": "Swing"
+            "value": "SWING"
           },
           {
             "key": "Mechanism",
-            "value": "Motorized"
+            "value": "Motorised"
           },
           {
-            "key": "Motor/ Drive Unit",
+            "key": "Motor /Drive Unit",
             "value": "24VDC Brushless DC Motor / Servo Motor"
           },
           {
@@ -6804,7 +5279,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Fail safe or Fail Secure"
           },
           {
-            "key": "Pass Speed or Throughput (Normally closed)",
+            "key": "Pass Speed or Throughput (Normally Closed)",
             "value": "35~40 Person / Minute (Excluding Card Authentication)"
           },
           {
@@ -6812,7 +5287,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Selectable"
           },
           {
-            "key": "Opening/ Closing time",
+            "key": "Opening/Closing Time",
             "value": "0.2 Sec (configurable)"
           },
           {
@@ -6836,7 +5311,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Less than 30 min"
           },
           {
-            "key": "Usages",
+            "key": "Usage",
             "value": "Intensive Use (100%)"
           },
           {
@@ -6852,7 +5327,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "10 Sensors"
           },
           {
-            "key": "Housing Material (Standard Housing )",
+            "key": "Housing Material (Standard Housing)",
             "value": "AISI 304 Brushed or Satin"
           },
           {
@@ -6877,7 +5352,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Application",
-            "value": "Indoor/Outdoor"
+            "value": "Indoor / Outdoor"
           },
           {
             "key": "Working Temperature Range",
@@ -6893,11 +5368,11 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Passage Width",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
+            "value": "600 MM (Standard) / 900 MM (Wide)"
           },
           {
             "key": "Weight",
-            "value": "65Kg"
+            "value": "65 KG"
           },
           {
             "key": "Noise During Operation",
@@ -6908,7 +5383,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "CE"
           },
           {
-            "key": "Top Lid Customization",
+            "key": "Top Lid Customisation",
             "value": "Available (Optional)"
           },
           {
@@ -6920,12 +5395,12 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "Available (Optional)"
           },
           {
-            "key": "Integration Operations",
+            "key": "Integration Options",
             "value": "Any Third Party Access Control"
           },
           {
             "key": "Features",
-            "value": "Anti-Tailgating, Anti Return, Self Alignment, Wrong way Detection"
+            "value": "Anti-Tailgating, Anti-Return, Self-Alignment, Wrong-Way Detection"
           }
         ],
         "images": [
@@ -6941,12 +5416,20 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "0.2 Sec (Configurable)"
           },
           {
-            "label": "Sensors",
-            "value": "10 Infrared Sensors"
+            "label": "Cabinet Profile",
+            "value": "1500*120*980 mm"
           },
           {
             "label": "MCBF",
-            "value": "12 Million Cycles"
+            "value": "12 Million"
+          }
+        ],
+        "brochureUrl": "/assets/datasheets/automatic-speed-gates-st-600.pdf",
+        "downloads": [
+          {
+            "label": "Automatic Speed Gate ST-600 Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/automatic-speed-gates-st-600.pdf"
           }
         ]
       }
@@ -7208,18 +5691,18 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         "categoryName": "Full Height Turnstile",
         "division": "Access Control",
         "divisionSlug": "access-control",
-        "tagline": "Full height turnstiles offer maximum security by creating a barrier that extends from the floor to the top.",
-        "shortDesc": "Full height turnstiles offer maximum security by creating a barrier that extends from the floor to the top, preventing unauthorized entry. Commonly found in high-security areas like industrial facilities, prisons, and airports, they ensure controlled access with robust protection.",
-        "description": "Full height turnstiles offer maximum security by creating a barrier that extends from the floor to the top, preventing unauthorized entry. Commonly found in high-security areas like industrial facilities, prisons, and airports, they ensure controlled access with robust protection. Engineered with precision mechanical locking and optical sensor integration, the NEP 545-1 delivers smooth throughput and rugged anti-climb perimeter defense.",
+        "tagline": "Single-lane AISI-304 full height turnstile with 24V low-noise drive, anti-tailing & anti-reverse protection, and automatic power-off unlock for fire access.",
+        "shortDesc": "Single-lane AISI-304 stainless steel full height turnstile (NEP545-1) with 35 p/m throughput, 0.5–1.5s locking speed, anti-tailing, and automatic power-off emergency unlock.",
+        "description": "The Neptune Full Height Turnstile NEP545-1 provides floor-to-top perimeter security in a reasonable, reliable, low-noise design built for long service life across government institutions, commercial and financial areas, airports, business office centers, hotels, sports complexes, and recreational facilities.\n\nFabricated in AISI-304 stainless steel (1580x1310x2310 mm, 550–600 mm pass width) with RGB light strip indication, the NEP545-1 delivers 35 persons/minute throughput with adjustable 0.5 to 1.5 sec locking/unlocking, automatic power-off unlocking for fire engine access, anti-tailing and anti-reverse pass protection, card memory/non-memory modes, auto-reset timeout locking, and compatibility with IC/ID card readers and face recognition via Dry Contact / RS485.",
         "features": [
-          "Reasonable and reliable design, low noise, smooth operation and long service life.",
-          "With function of unlocking turnstile automatically under power-off state to meet the need of fire engine access.",
-          "With functions of anti-tailing, anti reverse pass function.",
-          "Cards can be set \"with memory\" or \"without memory\" function.",
-          "With automatic reset function: After obtaining authorization of opening the turnstile, the turnstile will be locked automatically if pedestrian didn't pass the gate at the time set period.",
-          "Compatible with IC, ID card reader and face recognition and etc.",
-          "Two working modes are optional: Normally lock or normally unlock.",
-          "Various available working modes: Single or Bi-directional way card reader."
+          "Reasonable and reliable design with low noise, smooth operation, and long service life",
+          "Automatic unlock under power-off state to meet fire engine and emergency access requirements",
+          "Built-in anti-tailing and anti-reverse pass protection for strict single-passage security",
+          "Cards can be configured with memory or without memory function",
+          "Automatic reset function locks turnstile if pedestrian does not pass within the set time period",
+          "Compatible with IC/ID card readers and face recognition systems via Dry Contact / RS485",
+          "Two optional working modes: Normally lock or normally unlock",
+          "Single or bi-directional way card reader operating modes with RGB light strip indication"
         ],
         "specs": [
           {
@@ -7243,6 +5726,10 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
             "value": "60W"
           },
           {
+            "key": "Input Signal",
+            "value": "Dry Contact/RS485"
+          },
+          {
             "key": "Material",
             "value": "AISI-304"
           },
@@ -7252,27 +5739,27 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Environment",
-            "value": "-20 ~ +70 C"
+            "value": "-20~+70°C"
           },
           {
-            "key": "Available mechanism / Size",
-            "value": "1580 x 1310 x 2310 mm"
+            "key": "Size",
+            "value": "1580x1310x2310 mm"
           },
           {
             "key": "Pass Rate",
-            "value": "35 / Minute"
+            "value": "35p/m"
           },
           {
-            "key": "Pass width",
-            "value": "550 ~ 600 mm"
+            "key": "Pass Width",
+            "value": "550~600 mm"
           },
           {
-            "key": "Indication lamp",
-            "value": "RGB Light Strip"
+            "key": "Indication Lamp",
+            "value": "RGB light strip"
           },
           {
             "key": "Ingress Protection",
-            "value": "IP 41 ~ IP 54"
+            "value": "IP 41~IP 54"
           }
         ],
         "images": [
@@ -7280,27 +5767,34 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         ],
         "fastFacts": [
           {
-            "label": "Passage Rate",
-            "value": "35 Persons/Min"
+            "label": "Pass Rate",
+            "value": "35p/m"
           },
           {
             "label": "Pass Width",
-            "value": "550 - 600 mm Single-Lane"
+            "value": "550~600 mm"
           },
           {
             "label": "Material",
-            "value": "AISI-304 Stainless Steel"
+            "value": "AISI-304"
           },
           {
             "label": "Power",
-            "value": "60W (24V DC)"
+            "value": "60W (24V)"
           },
           {
-            "label": "Protection",
-            "value": "IP 41 ~ IP 54"
+            "label": "Ingress Protection",
+            "value": "IP 41~IP 54"
           }
         ],
-        "brochureUrl": ""
+        "brochureUrl": "/assets/datasheets/full-height-turnstile.pdf",
+        "downloads": [
+          {
+            "label": "Full Height Turnstile NEP545-1 Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/full-height-turnstile.pdf"
+          }
+        ]
       },
       {
         "slug": "full-height-turnstile-access-control-system",
@@ -7310,18 +5804,18 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         "categoryName": "Full Height Turnstile",
         "division": "Access Control",
         "divisionSlug": "access-control",
-        "tagline": "Experience seamless access control with the Full Height Turnstile NEP545-2 by Neptune Automatic, proudly made in India.",
-        "shortDesc": "Experience seamless access control with the Full Height Turnstile NEP545-2 by Neptune Automatic, proudly made in India. Designed for high-security applications, it offers smooth, noiseless operation, anti-tailgating, and anti-reverse functionality.",
-        "description": "Experience seamless access control with the Full Height Turnstile NEP545-2 by Neptune Automatic, proudly made in India. Designed for high-security applications, it offers smooth, noiseless operation, anti-tailgating, and anti-reverse functionality. With dual working modes (normally locked/unlocked) and compatibility with IC/ID cards or facial recognition, it ensures flexible and secure access. Built with durable AISI-304 stainless steel, it operates efficiently in a wide temperature range, making it ideal for airports, offices, and sports complexes.",
+        "tagline": "Dual-lane AISI-304 full height turnstile with 24V low-noise drive, anti-tailing & anti-reverse protection, and automatic power-off emergency unlock.",
+        "shortDesc": "Dual-lane AISI-304 stainless steel full height turnstile (NEP545-2) with 35 p/m pass rate per lane, 2400x1380x2310 mm footprint, anti-tailing, and automatic power-off unlock.",
+        "description": "The Neptune Full Height Turnstile NEP545-2 delivers high-throughput dual-lane floor-to-top perimeter security in a low-noise, smooth-operating AISI-304 stainless steel chassis (2400x1380x2310 mm, 550–600 mm pass width), engineered for government institutions, commercial and financial hubs, airports, business centers, hotels, sports complexes, and recreational areas.\n\nPowered by a 24V 120W drive system with RGB light strip indicators and -20~+70°C environmental rating, the NEP545-2 features automatic power-off unlocking for fire engine access, anti-tailing and anti-reverse pass protection, card memory/non-memory configuration, automatic timeout re-lock, and seamless IC/ID card and face recognition integration via Dry Contact / RS485.",
         "features": [
-          "Reasonable and reliable design, low noise, smooth operation and long service life.",
-          "With function of unlocking turnstile automatically under power-off state to meet the need of fire engine access.",
-          "With functions of anti-tailing, anti reverse pass function.",
-          "Cards can be set \"with memory\" or \"without memory\" function.",
-          "With automatic reset function: After obtaining authorization of opening the turnstile, the turnstile will be locked automatically if pedestrian didn't pass the gate at the time set period.",
-          "Compatible with IC, ID card reader and face recognition and etc.",
-          "Two working modes are optional: Normally lock or normally unlock.",
-          "Various available working modes: Single or Bi-directional way card reader."
+          "Reasonable and reliable dual-lane design with low noise, smooth operation, and long service life",
+          "Automatic unlock under power-off state to meet fire engine and emergency access requirements",
+          "Built-in anti-tailing and anti-reverse pass protection for strict perimeter control",
+          "Cards can be configured with memory or without memory function",
+          "Automatic reset function locks turnstile if pedestrian does not pass within the set time period",
+          "Compatible with IC/ID card readers and face recognition systems via Dry Contact / RS485",
+          "Two optional working modes: Normally lock or normally unlock",
+          "Single or bi-directional way card reader operating modes with RGB light strip indication"
         ],
         "specs": [
           {
@@ -7342,43 +5836,43 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
           },
           {
             "key": "Power",
-            "value": "120 Watt"
+            "value": "120W"
           },
           {
             "key": "Input Signal",
-            "value": "Dry Contact / RS485"
+            "value": "Dry Contact/RS485"
           },
           {
             "key": "Material",
             "value": "AISI-304"
           },
           {
-            "key": "Unlock Time",
+            "key": "Speed of locking & unlocking",
             "value": "Adjustable from 0.5 to 1.5 sec."
           },
           {
             "key": "Environment",
-            "value": "-20 ~ +70 C"
+            "value": "-20~+70°C"
           },
           {
             "key": "Size",
-            "value": "2400 x 1380 x 2310 mm"
+            "value": "2400x1380x2310 mm"
           },
           {
             "key": "Pass Rate",
-            "value": "35 p/m"
+            "value": "35p/m"
           },
           {
-            "key": "Pass width",
-            "value": "550 ~ 600 mm"
+            "key": "Pass Width",
+            "value": "550~600 mm"
           },
           {
-            "key": "Indication lamp",
+            "key": "Indication Lamp",
             "value": "RGB light strip"
           },
           {
             "key": "Ingress Protection",
-            "value": "IP 41 ~ IP 54"
+            "value": "IP 41~IP 54"
           }
         ],
         "images": [
@@ -7386,27 +5880,34 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         ],
         "fastFacts": [
           {
-            "label": "Passage Rate",
-            "value": "35 Persons/Min Dual-Lane"
+            "label": "Pass Rate",
+            "value": "35p/m"
           },
           {
             "label": "Pass Width",
-            "value": "550 - 600 mm Dual-Lane"
+            "value": "550~600 mm"
           },
           {
             "label": "Material",
-            "value": "AISI-304 Stainless Steel"
+            "value": "AISI-304"
           },
           {
             "label": "Power",
-            "value": "120 Watt (24V DC)"
+            "value": "120W (24V)"
           },
           {
-            "label": "Protection",
-            "value": "IP 41 ~ IP 54"
+            "label": "Ingress Protection",
+            "value": "IP 41~IP 54"
           }
         ],
-        "brochureUrl": ""
+        "brochureUrl": "/assets/datasheets/full-height-turnstile-access-control-system.pdf",
+        "downloads": [
+          {
+            "label": "Full Height Turnstile NEP545-2 Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/full-height-turnstile-access-control-system.pdf"
+          }
+        ]
       }
     ]
   },
@@ -7806,1604 +6307,6 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     ]
   },
   {
-    "categorySlug": "pedestrian-gates",
-    "categoryName": "Pedestrian Gates",
-    "division": "Access Control",
-    "divisionSlug": "access-control",
-    "title": "Pedestrian Access Gates - Neptune Automatic | Access Control",
-    "h1": "Pedestrian Access Gates",
-    "tagline": "Optical speed gates, motorized swing flap barriers, and full-height turnstiles tailored for corporate headquarters, metro transit hubs, and high-footfall prestigious lobbies.",
-    "description": "Optical speed gates, motorized swing flap barriers, and full-height turnstiles tailored for corporate headquarters, metro transit hubs, and high-footfall prestigious lobbies.",
-    "heroImage": "/assets/images/product-speed-gates.png",
-    "highlights": [
-      "Brushed SUS304 stainless steel cabinet with tempered glass",
-      "Bi-directional throughput up to 35-40 persons per minute",
-      "Multi-zone infrared anti-tailgating detection sensors",
-      "Emergency fire alarm integration with auto-drop fail-safe",
-      "Full integration with FASTag, RFID UHF, and AI ANPR Cameras",
-      "Manual key override mechanism for zero-downtime during power outage"
-    ],
-    "overviewSpecs": [
-      {
-        "key": "Model Classification",
-        "value": "Neptune Industrial Enterprise Series"
-      },
-      {
-        "key": "Operational Duty Cycle",
-        "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-      },
-      {
-        "key": "Response &amp; Operating Speed",
-        "value": "Microprocessor-Regulated Rapid Actuation"
-      },
-      {
-        "key": "Housing &amp; Chassis Material",
-        "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-      },
-      {
-        "key": "Weather Ingress Protection",
-        "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-      },
-      {
-        "key": "Power Input &amp; Motor Drive",
-        "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-      },
-      {
-        "key": "Control &amp; Telemetry Interfaces",
-        "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-      },
-      {
-        "key": "Safety Sensor Interlocks",
-        "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-      },
-      {
-        "key": "Warranty &amp; Service SLA",
-        "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-      }
-    ],
-    "products": [
-      {
-        "slug": "tripod-turnstiles",
-        "name": "Tripod Turnstiles - NEP 9000",
-        "modelCode": "NAPL-TRIPOD-TUR",
-        "categorySlug": "pedestrian-gates",
-        "categoryName": "Pedestrian Gates",
-        "division": "Access Control",
-        "divisionSlug": "access-control",
-        "tagline": "A pedestrian gate is a type of gate specifically designed for the use of pedestrians. It controls or restricts access to a particular area, allowing people to pass through while preventing unauthorized entry. Pedestrian gates are commonly used in various settings, such as residential properties, parks, commercial buildings, schools, and other public spaces. At Neptune Automatic, we manufacture a wide range of pedestrian gates, designed to provide the highest quality and reliable access control solutions. Our products are engineered to deliver both security and convenience, supported by our commitment to exceptional service. Types of Pedestrian Gates: Tripod Turnstiles Full Height Turnstiles Automatic Speed Gates Retractable Speed Gates Swing Speed Gates",
-        "shortDesc": "A pedestrian gate is a type of gate specifically designed for the use of pedestrians. It controls or restricts access to a particular area, allowing people to pass through while preventing unauthorized entry. Pedestrian gates are commonly used in various settings, such as residential properties, parks, commercial buildings, schools, and other public spaces. At Neptune Automatic, we manufacture a wide range of pedestrian gates, designed to provide the highest quality and reliable access control solutions. Our products are engineered to deliver both security and convenience, supported by our commitment to exceptional service. Types of Pedestrian Gates: Tripod Turnstiles Full Height Turnstiles Automatic Speed Gates Retractable Speed Gates Swing Speed Gates",
-        "description": "Tripod turnstiles are compact and durable access control gates with rotating three-arm mechanisms. They provide controlled entry in high-traffic areas such as stadiums, subway stations, and office buildings, ensuring secure and efficient pedestrian flow. Tripod Turnstiles, also known as Three-Arm Turnstiles, offer a secure way to control pedestrian access to buildings, offices, and public outdoor areas. Whether you are looking to install a Tripod Turnstile or Pedestrian Turnstile to enhance security, maximize space efficiency, or achieve a compact design at your building's entrance, there is a Tripod Turnstile to suit your needs. The NEP-9000 Tripod Turnstile features an elegant and modern design, making it an ideal contactless access control solution for sites that require high aesthetics, compactness, and comfort. It is perfect for premises with strict access restrictions to protect valuable assets or confidential data, or for pathways with high bi-directional traffic.\n\nNote: Customizable options are available upon request.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "NEP-9000"
-          },
-          {
-            "key": "Mechanism",
-            "value": "Motorized/ Non Motorized"
-          },
-          {
-            "key": "Motor /Drive Unit",
-            "value": "24VDC Brushless DC Motor / Servo Motor"
-          },
-          {
-            "key": "Power Supply",
-            "value": "AC 230V (+/- 10%), 50Hz"
-          },
-          {
-            "key": "Power Consumption",
-            "value": "35 Watt"
-          },
-          {
-            "key": "Power Failure",
-            "value": "Fail Safe or Fail Secure"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally Closed)",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally Open)",
-            "value": "Selectable"
-          },
-          {
-            "key": "Opening/Closing Time",
-            "value": "0-2 Sec. Configurable"
-          },
-          {
-            "key": "Hold Time",
-            "value": "1-60 Sec (configurable)"
-          },
-          {
-            "key": "Movement",
-            "value": "Bi-Directional (Programmable)"
-          },
-          {
-            "key": "LED / Visual Indicators",
-            "value": "Available"
-          },
-          {
-            "key": "MCBF (Mean Cycle Between Failure)",
-            "value": "12 Million"
-          },
-          {
-            "key": "MTTR (Mean Time To Repair)",
-            "value": "Less than 30 min"
-          },
-          {
-            "key": "Usages",
-            "value": "Intensive Use (100%)"
-          },
-          {
-            "key": "Communication Interface",
-            "value": "RS485, Dry Contact"
-          },
-          {
-            "key": "Input for Voltage Free Contact",
-            "value": "FIRE, Emergency, Access Control"
-          },
-          {
-            "key": "Housing Material (Standard Housing)",
-            "value": "AISI 304 B rushed or Satin"
-          },
-          {
-            "key": "Housing Material (Optio al)",
-            "value": "AISI 316 or MS (colour option)"
-          },
-          {
-            "key": "Finish",
-            "value": "Brushed SS or Polished"
-          },
-          {
-            "key": "Thickness of Housing Material",
-            "value": "1.2 MM"
-          },
-          {
-            "key": "Ingress Protection",
-            "value": "IP 54"
-          },
-          {
-            "key": "Application",
-            "value": "Indoor / Outdoor"
-          },
-          {
-            "key": "Working Temperature Range",
-            "value": "-25 to +70 Degree C"
-          },
-          {
-            "key": "Relative humidity",
-            "value": "<95% No Condensation"
-          },
-          {
-            "key": "Overall Dimensions of Cabinet",
-            "value": "480*280*980"
-          },
-          {
-            "key": "Passage Width",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "key": "Weight",
-            "value": "65KG"
-          },
-          {
-            "key": "Noise During Operation",
-            "value": "40db"
-          },
-          {
-            "key": "Certification",
-            "value": "CE"
-          },
-          {
-            "key": "Integration Option",
-            "value": "Any Third Party Access Control"
-          },
-          {
-            "key": "Features",
-            "value": "Anti Tailgating, Auto Reset"
-          }
-        ],
-        "images": [
-          "/assets/images/products/untitled-design-47.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 54"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "three-arm-turnstiles",
-        "name": "Tripod Turnstile - NEP 9090",
-        "modelCode": "NAPL-THREE-ARM-",
-        "categorySlug": "pedestrian-gates",
-        "categoryName": "Pedestrian Gates",
-        "division": "Access Control",
-        "divisionSlug": "access-control",
-        "tagline": "Tripod Turnstiles Available in Fully Automatic & Semi Automatic Models.",
-        "shortDesc": "Tripod Turnstiles Available in Fully Automatic & Semi Automatic Models.",
-        "description": "Tripod Turnstiles, or Three-Arm Turnstiles, are efficient solutions for managing pedestrian access and preventing unauthorized entry. With their three rotating arms, these waist-high turnstiles allow one person at a time, making them ideal for secure, crowd-controlled environments like offices, buildings, and public areas. Often used in settings like amusement parks to track entry and exit flow, they are popular for their reliability and space efficiency.\n\nThe NEP 9090 Tripod Turnstile combines modern design with bi-directional motorized operation and a drop-arm function, delivering high-quality access control at an affordable price. Its contactless, compact design is perfect for locations with strict access requirements to safeguard sensitive assets or data.\n\nOur Entry Experts are ready to help you find the right turnstile solution to meet your security and design needs. With the NEP 9090, experience the perfect blend of safety, efficiency, and elegance.\n\nNote: Customizable options are available upon request.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "NEP-9090"
-          },
-          {
-            "key": "Mechanism",
-            "value": "Motorized/ Non Motorized"
-          },
-          {
-            "key": "Motor /Drive Unit",
-            "value": "24VDC Brushless DC Motor / Servo Motor"
-          },
-          {
-            "key": "Power Supply",
-            "value": "AC 230V (+/- 10%), 50Hz"
-          },
-          {
-            "key": "Power Consumption",
-            "value": "35 Watt"
-          },
-          {
-            "key": "Power Failure",
-            "value": "Fail Safe or Fail Secure"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally Closed)",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally Open)",
-            "value": "Selectable"
-          },
-          {
-            "key": "Opening/Closing Time",
-            "value": "0-2 Sec. Configurable"
-          },
-          {
-            "key": "Hold Time",
-            "value": "1-60 Sec (configurable)"
-          },
-          {
-            "key": "Movement",
-            "value": "Bi-Directional (Programmable)"
-          },
-          {
-            "key": "LED / Visual Indicators",
-            "value": "Available"
-          },
-          {
-            "key": "MCBF (Mean Cycle Between Failure)",
-            "value": "12 Million"
-          },
-          {
-            "key": "MTTR (Mean Time To Repair)",
-            "value": "Less than 30 min"
-          },
-          {
-            "key": "Usages",
-            "value": "Intensive Use (100%)"
-          },
-          {
-            "key": "Communication Interface",
-            "value": "RS232 (TCP-IP), RS485, Dry Contact"
-          },
-          {
-            "key": "Input for Voltage Free Contact",
-            "value": "FIRE, Emergency, Access Control"
-          },
-          {
-            "key": "Housing Material (Standard Housing)",
-            "value": "AISI 304 Brushed or Satin"
-          },
-          {
-            "key": "Housing Material (Optio al)",
-            "value": "AISI 316 or MS (colour option)"
-          },
-          {
-            "key": "Finish",
-            "value": "Brushed SS or Polished"
-          },
-          {
-            "key": "Thickness of Housing Material",
-            "value": "1.2 MM"
-          },
-          {
-            "key": "Ingress Protection",
-            "value": "IP 54"
-          },
-          {
-            "key": "Application",
-            "value": "Indoor / Outdoor"
-          },
-          {
-            "key": "Working Temperature Range",
-            "value": "-25 to +70 Degree C"
-          },
-          {
-            "key": "Relative humidity",
-            "value": "<95% No Condensation"
-          },
-          {
-            "key": "Overall Dimensions of Cabinet",
-            "value": "480*280*980"
-          },
-          {
-            "key": "Passage Width",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "key": "Weight",
-            "value": "65KG"
-          },
-          {
-            "key": "Noise During Operation",
-            "value": "40db"
-          },
-          {
-            "key": "Certification",
-            "value": "CE"
-          },
-          {
-            "key": "Integration Option",
-            "value": "Any Third Party Access Control"
-          },
-          {
-            "key": "Features",
-            "value": "Anti Tailgating, Auto Reset"
-          }
-        ],
-        "images": [
-          "/assets/images/products/nep-9090.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 54"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "full-height-turnstile-gate",
-        "name": "Full Height Turnstile NEP 536-1",
-        "modelCode": "NAPL-FULL-HEIGH",
-        "categorySlug": "pedestrian-gates",
-        "categoryName": "Pedestrian Gates",
-        "division": "Access Control",
-        "divisionSlug": "access-control",
-        "tagline": "Full height turnstiles offer maximum security by creating a barrier",
-        "shortDesc": "Full height turnstiles offer maximum security by creating a barrier",
-        "description": "A Full Height Turnstile is a sophisticated high-security access control system designed to provide complete perimeter protection with a floor-to-ceiling rotating barrier that ensures strict single-person entry, effectively preventing tailgating and unauthorized access. This heavy-duty turnstile is built with AISI-304 for reliable outdoor performance and long service life. It seamlessly integrates with RFID, biometric, IC/ID card readers and face recognition systems, enabling accurate and controlled pedestrian movement. Equipped with intelligent features such as anti-tailgating, anti-reverse entry, automatic reset and fail-safe unlocking during power failure for emergency access, it ensures both maximum security and safety compliance.",
-        "features": [
-          "Reasonable and reliable design, low noise, smooth operation, and long service life.",
-          "Includes an automatic unlocking function during power-off states to accommodate fire engine access.",
-          "Equipped with anti-tailing and anti-reverse pass functions.",
-          "Cards can be configured with either \"memory\" or \"non-memory\" functionality.",
-          "Features an automatic reset function: After authorization to open the turnstile, it will lock automatically if the pedestrian does not pass through within the set time period.",
-          "Compatible with IC and ID card readers, face recognition systems, etc.",
-          "Offers two working modes: Normally locked or normally unlocked.",
-          "Supports various working modes, including single-direction or bi-directional card reader functionality."
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "NEP536-1"
-          },
-          {
-            "key": "Input Voltage",
-            "value": "100V ~ 240V AC"
-          },
-          {
-            "key": "Driving Voltage",
-            "value": "24V"
-          },
-          {
-            "key": "Power",
-            "value": "35 Watt"
-          },
-          {
-            "key": "Input Signal",
-            "value": "Dry Contact"
-          },
-          {
-            "key": "Material",
-            "value": "AISI-304"
-          },
-          {
-            "key": "Unlock Time",
-            "value": "0.2 Sec."
-          },
-          {
-            "key": "Environment",
-            "value": "-15 ~ +55 C"
-          },
-          {
-            "key": "Size",
-            "value": "1400 x 1200 x 2250 mm"
-          },
-          {
-            "key": "Pass Rate",
-            "value": "35 p/m"
-          },
-          {
-            "key": "Pass width",
-            "value": "550 mm"
-          },
-          {
-            "key": "Ingress Protection",
-            "value": "IP 41 ~ IP 54"
-          }
-        ],
-        "images": [
-          "/assets/images/products/full-height-turnstile-nep-536-1.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "550 mm"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "0.2 Sec."
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 41 ~ IP 54"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "full-height-security-turnstile",
-        "name": "Full Height Turnstile NEP 536-2",
-        "modelCode": "NAPL-FULL-HEIGH",
-        "categorySlug": "pedestrian-gates",
-        "categoryName": "Pedestrian Gates",
-        "division": "Access Control",
-        "divisionSlug": "access-control",
-        "tagline": "Full-height turnstiles provide superior security by creating a barrier",
-        "shortDesc": "Full-height turnstiles provide superior security by creating a barrier",
-        "description": "Engineered for excellence, the NEP536-2 Full-Height Turnstile by Neptune Automatic is Made in India and crafted for high-security zones like airports, government buildings, and commercial complexes. It features a robust AISI-304 stainless steel body, a smooth 24V DC drive system, and supports bi-directional passage with anti-tailgating and anti-reverse functions. Designed for extreme durability, it unlocks automatically during power failure for safety. Experience reliable, smart access control today!",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "NEP536-2"
-          },
-          {
-            "key": "Input Voltage",
-            "value": "100V ~ 240V AC"
-          },
-          {
-            "key": "Driving Voltage",
-            "value": "24V"
-          },
-          {
-            "key": "Power",
-            "value": "70 Watt"
-          },
-          {
-            "key": "Input Signal",
-            "value": "Dry Contact"
-          },
-          {
-            "key": "Material",
-            "value": "AISI-304"
-          },
-          {
-            "key": "Unlock Time",
-            "value": "0.2 Sec."
-          },
-          {
-            "key": "Environment",
-            "value": "-15 ~ +55 C"
-          },
-          {
-            "key": "Size",
-            "value": "2100 x 1200 x 2250 mm"
-          },
-          {
-            "key": "Pass Rate",
-            "value": "30 p/m"
-          },
-          {
-            "key": "Pass width",
-            "value": "550 mm"
-          },
-          {
-            "key": "Ingress Protection",
-            "value": "IP 41 ~ IP 54"
-          }
-        ],
-        "images": [
-          "/assets/images/products/full-height-turnstile-nep-536-2-1.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "550 mm"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "0.2 Sec."
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 41 ~ IP 54"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "full-height-turnstile",
-        "name": "Full Height Turnstile - NEP 545-1",
-        "modelCode": "NAPL-FULL-HEIGH",
-        "categorySlug": "pedestrian-gates",
-        "categoryName": "Pedestrian Gates",
-        "division": "Access Control",
-        "divisionSlug": "access-control",
-        "tagline": "Full height turnstiles offer maximum security by creating a barrier",
-        "shortDesc": "Full height turnstiles offer maximum security by creating a barrier",
-        "description": "Full height turnstiles offer maximum security by creating a barrier that extends from the floor to the top, preventing unauthorized entry. Commonly found in high-security areas like industrial facilities, prisons, and airports, they ensure controlled access with robust protection.",
-        "features": [
-          "Reasonable and reliable design, low noise, smooth operation and long service life.",
-          "With function of unlocking turnstile automatically under power-off state to meet the need of fire engine access.",
-          "With functions of anti-tailing, anti reverse pass function.",
-          "Cards can be set \"with memory\" or \"without memory\" function.",
-          "With automatic reset function: After obtaining authorization of opening the turnstile, the turnstile will be locked automatically if pedestrian didn't pass the gate at the time set period.",
-          "Compatible with IC, ID card reader and face recognition and etc.",
-          "Two working modes are optional: Normally lock or normally unlock.",
-          "Various available working modes: Single or Bi-directional way card reader."
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "NEP545-1"
-          },
-          {
-            "key": "Input Voltage",
-            "value": "100V 240V AC, 50/60 Hz"
-          },
-          {
-            "key": "Driving Voltage",
-            "value": "24V"
-          },
-          {
-            "key": "Power",
-            "value": "60W"
-          },
-          {
-            "key": "Material",
-            "value": "AISI-304"
-          },
-          {
-            "key": "Speed of locking & unlocking",
-            "value": "Adjustable from 0.5 to 1.5 sec."
-          },
-          {
-            "key": "Environment",
-            "value": "-20 ~+70 C"
-          },
-          {
-            "key": "Available mechanism",
-            "value": "1580x1310x2310 mm"
-          },
-          {
-            "key": "Pass Rate",
-            "value": "35/ Minute"
-          },
-          {
-            "key": "Pass width",
-            "value": "550 ~ 600 mm"
-          },
-          {
-            "key": "Indication lamp",
-            "value": "RGB Light Strip"
-          },
-          {
-            "key": "Ingress Protection",
-            "value": "IP 41 IP 54"
-          }
-        ],
-        "images": [
-          "/assets/images/products/untitled-design-14.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "550 ~ 600 mm"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Adjustable from 0.5 to 1.5 sec."
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 41 IP 54"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "full-height-turnstile-access-control-system",
-        "name": "Full Height Turnstile NEP 545-2",
-        "modelCode": "NAPL-FULL-HEIGH",
-        "categorySlug": "pedestrian-gates",
-        "categoryName": "Pedestrian Gates",
-        "division": "Access Control",
-        "divisionSlug": "access-control",
-        "tagline": "Full height turnstiles offer maximum security by creating a barrier",
-        "shortDesc": "Full height turnstiles offer maximum security by creating a barrier",
-        "description": "Experience seamless access control with the Full Height Turnstile NEP545-2 by Neptune Automatic, proudly made in India. Designed for high-security applications, it offers smooth, noiseless operation, anti-tailgating, and anti-reverse functionality. With dual working modes (normally locked/unlocked) and compatibility with IC/ID cards or facial recognition, it ensures flexible and secure access. Built with durable AISI-304 stainless steel, it operates efficiently in a wide temperature range, making it ideal for airports, offices, and sports complexes.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "NEP545-2"
-          },
-          {
-            "key": "Input Voltage",
-            "value": "100V 240V AC, 50/60 Hz"
-          },
-          {
-            "key": "Driving Voltage",
-            "value": "24V"
-          },
-          {
-            "key": "Power",
-            "value": "120 Watt"
-          },
-          {
-            "key": "Input Signal",
-            "value": "Dry Contact/RS485"
-          },
-          {
-            "key": "Material",
-            "value": "AISI-304"
-          },
-          {
-            "key": "Unlock Time",
-            "value": "Adjustable from 0.5 to 1.5 sec."
-          },
-          {
-            "key": "Environment",
-            "value": "-20 ~ +70 C"
-          },
-          {
-            "key": "Size",
-            "value": "2 400 x 1380 x 2310 mm"
-          },
-          {
-            "key": "Pass Rate",
-            "value": "35 p/m"
-          },
-          {
-            "key": "Pass width",
-            "value": "550 ~ 600 mm"
-          },
-          {
-            "key": "Indication lamp",
-            "value": "RGB light strip"
-          },
-          {
-            "key": "Ingress Protection",
-            "value": "IP 41 ~ IP 54"
-          }
-        ],
-        "images": [
-          "/assets/images/products/full-height-turnstile-nep-545-2.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "550 ~ 600 mm"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Adjustable from 0.5 to 1.5 sec."
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 41 ~ IP 54"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "automatic-speed-gate",
-        "name": "Automatic Speed Gate - ST 303",
-        "modelCode": "NAPL-AUTOMATIC-",
-        "categorySlug": "pedestrian-gates",
-        "categoryName": "Pedestrian Gates",
-        "division": "Access Control",
-        "divisionSlug": "access-control",
-        "tagline": "A good choice for projects with main target to sophisticated design",
-        "shortDesc": "A good choice for projects with main target to sophisticated design",
-        "description": "Speed gates are sleek, modern pedestrian gates designed for fast and seamless entry. Featuring retractable barriers and sensor-based automation, they are ideal for places requiring high throughput, such as corporate offices and transportation hubs. Swing speed gates, also known as swing barriers, operate by swinging open to allow passage when a valid credential is presented. The gate panels pivot around a central point to create an opening for pedestrians. These gates can accommodate wider lanes for wheelchair access and can be designed for either one-way or bi-directional traffic. Swing speed gates are popular in high-traffic areas like metro stations, stadiums, and corporate offices where controlled and seamless access is required.\n\nNote: Customizable options are available upon request.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "ST 303"
-          },
-          {
-            "key": "Type of Flap",
-            "value": "Swing"
-          },
-          {
-            "key": "Mechanism",
-            "value": "Motorized"
-          },
-          {
-            "key": "Motor/ Drive Unit",
-            "value": "24VDC Brushless DC Motor / Servo Motor"
-          },
-          {
-            "key": "Power Supply",
-            "value": "AC 230V (+/- 10%), 50Hz"
-          },
-          {
-            "key": "Power Consumption",
-            "value": "35 Watt"
-          },
-          {
-            "key": "Power Failure",
-            "value": "Fail safe or Fail Secure"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally closed)",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally Open)",
-            "value": "Selectable"
-          },
-          {
-            "key": "Opening/ Closing time",
-            "value": "0.2 Sec (configurable)"
-          },
-          {
-            "key": "Hold Time",
-            "value": "1-60 Sec (configurable)"
-          },
-          {
-            "key": "Movement",
-            "value": "Bi-Directional (Programmable)"
-          },
-          {
-            "key": "LED / Visual Indicators",
-            "value": "Available"
-          },
-          {
-            "key": "MCBF (Mean Cycle Between Failure)",
-            "value": "12 Million"
-          },
-          {
-            "key": "MTTR (Mean time To Repair)",
-            "value": "Less than 30 min"
-          },
-          {
-            "key": "Usages",
-            "value": "Intensive Use (100%)"
-          },
-          {
-            "key": "Communication Interface",
-            "value": "RS232 (TCP-IP), RS485, Dry Contact"
-          },
-          {
-            "key": "Input for Voltage Free Contact",
-            "value": "FIRE, Emergency, Access Control"
-          },
-          {
-            "key": "Infrared Sensors for Monitoring Movement",
-            "value": "10 Sensors"
-          },
-          {
-            "key": "Housing Material (Standard Housing )",
-            "value": "AISI 304 Brushed or Satin"
-          },
-          {
-            "key": "Housing Material (Optional)",
-            "value": "AISI 316 or MS (colour option)"
-          },
-          {
-            "key": "Finish",
-            "value": "Brushed SS or Polished"
-          },
-          {
-            "key": "Thickness of Housing Material",
-            "value": "1.2 MM"
-          },
-          {
-            "key": "Material of Flap",
-            "value": "10 MM Polycarbonate Glass"
-          },
-          {
-            "key": "Ingress Protection",
-            "value": "IP 54"
-          },
-          {
-            "key": "Application",
-            "value": "Indoor/Outdoor"
-          },
-          {
-            "key": "Working Temperature Range",
-            "value": "-25 to +70 Degree C"
-          },
-          {
-            "key": "Relative Humidity",
-            "value": "<95% No Condensation"
-          },
-          {
-            "key": "Overall Dimensions of Cabinet",
-            "value": "1400*185*1020"
-          },
-          {
-            "key": "Passage Width",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "key": "Weight",
-            "value": "65Kg"
-          },
-          {
-            "key": "Noise During Operation",
-            "value": "40 db"
-          },
-          {
-            "key": "Certification",
-            "value": "CE"
-          },
-          {
-            "key": "Top Lid Customization",
-            "value": "Available (Optional)"
-          },
-          {
-            "key": "LED Movement Indicators",
-            "value": "Available (Optional)"
-          },
-          {
-            "key": "Counters",
-            "value": "Available (Optional)"
-          },
-          {
-            "key": "Integration Operations",
-            "value": "Any Third Party Access Control"
-          },
-          {
-            "key": "Features",
-            "value": "Anti-Tailgating, Anti Return, Self Alignment, Wrong way Detection"
-          }
-        ],
-        "images": [
-          "/assets/images/products/speed-gate-st-303.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 54"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "speed-gates-st-600",
-        "name": "Speed Gate ST-600",
-        "modelCode": "ST-600",
-        "categorySlug": "pedestrian-gates",
-        "categoryName": "Pedestrian Gates",
-        "division": "Access Control",
-        "divisionSlug": "access-control",
-        "tagline": "Designed to provide a graceful solution for stylish lobbies",
-        "shortDesc": "Designed to provide a graceful solution for stylish lobbies",
-        "description": "Speed gates are sleek, modern pedestrian gates designed for fast and seamless entry. Featuring retractable barriers and sensor-based automation, they are ideal for places requiring high throughput, such as corporate offices and transportation hubs.\n\nNote: Customizable options are available upon request.",
-        "features": [
-          "With fault self-checking and alarm prompt function, it is convenient for users to maintain and use.",
-          "Fail Safe/Fail Secure mode automatically opens the door when power is off, closes the door automatically when the power is on and give an alarm, which is in compliance with the fire channel regulations.",
-          "The Structure adopts modular design, which is easy to disassemble, easy to inspect, easy to repair and easy to install and maintain.",
-          "Adapting colour LED light design (blue/green/red), makes the gate beautiful, elegant and eye-catching while giving visual indication to the pedestrians for ease and convenience.",
-          "Alarm function: forced entry, wrong- direction, tailgating, time delay.",
-          "Triple anti-pinch function, infrared anti-pinch, mechanical anti-pinch, current detection anti-pinch, triple anti-pinch technology to avoid pinching peoples and objects.",
-          "Automatic reset function. After authorized command, gate opens. If the user does not pass within the specified time, the system will automatically cancel the users permission to pass and the gate will automatically reset and close.",
-          "Fire alarm/ Emergency dedicated integration with fire alarm system, to activate fail safe or fail secure mode."
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "ST 600"
-          },
-          {
-            "key": "Type of Flap",
-            "value": "Swing"
-          },
-          {
-            "key": "Mechanism",
-            "value": "Motorized"
-          },
-          {
-            "key": "Motor/ Drive Unit",
-            "value": "24VDC Brushless DC Motor / Servo Motor"
-          },
-          {
-            "key": "Power Supply",
-            "value": "AC 230V (+/- 10%), 50Hz"
-          },
-          {
-            "key": "Power Consumption",
-            "value": "35 Watt"
-          },
-          {
-            "key": "Power Failure",
-            "value": "Fail safe or Fail Secure"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally closed)",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally Open)",
-            "value": "Selectable"
-          },
-          {
-            "key": "Opening/ Closing time",
-            "value": "0.2 Sec (configurable)"
-          },
-          {
-            "key": "Hold Time",
-            "value": "1-60 Sec (configurable)"
-          },
-          {
-            "key": "Movement",
-            "value": "Bi-Directional (Programmable)"
-          },
-          {
-            "key": "LED / Visual Indicators",
-            "value": "Available"
-          },
-          {
-            "key": "MCBF (Mean Cycle Between Failure)",
-            "value": "12 Million"
-          },
-          {
-            "key": "MTTR (Mean time To Repair)",
-            "value": "Less than 30 min"
-          },
-          {
-            "key": "Usages",
-            "value": "Intensive Use (100%)"
-          },
-          {
-            "key": "Communication Interface",
-            "value": "RS232 (TCP-IP), RS485, Dry Contact"
-          },
-          {
-            "key": "Input for Voltage Free Contact",
-            "value": "FIRE, Emergency, Access Control"
-          },
-          {
-            "key": "Infrared Sensors for Monitoring Movement",
-            "value": "10 Sensors"
-          },
-          {
-            "key": "Housing Material (Standard Housing )",
-            "value": "AISI 304 Brushed or Satin"
-          },
-          {
-            "key": "Housing Material (Optional)",
-            "value": "AISI 316 or MS (colour option)"
-          },
-          {
-            "key": "Finish",
-            "value": "Brushed SS or Polished"
-          },
-          {
-            "key": "Thickness of Housing Material",
-            "value": "1.2 MM"
-          },
-          {
-            "key": "Material of Flap",
-            "value": "10 MM Polycarbonate Glass"
-          },
-          {
-            "key": "Ingress Protection",
-            "value": "IP 54"
-          },
-          {
-            "key": "Application",
-            "value": "Indoor/Outdoor"
-          },
-          {
-            "key": "Working Temperature Range",
-            "value": "-25 to +70 Degree C"
-          },
-          {
-            "key": "Relative Humidity",
-            "value": "<95% No Condensation"
-          },
-          {
-            "key": "Overall Dimensions of Cabinet",
-            "value": "1500*120*980"
-          },
-          {
-            "key": "Passage Width",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "key": "Weight",
-            "value": "65Kg"
-          },
-          {
-            "key": "Noise During Operation",
-            "value": "40 db"
-          },
-          {
-            "key": "Certification",
-            "value": "CE"
-          },
-          {
-            "key": "Top Lid Customization",
-            "value": "Available (Optional)"
-          },
-          {
-            "key": "LED Movement Indicators",
-            "value": "Available (Optional)"
-          },
-          {
-            "key": "Counters",
-            "value": "Available (Optional)"
-          },
-          {
-            "key": "Integration Operations",
-            "value": "Any Third Party Access Control"
-          },
-          {
-            "key": "Features",
-            "value": "Anti-Tailgating, Anti Return, Self Alignment, Wrong way Detection"
-          }
-        ],
-        "images": [
-          "/assets/images/products/untitled-design-46.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 54"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "flap-barrier",
-        "name": "Flap Barrier",
-        "modelCode": "NAPL-FLAP-BARRI",
-        "categorySlug": "pedestrian-gates",
-        "categoryName": "Pedestrian Gates",
-        "division": "Access Control",
-        "divisionSlug": "access-control",
-        "tagline": "A reliable entry port to a territory which requires high level of pedestrian control",
-        "shortDesc": "A reliable entry port to a territory which requires high level of pedestrian control",
-        "description": "DC Brushless Anti-Collision Motor New generation of 24 VDC Brushless Motor gives stable operation, energy saving and high efficiency over 12 Million Open and Close Cycles. High-precision encoder for angle detection and control greatly improve the accuracy of swing arm positioning\n\nVisual Direction Indicators Guides pedestrian access to the current status and guides pedestrians correct and smooth passage. Voice and Light Strobe (Optional)\n\nSuper Powerful CPU Industrial-grade 32-bit ARM processor. Strong processing ability and fast response speed.\n\nProtection Feature Anti- Trailing or Anti Tailgating: Infrared monitoring judgement, trailing alarm prompt. Anti-Reverse Access Function: Automatic closing and generate alarm on reverse traffic detection by infrared. Auto Re-set function: Automatically reset while no passing during identified card reading time, the passengers are prohibited to pass until their specified reading.\n\nAccess Modes Card Reader: Support IC/ID card, NFC card, CPU card, etc. QR / Barcode Reader: Mobile or Paper QR code Face Recognition\n\nIntegrate Multiple Systems Connected with the Smart Card System, Access Control System, Consumer System, Ticketing system, Visitor System, etc.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "SB- 202"
-          },
-          {
-            "key": "Type of Flap",
-            "value": "RETRACTABLE"
-          },
-          {
-            "key": "Mechanism",
-            "value": "Motorized"
-          },
-          {
-            "key": "Motor/ Drive Unit",
-            "value": "24VDC Brushless DC Motor / Servo Motor"
-          },
-          {
-            "key": "Power Supply",
-            "value": "AC 230V (+/- 10%), 50Hz"
-          },
-          {
-            "key": "Power Consumption",
-            "value": "35 Watt"
-          },
-          {
-            "key": "Power Failure",
-            "value": "Fail safe or Fail Secure"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally closed)",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally Open)",
-            "value": "Selectable"
-          },
-          {
-            "key": "Opening/ Closing time",
-            "value": "0.3 Sec (configurable)"
-          },
-          {
-            "key": "Hold Time",
-            "value": "1-60 Sec (configurable)"
-          },
-          {
-            "key": "Movement",
-            "value": "Bi-Directional (Programmable)"
-          },
-          {
-            "key": "LED / Visual Indicators",
-            "value": "Available"
-          },
-          {
-            "key": "MCBF (Mean Cycle Between Failure)",
-            "value": "12 Million"
-          },
-          {
-            "key": "MTTR (Mean time To Repair)",
-            "value": "Less than 30 min"
-          },
-          {
-            "key": "Usages",
-            "value": "Intensive Use (100%)"
-          },
-          {
-            "key": "Communication Interface",
-            "value": "RS232 (TCP-IP), RS485, Dry Contact"
-          },
-          {
-            "key": "Input for Voltage Free Contact",
-            "value": "FIRE, Emergency, Access Control"
-          },
-          {
-            "key": "Infrared Sensors for Monitoring Movement",
-            "value": "10 Sensors"
-          },
-          {
-            "key": "Housing Material (Standard Housing )",
-            "value": "AISI 304 Brushed or Satin"
-          },
-          {
-            "key": "Housing Material (Optional)",
-            "value": "AISI 316 or MS (colour option)"
-          },
-          {
-            "key": "Finish",
-            "value": "Brushed SS or Polished"
-          },
-          {
-            "key": "Thickness of Housing Material",
-            "value": "1.2 MM"
-          },
-          {
-            "key": "Material of Flap",
-            "value": "10 MM Polycarbonate Glass/ PU"
-          },
-          {
-            "key": "Ingress Protection",
-            "value": "IP 5 4"
-          },
-          {
-            "key": "Application",
-            "value": "Indoor/Outdoor"
-          },
-          {
-            "key": "Working Temperature Range",
-            "value": "-25 to +70 Degree C"
-          },
-          {
-            "key": "Relative Humidity",
-            "value": "<95% No Condensation"
-          },
-          {
-            "key": "Overall Dimensions of Cabinet",
-            "value": "1410*300*990"
-          },
-          {
-            "key": "Passage Width",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "key": "Weight",
-            "value": "65Kg"
-          },
-          {
-            "key": "Noise During Operation",
-            "value": "40 db"
-          },
-          {
-            "key": "Certification",
-            "value": "CE"
-          },
-          {
-            "key": "Top Lid Customization",
-            "value": "Available (Optional)"
-          },
-          {
-            "key": "LED Movement Indicators",
-            "value": "Available (Optional)"
-          },
-          {
-            "key": "Counters",
-            "value": "Available (Optional)"
-          },
-          {
-            "key": "Integration Operations",
-            "value": "Any Third Party Access Control"
-          },
-          {
-            "key": "Features",
-            "value": "Anti-Tailgating, Anti Return, Self Alignment, Wrong way Detection"
-          }
-        ],
-        "images": [
-          "/assets/images/products/sb-202-compact.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 5 4"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "flap-barriers-manufacturer",
-        "name": "Flap Barriers Turnstiles",
-        "modelCode": "NAPL-FLAP-BARRI",
-        "categorySlug": "pedestrian-gates",
-        "categoryName": "Pedestrian Gates",
-        "division": "Access Control",
-        "divisionSlug": "access-control",
-        "tagline": "Permits single or dual direction control of pedestrian access",
-        "shortDesc": "Permits single or dual direction control of pedestrian access",
-        "description": "DC Brushless Anti-Collision Motor\n\nThe advanced motor technology used in the SB-202 ensures smooth and stable performance, similar to high-end flap barrier mechanisms known for long-life reliability. New generation 24 VDC Brushless Motor for stable operation, energy saving and high efficiency over 12 million open/close cycles. High-precision encoder for angle detection and control improves retractable arm positioning accuracy.\n\nVisual Direction Indicators\n\nJust like modern flap barrier systems, the SB-202 uses intuitive LED direction indicators to ensure smooth pedestrian movement. Guides pedestrian access based on real-time status. Ensures correct and seamless passage.\n\nSuper Powerful CPU Industrial-grade 32-bit ARM processor. Strong processing capability with fast response speed for high-throughput access control.\n\nProtection Features Anti-Trailing / Anti-Tailgating: Infrared-based detection with alarm prompts, offering security standards similar to premium flap barrier gates.\n\nAnti-Reverse Access: Automatically closes and triggers an alert upon reverse traffic identified by infrared sensors.\n\nAuto Reset Function: Automatically resets if no one passes after card/QR/face authentication. Prevents unauthorized access attempts.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "SB- 202"
-          },
-          {
-            "key": "Type of Flap",
-            "value": "RETRACTABLE"
-          },
-          {
-            "key": "Mechanism",
-            "value": "Motorized"
-          },
-          {
-            "key": "Motor/ Drive Unit",
-            "value": "24VDC Brushless DC Motor / Servo Motor"
-          },
-          {
-            "key": "Power Supply",
-            "value": "AC 230V (+/- 10%), 50Hz"
-          },
-          {
-            "key": "Power Consumption",
-            "value": "35 Watt"
-          },
-          {
-            "key": "Power Failure",
-            "value": "Fail safe or Fail Secure"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally closed)",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "key": "Pass Speed or Throughput (Normally Open)",
-            "value": "Selectable"
-          },
-          {
-            "key": "Opening/ Closing time",
-            "value": "0.3 Sec (configurable)"
-          },
-          {
-            "key": "Hold Time",
-            "value": "1-60 Sec (configurable)"
-          },
-          {
-            "key": "Movement",
-            "value": "Bi-Directional (Programmable)"
-          },
-          {
-            "key": "LED / Visual Indicators",
-            "value": "Available"
-          },
-          {
-            "key": "MCBF (Mean Cycle Between Failure)",
-            "value": "12 Million"
-          },
-          {
-            "key": "MTTR (Mean time To Repair)",
-            "value": "Less than 30 min"
-          },
-          {
-            "key": "Usages",
-            "value": "Intensive Use (100%)"
-          },
-          {
-            "key": "Communication Interface",
-            "value": "RS232 (TCP-IP), RS485, Dry Contact"
-          },
-          {
-            "key": "Input for Voltage Free Contact",
-            "value": "FIRE, Emergency, Access Control"
-          },
-          {
-            "key": "Infrared Sensors for Monitoring Movement",
-            "value": "10 Sensors"
-          },
-          {
-            "key": "Housing Material (Standard Housing )",
-            "value": "AISI 304 Brushed or Satin"
-          },
-          {
-            "key": "Housing Material (Optional)",
-            "value": "AISI 316 or MS (colour option)"
-          },
-          {
-            "key": "Finish",
-            "value": "Brushed SS or Polished"
-          },
-          {
-            "key": "Thickness of Housing Material",
-            "value": "1.2 MM"
-          },
-          {
-            "key": "Material of Flap",
-            "value": "10 MM Polycarbonate Glass/ PU"
-          },
-          {
-            "key": "Ingress Protection",
-            "value": "IP 44"
-          },
-          {
-            "key": "Application",
-            "value": "Indoor/Outdoor"
-          },
-          {
-            "key": "Working Temperature Range",
-            "value": "-25 to +70 Degree C"
-          },
-          {
-            "key": "Relative Humidity",
-            "value": "<95% No Condensation"
-          },
-          {
-            "key": "Overall Dimensions of Cabinet",
-            "value": "1410*300*990"
-          },
-          {
-            "key": "Passage Width",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "key": "Weight",
-            "value": "65Kg"
-          },
-          {
-            "key": "Noise During Operation",
-            "value": "40 db"
-          },
-          {
-            "key": "Certification",
-            "value": "CE"
-          },
-          {
-            "key": "Top Lid Customization",
-            "value": "Available (Optional)"
-          },
-          {
-            "key": "LED Movement Indicators",
-            "value": "Available (Optional)"
-          },
-          {
-            "key": "Counters",
-            "value": "Available (Optional)"
-          },
-          {
-            "key": "Integration Operations",
-            "value": "Any Third Party Access Control"
-          },
-          {
-            "key": "Features",
-            "value": "Anti-Tailgating, Anti Return, Self Alignment, Wrong way Detection"
-          }
-        ],
-        "images": [
-          "/assets/images/products/sb-202-compact.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "550 MM (Standard) / 900 MM (Wide)"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "35~40 Person / Minute (Excluding Card Authentication)"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 44"
-          }
-        ],
-        "brochureUrl": ""
-      }
-    ]
-  },
-  {
     "categorySlug": "hostile-vehicle-mitigation",
     "categoryName": "Hostile Vehicle Mitigation",
     "division": "Access Control",
@@ -9461,232 +6364,263 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     ],
     "products": [
       {
-        "slug": "automatic-bollard",
-        "name": "High Security Automatic Bollard",
-        "modelCode": "NEPTUNE-BOLLARD",
+        "slug": "high-security-automatic-bollard",
+        "name": "Automatic Bollard",
+        "modelCode": "PS-50-KA1",
         "categorySlug": "hostile-vehicle-mitigation",
         "categoryName": "Hostile Vehicle Mitigation",
         "division": "Access Control",
         "divisionSlug": "access-control",
-        "tagline": "PAS 68 / IWA 14-1 / ASTM Crash-Rated Retractable Rising Hydraulic Bollards for Hostile Vehicle Mitigation",
-        "shortDesc": "High security hydraulically controlled retractable rising bollards engineered for Hostile Vehicle Mitigation (HVM), unauthorized wheeled access prevention, and perimeter defense across critical infrastructure.",
-        "description": "Neptune High Security Automatic Bollards are designed for Hostile Vehicle Mitigation (HVM) and heavy-duty vehicular access control. Retracting flush with the roadway to allow authorized vehicular passage and raising rapidly to halt unauthorized intrusion, these crash-rated hydraulic bollards provide impenetrable perimeter defense for embassies, defense sites, airports, data centers, and corporate headquarters.\n\nEngineered with built-in or external hydraulic power packs, Neptune bollards deliver rapid emergency operation (EFO in under 1.5s), high-intensity LED crown warning illumination, and seamless integration with loop detectors, access controllers, FASTag, and traffic signals.",
+        "tagline": "Crash-Tested M30 / K4 Hydraulic Rising Bollard — Stops a 7.5-Ton Truck at 48 km/h (715 kJ) with Zero Penetration.",
+        "shortDesc": "Independently crash-tested to BSI PAS 68:2013 & IWA 14-1:2013 (715 kJ, 0.0 m penetration), Neptune Power Shield Automatic Bollard pairs 2-second Emergency Fast Operation (EFO), 5M-cycle endurance, bio-degradable hydraulic oil, and a 10-year spare parts guarantee.",
+        "description": "Empowering Safety, Transforming Perimeter Standards: Neptune Power Shield Automatic Bollards deliver certified Hostile Vehicle Mitigation (HVM) without restricting pedestrian freedom. A single Power Shield unit has passed full-scale independent physical crash testing (CTS Certificate No. TC-12221-4494-19955-EN) to BSI PAS 68:2013 (V/7500[N2]/48/90:-0.5:0.0) and IWA 14-1:2013 (V/7200[N2A]/48/90:-0.2), equivalent to ASTM F2656-18 M30/K4—arresting a 7,500 kg (7.5-ton) hostile truck at 48 km/h with 715,000 J impact energy and zero vehicle penetration.\n\nBuilt for mission-critical readiness, Power Shield offers four hydraulic drive architectures (Standard External, External with EFO, Built-in Hydraulic, and Built-in with EFO). Smooth 4–6 second daily cycling handles up to 300 full cycles/hour (5 Million MCBF, 25-ton axle load), while optional Emergency Fast Operation (EFO) deploys the 18 mm ASTM A1006 high-tensile cylinder in ~2 seconds—backed by an integrated hydraulic accumulator for power-outage raises and a special key-release manual override.\n\nEngineered with bio-degradable hydraulic oil for eco-safe underground installation, IP67 weatherproofing, and 100% pre-shipment factory testing, Neptune backs every Power Shield bollard with a 10-year spare parts availability guarantee and plug-and-play integration with boom barriers, tyre killers, axle breakers, road blockers, RFID, ANPR, and access control systems.",
         "features": [
-          "Crash-rated impact performance compliant with ASTM F2656, PAS 68, and IWA 14-1 standards",
-          "Rapid emergency fast operation (EFO) deployment in under 1.5 seconds",
-          "IP68 fully submersible hydraulic drive pump and heavy-gauge steel cylinder",
-          "Integrated high-visibility LED crown warning light ring for 24/7 visibility",
-          "Seamless integration with vehicle loops, ANPR cameras, RFID tags, and central BMS",
-          "Manual mechanical release override ensuring reliable lowering during complete power loss"
+          "715 kJ Certified Stopping Power: Single bollard independently crash-tested by CTS to BSI PAS 68:2013 & IWA 14-1:2013 (K4 / M30), halting a 7.5-ton truck at 48 km/h with 0.0 m penetration.",
+          "2-Second Emergency Fast Operation (EFO): Rapid ~2 sec emergency rise (optional) plus hydraulic accumulator reserves for predetermined operations during total power loss.",
+          "5 Million Cycle Heavy-Duty Endurance: Engineered for 300 full cycles/hour intensive use, 25-ton axle load, 30-min MTTR, and IP67 all-weather protection.",
+          "10-Year Spare Parts Guarantee: Factory-tested prior to dispatch with serialized hydraulic pump unit and assured 10-year OEM spare parts availability.",
+          "Eco-Friendly Bio-Degradable Oil: Uses bio-degradable hydraulic fluid to protect surrounding soil and groundwater in sensitive urban and campus installations.",
+          "4 Flexible Drive & Custom Finishes: Available with Inbuilt or External Hydraulic Drive (with/without EFO) in RAL 7021 powder coat or AISI 304/316 INOX satin stainless steel.",
+          "Seamless Security Ecosystem Integration: Interlocks cleanly with remote controllers, card readers, ANPR, boom barriers, tyre killers, axle breakers, and road blockers."
         ],
+        "benefits": [
+          "Zero-penetration M30/K4 perimeter defense certified on a single bollard—reducing lane bollard count and civil cost",
+          "Uninterrupted pedestrian flow when lowered flush with chequered aluminium ground plate",
+          "Accumulator-backed EFO and special key-release manual lowering ensure zero-downtime emergency readiness",
+          "Low lifecycle cost with 5 million MCBF, 30-minute MTTR, and 10-year spare parts guarantee"
+        ],
+        "applications": [
+          "Embassies, Defense & Government Institutions",
+          "Airports, Seaports & Nuclear Power Stations",
+          "Financial Institutions & Business Office Centers",
+          "Hotels, Shopping Centres & Sports Complexes"
+        ],
+        "operatingInfo": "Drive Unit Options: Standard External Hydraulic Drive, External Hydraulic with EFO, Built-in Hydraulic Drive, and Built-in Hydraulic Drive with EFO.\nSafety & Override: Gentle-stop microprocessor deceleration, LED crown with reflective stickers, accumulator-assisted EFO (~2 sec), and special key-release manual lowering.\nPower & Environment: Three-phase 380–415V AC (50–60Hz), 1500W max, IP67 protection, -15°C to +60°C (-25°C to +70°C with heater/cooling fan), bio-degradable hydraulic oil.",
         "specs": [
-          {
-            "key": "Make",
-            "value": "Neptune"
-          },
-          {
-            "key": "Model",
-            "value": "Power Shield Automatic Bollard Series"
-          },
-          {
-            "key": "Drive Mechanism",
-            "value": "Integrated / External Hydraulic Power Pack"
-          },
-          {
-            "key": "Cylinder Diameter",
-            "value": "275 mm / 355 mm"
-          },
-          {
-            "key": "Raised Height",
-            "value": "600 mm / 800 mm / 1000 mm"
-          },
-          {
-            "key": "Rising Time",
-            "value": "2.5 to 3.5 seconds (EFO < 1.5s)"
-          },
-          {
-            "key": "Lowering Time",
-            "value": "2.0 to 2.5 seconds"
-          },
-          {
-            "key": "Crash Rating",
-            "value": "ASTM F2656 M30 / M50, PAS 68 K4 / K12"
-          },
-          {
-            "key": "Ingress Protection",
-            "value": "IP 68 Submersible"
-          },
-          {
-            "key": "Operating Temperature",
-            "value": "-20°C to +60°C"
-          }
+          { "key": "Model", "value": "POWER SHIELD [PS-50-KA1]", "value2": "POWER SHIELD [PS-50-KA1] INOX" },
+          { "key": "Cylinder height from ground", "value": "1000mm / 39.4 inches", "value2": "1000mm / 39.4 inches" },
+          { "key": "Cylinder diameter", "value": "~275mm / 10.8 inches", "value2": "~275mm / 10.8 inches" },
+          { "key": "Cylinder Thickness", "value": "18 mm / 0.71 inches", "value2": "18 mm / 0.71 inches" },
+          { "key": "Cylinder material", "value": "High Tensile carbon steel Grade B (ASTM A1006)", "value2": "High Tensile carbon steel Grade B (ASTM A1006)" },
+          { "key": "Cylinder Finish", "value": "polyester powder paint (Dark grey metallized RAL 7021 or customised)", "value2": "AISI 304 Satin finish AISI 316 (optional)" },
+          { "key": "Cylinder head", "value": "Aluminium", "value2": "Aluminium" },
+          { "key": "Illumination", "value": "LED with Reflective Stickers", "value2": "LED with Reflective Stickers" },
+          { "key": "Axle Load", "value": "25 Ton", "value2": "25 Ton" },
+          { "key": "Max force", "value": "9000 N", "value2": "9000 N" },
+          { "key": "Impact resistance", "value": "715000 J", "value2": "715000 J" },
+          { "key": "Impact Rating Classification", "value": "K4 / M30", "value2": "K4 / M30" },
+          { "key": "MCBF", "value": "5 Million cycles", "value2": "5 Million cycles" },
+          { "key": "Ingress Protection", "value": "IP 67", "value2": "IP 67" },
+          { "key": "Certification", "value": "CE , ISO", "value2": "CE , ISO" },
+          { "key": "Bollard Weight", "value": "530 kg // 1168 pounds (with internal power pack) & 500 kg (with external power pack)", "value2": "530 kg // 1168 pounds (with internal power pack) & 500 kg (with external power pack)" },
+          { "key": "Pit Weight", "value": "200 kg // 463 pounds", "value2": "200 kg // 463 pounds" }
         ],
         "images": [
-          "/assets/images/product-automatic-bollard.png"
+          "/assets/images/products/bollard-234.png"
         ],
         "fastFacts": [
-          {
-            "label": "Raised Height",
-            "value": "800 mm"
-          },
-          {
-            "label": "Cylinder Dia",
-            "value": "275 mm"
-          },
-          {
-            "label": "Rise Speed",
-            "value": "2.5-3.5 sec"
-          },
-          {
-            "label": "Crash Rating",
-            "value": "ASTM M30/M50"
-          },
-          {
-            "label": "Protection",
-            "value": "IP 68"
-          }
+          { "label": "Impact Resistance", "value": "715,000 J" },
+          { "label": "Impact Rating", "value": "K4 / M30" },
+          { "label": "Cylinder Height", "value": "1000 mm / 39.4\"" },
+          { "label": "Cylinder Diameter", "value": "~275 mm / 10.8\"" },
+          { "label": "Cylinder Thickness", "value": "18 mm (ASTM A1006)" },
+          { "label": "Axle Load", "value": "25 Ton" },
+          { "label": "MCBF Endurance", "value": "5 Million Cycles" },
+          { "label": "Protection / Cert", "value": "IP 67 | CE & ISO" }
         ],
-        "brochureUrl": ""
+        "brochureUrl": "/assets/datasheets/automatic-bollard.pdf",
+        "downloads": [
+          {
+            "label": "Automatic Bollard Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/automatic-bollard.pdf"
+          }
+        ]
       },
       {
-        "slug": "automatic-tyre-killer",
-        "name": "Automatic Tyre Killer | Spike Barrier",
-        "modelCode": "NEPTUNE-TK",
+        "slug": "crash-rated-fixed-bollard",
+        "name": "Fixed Bollards",
+        "modelCode": "PS-50-K4-F",
         "categorySlug": "hostile-vehicle-mitigation",
         "categoryName": "Hostile Vehicle Mitigation",
         "division": "Access Control",
         "divisionSlug": "access-control",
-        "tagline": "A Tyre Killer is a high-security vehicle access control device designed to stop unauthorized or hostile vehicles by puncturing their tyres instantly.",
-        "shortDesc": "A Tyre Killer is a high-security vehicle access control device designed to stop unauthorized or hostile vehicles by puncturing their tyres instantly. Deploys sharp AISI-304 stainless steel spikes in 2-3 seconds to deliver effective Hostile Vehicle Mitigation (HVM).",
-        "description": "A Tyre Killer is a high-security vehicle access control device designed to stop unauthorized or hostile vehicles by puncturing their tyres instantly. Typically installed at high-security premises such as airports, defense facilities, railways, and sensitive government buildings, it acts as an effective Hostile Vehicle Mitigation (HVM) tool. When deployed, the sharp steel spikes rise quickly from the ground, making it impossible for any vehicle to proceed without severe tyre damage. Tyre killers are also known as Spike Barriers.\n\nNeptune make Tyre Killer: It is a robust and adaptable security solution built for high-performance and reliability, even under extreme environmental conditions. Engineered with a Built-in Hydraulic Drive Unit, it provides rapid deployment and seamless integration with modern access control systems. Neptune is a trusted manufacturer of Tire Killers and comprehensive security solutions, providing advanced perimeter control for large and sensitive premises. With a focus on performance, integration, and customization, Neptune Make Tyre Killers are the ideal choice for securing critical infrastructures against unauthorized vehicle intrusion.",
+        "tagline": "ISO 22343-1:2023 Crash-Tested Fixed Bollard by Horiba-MIRA — Halts a 7,200 kg Vehicle at 48 km/h with 0.0 m Penetration.",
+        "shortDesc": "Neptune PowerShield PS-50-K4 F Fixed Bollard delivers unmatched strength and architectural elegance. Independently crash-tested by Horiba-MIRA to ISO 22343-1:2023 (≥ 640,000 J, 0.0 m penetration) with a shallow 500 mm foundation and Flat, Slant, or Dome Top finishes.",
+        "description": "Neptune PowerShield PS-50-K4 F Fixed Bollard delivers unmatched strength and architectural style in permanent perimeter defense. Designed to protect against high-velocity hostile vehicle attacks, it is independently crash-tested by Horiba-MIRA and certified to ISO 22343-1:2023 (Bollard V/7200[N2A]/48/90:0.0/10.7)—withstanding a 7,200 kg N2A vehicle at 48 km/h (30 mph) with ≥ 640,000 J impact resistance and ZERO penetration (0.0 m), equivalent to ASTM M30 / DOS K4.\n\nEngineered from 12 mm high-tensile carbon steel (ASTM A1006) with a shallow 500 mm maximum foundation depth, the PS-50-K4 F minimizes excavation clashes with underground utilities while providing maintenance-free 24/7 protection for governmental and commercial institutions, financial hubs, airports, hotels, and sports complexes.\n\nAvailable Architectural Tops & Finishes:\n• Flat Top: Sleek modern silhouette that complements contemporary public and commercial architecture.\n• Slant Top: Angular directional finish creating distinctive visual character.\n• Dome Top: Classic rounded, polished cap suited to both modern and heritage urban environments.",
         "features": [
-          "Blocking Width: Adjustable from 2 to 6 meters to suit different entry points.",
-          "Rapid Response Time: Deploys in just 2–3 seconds for quick action.",
-          "Drive Mechanism: Powered by a robust Built-in Hydraulic Drive Unit.",
-          "Operation Options: Available in Manual or Spring-Loaded configurations.",
-          "Integration Ready: Easily integrates with loop detectors, signal lights, and third-party security systems.",
-          "Customizable Directionality: Supports both Unidirectional and Bidirectional vehicular control.",
-          "Mounting Flexibility: Offered in Flat, Hump, or Shallow mount installations.",
-          "Heavy-Duty Spikes: AISI-304 stainless steel sharp spikes (25 mm diameter, 150-200 mm height at 60°) delivering instant hostile vehicle mitigation (HVM).",
-          "Emergency Operation: Optional manual hand pump and hydraulic accumulator for prolonged power-off operation.",
-          "Rugged Enclosure: Heavy-gauge galvanized steel housing with IP-67 weatherproof rating and 100% continuous duty cycle."
+          "Horiba-MIRA Crash Tested: Certified ISO 22343-1:2023 (Bollard V/7200[N2A]/48/90:0.0/10.7) with ZERO vehicle penetration.",
+          "Massive Kinetic Resistance: Absorbs >= 640,000 J resistance energy stopping a 7.2-ton truck at 48 km/h.",
+          "High-Tensile ASTM A1006 Steel: Heavy 12mm cylinder wall thickness delivering extreme structural integrity.",
+          "Shallow 500mm Foundation Depth: Low excavation footprint minimizes clashes with subterranean utilities and cabling.",
+          "Architectural Head Options: Available in Flat Top, Slant Top, and Dome Top polished head styles.",
+          "Premium Anti-Corrosion Finishes: Hot-dip galvanized standard, with optional custom RAL powder coating or brushed SS sleeves.",
+          "Maintenance-Free Permanent Security: Fixed ground-anchored design providing round-the-clock passive perimeter defense."
         ],
         "specs": [
+          { "key": "Model", "value": "PowerShield PS-50-K4 F" },
+          { "key": "Height From Ground", "value": "1100 mm" },
+          { "key": "Diameter", "value": "220 mm" },
+          { "key": "Max Foundation Depth", "value": "500 mm" },
+          { "key": "Cylinder Wall Thickness", "value": "12 mm" },
+          { "key": "Material", "value": "High tensile carbon steel (ASTM A1006)" },
+          { "key": "Finishes", "value": "Galvanised as standard with branding optional. Can be powder coated to a specified RAL finish or fitted with an aesthetic stainless steel sleeve." },
+          { "key": "Design", "value": "Flat Top, Slant Top & Dome Top" },
+          { "key": "Crash Rating Standards", "value": "ISO 22343-1:2023 (Equivalent to ASTM M30 / DOS K4)" },
+          { "key": "Certification Agency", "value": "Horiba-MIRA" },
+          { "key": "Impact Capability", "value": "7200 kg vehicle at 48 km/h" },
+          { "key": "Performance Rating", "value": "ISO 22343-1:2023 Bollard V/7200[N2A]/48/90:0.0/10.7" },
+          { "key": "Resistance Energy", "value": "≥ 640,000 J" },
+          { "key": "Vehicle Penetration", "value": "0.0 m" },
+          { "key": "Customisation Options", "value": "Height: 800–1200 mm | Diameter: 114 / 141 / 168 / 219 / 273 mm | Wall Thickness: 3–12 mm" }
+        ],
+        "images": [
+          "/assets/images/products/untitled-design-60.png"
+        ],
+        "fastFacts": [
+          { "label": "Crash Standard", "value": "ISO 22343-1:2023" },
+          { "label": "Certification Agency", "value": "Horiba-MIRA" },
+          { "label": "Vehicle Penetration", "value": "0.0 m (Zero Penetration)" },
+          { "label": "Resistance Energy", "value": "≥ 640,000 J" },
+          { "label": "Impact Capability", "value": "7,200 kg @ 48 km/h" },
+          { "label": "Height / Diameter", "value": "1100 mm / 220 mm" },
+          { "label": "Wall Thickness", "value": "12 mm (ASTM A1006)" },
+          { "label": "Max Foundation Depth", "value": "500 mm Shallow Mount" }
+        ],
+        "brochureUrl": "/assets/datasheets/fixed-bollard.pdf",
+        "downloads": [
           {
-            "key": "MAKE",
-            "value": "NEPTUNE"
-          },
-          {
-            "key": "Model",
-            "value": "NEPTUNE-TK"
-          },
-          {
-            "key": "Blocking Spike Diameter",
-            "value": "25 mm"
-          },
-          {
-            "key": "Mechanism",
-            "value": "Electro-Hydraulic"
-          },
-          {
-            "key": "Housing",
-            "value": "Galvanized Steel"
-          },
-          {
-            "key": "Material of spike",
-            "value": "AISI - 304"
-          },
-          {
-            "key": "Power Supply",
-            "value": "415-440V AC, 50-60Hz"
-          },
-          {
-            "key": "Power consumption",
-            "value": "1500 Watt"
-          },
-          {
-            "key": "Height of spike at 60°",
-            "value": "150-200mm"
-          },
-          {
-            "key": "Width",
-            "value": "500mm"
-          },
-          {
-            "key": "Length",
-            "value": "2000-6000 mm"
-          },
-          {
-            "key": "Environment temperature",
-            "value": "-20° C to +70° C"
-          },
-          {
-            "key": "Accessories power supply",
-            "value": "24V DC Max. Current 500 MA"
-          },
-          {
-            "key": "Power off operation",
-            "value": "with accumulator (3 cycle) optional"
-          },
-          {
-            "key": "Prolong power off operation",
-            "value": "Manual hand pump"
-          },
-          {
-            "key": "Opening/Closing Time",
-            "value": "2-3 Sec."
-          },
-          {
-            "key": "Distance Between Spikes",
-            "value": "100-120 mm"
-          },
-          {
-            "key": "Installation Depth",
-            "value": "450mm"
-          },
-          {
-            "key": "MCBF",
-            "value": "10 million operations"
-          },
-          {
-            "key": "Protection",
-            "value": "IP-67"
-          },
-          {
-            "key": "Duty Cycle",
-            "value": "100%"
-          },
-          {
-            "key": "Certification",
-            "value": "CE"
+            "label": "High Security Fixed Bollard Catalogue",
+            "type": "PDF",
+            "url": "/assets/datasheets/fixed-bollard.pdf"
           }
+        ]
+      },
+      {
+        "slug": "flat-top-fixed-bollard",
+        "name": "Flat Top Fixed Bollard",
+        "modelCode": "PS-50-K4-F (Flat Top)",
+        "categorySlug": "premium-high-security-bollards",
+        "categoryName": "Premium High Security Bollards",
+        "division": "Hostile Vehicle Mitigation",
+        "divisionSlug": "hostile-vehicle-mitigation",
+        "tagline": "Sleek modern appearance which fits with modern architecture design seamlessly and complements the harmony and elegance of your public or commercial space.",
+        "shortDesc": "Sleek modern appearance which fits with modern architecture design seamlessly and complements the harmony and elegance of your public or commercial space.",
+        "description": "Sleek modern appearance which fits with modern architecture design seamlessly and complements the harmony and elegance of your public or commercial space.",
+        "features": [],
+        "specs": [],
+        "images": [
+          "/assets/images/products/flat-top-fixed-bollard.png"
+        ],
+        "fastFacts": [],
+        "listingOnly": true
+      },
+      {
+        "slug": "slant-top-fixed-bollard",
+        "name": "Slant Top Fixed Bollard",
+        "modelCode": "PS-50-K4-F (Slant Top)",
+        "categorySlug": "premium-high-security-bollards",
+        "categoryName": "Premium High Security Bollards",
+        "division": "Hostile Vehicle Mitigation",
+        "divisionSlug": "hostile-vehicle-mitigation",
+        "tagline": "A slant top gives an angular finish with a distinctive directional visual effect, creating contemporary character for both functional and decorative bollard applications.",
+        "shortDesc": "A slant top gives an angular finish with a distinctive directional visual effect, creating contemporary character for both functional and decorative bollard applications.",
+        "description": "A slant top gives an angular finish with a distinctive directional visual effect, creating contemporary character for both functional and decorative bollard applications.",
+        "features": [],
+        "specs": [],
+        "images": [
+          "/assets/images/products/slant-top-fixed-bollard.png"
+        ],
+        "fastFacts": [],
+        "listingOnly": true
+      },
+      {
+        "slug": "dome-top-fixed-bollard",
+        "name": "Dome Top Fixed Bollard",
+        "modelCode": "PS-50-K4-F (Dome Top)",
+        "categorySlug": "premium-high-security-bollards",
+        "categoryName": "Premium High Security Bollards",
+        "division": "Hostile Vehicle Mitigation",
+        "divisionSlug": "hostile-vehicle-mitigation",
+        "tagline": "It is a rounded, polished cap, a dome top, which emulates a time tested, elegant look that fits both modern architectural designs and more classic urban environments.",
+        "shortDesc": "It is a rounded, polished cap, a dome top, which emulates a time tested, elegant look that fits both modern architectural designs and more classic urban environments.",
+        "description": "It is a rounded, polished cap, a dome top, which emulates a time tested, elegant look that fits both modern architectural designs and more classic urban environments.",
+        "features": [],
+        "specs": [],
+        "images": [
+          "/assets/images/products/dome-top-fixed-bollard.png"
+        ],
+        "fastFacts": [],
+        "listingOnly": true
+      },
+      {
+        "slug": "hydraulic-electro-mechanical-tyre-killer",
+        "name": "Hydraulic/Electro-Mechanical Tyre Killer",
+        "modelCode": "NTK Series",
+        "categorySlug": "hostile-vehicle-mitigation",
+        "categoryName": "Hostile Vehicle Mitigation",
+        "division": "Access Control",
+        "divisionSlug": "access-control",
+        "tagline": "Active 2-Way Electro-Hydraulic Tyre Killer (NTK Series) — 1–2s Rapid Spike Deployment, 50-Ton Load Capacity & 10M Operations.",
+        "shortDesc": "Engineered for high-security Hostile Vehicle Mitigation, the Neptune NTK Series Tyre Killer deploys 25 mm AISI 304 hollow-core steel spikes in 1–2 seconds to deflate tyres safely without explosion, backed by IP68 protection, 50-ton axle load, and 300-hour salt-spray resistance.",
+        "description": "Neptune NTK Series Automatic Tyre Killer is an active 2-way 90-degree electro-hydraulic spike barrier engineered to halt unauthorized or forced vehicle entry at high-security perimeters including government institutions, airports, financial hubs, commercial campuses, and defense facilities.\n\nFeaturing hardened AISI 304 stainless steel hollow-core spikes (25 mm thick, 120–200 mm above ground), the NTK Series deflates invading tyres rapidly without triggering explosive tyre bursts. Available in flat-top configurations (up to 6 m, 2000–7000 mm length) and curved hump-top models (up to 3 m), it delivers whisper-quiet hydraulic actuation in 1 to 2 seconds with a 100% continuous duty cycle.\n\nIts waterproof microprocessor control cabinet integrates an inbuilt dual-channel loop detector, photocell human-safety interlock, adjustable electronic force (0–50 levels), programmable time-delay arming (up to 4.1 min), and optional TCP/IP + secured Wi-Fi connectivity—rated to 50-ton vehicle loads, IP68 sealing, 10 million operations MTBF, and 300-hour salt-spray corrosion resistance.",
+        "features": [
+          "1–2 Second Electro-Hydraulic Deployment: Active 2-way 90-degree spikes actuate smoothly with 100% continuous duty cycle.",
+          "Hollow-Core Anti-Burst AISI 304 Spikes: 25 mm hardened steel spikes (120–200 mm height, 100–120 mm pitch) deflate tyres safely without tyre explosion.",
+          "50-Ton Heavy Vehicle Load & IP68 Sealing: Built with zinc/galvanized mild steel RAL-coated housing, 300-hour salt-spray tested, and -20°C to +70°C operation.",
+          "10 Million Operations MTBF: Engineered for long-term reliability with CE certification and Physical Crash Report.",
+          "Smart Microprocessor Control Electronics: Inbuilt dual-channel loop detector, photocell safety sensor, 0–50 force levels, and optional TCP/IP + secured Wi-Fi.",
+          "Flat & Hump Mount Options: Flat-top spans up to 6 m (2000–7000 mm total range) and curved hump-top units up to 3 m.",
+          "Blackout & Emergency Readiness: Optional 3-cycle hydraulic accumulator, manual key release/hand pump, and fire/threat emergency override."
+        ],
+        "specs": [
+          { "key": "Make", "value": "NEPTUNE" },
+          { "key": "Model", "value": "NTK Series" },
+          { "key": "System type", "value": "Active 2-Way spikes 90 degree" },
+          { "key": "Mechanism", "value": "Electro-Hydraulic" },
+          { "key": "Speed", "value": "1 to 2 Second" },
+          { "key": "Height Of Spike above the ground", "value": "120 mm to 200 mm" },
+          { "key": "Thickness of spikes", "value": "25 mm" },
+          { "key": "Spike to spike distance", "value": "100 to 120mm" },
+          { "key": "Installation Depth", "value": "450 mm" },
+          { "key": "Width", "value": "500 mm" },
+          { "key": "Length", "value": "2000 to 7000 mm" },
+          { "key": "Safety Devices & Protection", "value": "Safety against vehicle: Loop detector & Safety against human: Photocell Sensor" },
+          { "key": "MTBF", "value": "10 Million operations" },
+          { "key": "Power Supply", "value": "415-440V AC, 50-60 Hz" },
+          { "key": "Duty Cycle", "value": "100%" },
+          { "key": "Operation Temperature", "value": "-20°C to +70°C" },
+          { "key": "Automatic Operations", "value": "Push Button, Remote Control & Access Control" },
+          { "key": "Power Off Operations", "value": "with Accumulator -3 Cycles (Optional)" },
+          { "key": "Power Failure Mode", "value": "Manual Key Release/Manual Hydraulic Hand Pump" },
+          { "key": "TCP/IP + WIFI card", "value": "TCP/ IP Card + Secured WIFI operation provision (Optional)" },
+          { "key": "Housing", "value": "Zinc/Galvanized mild steel body with RAL Coating with anti-corrosion treatment, Spikes are made of stainless steel AISI 304 or Better" },
+          { "key": "Anti-Corrosion Test", "value": "Salt Spray test done for 300 Hours and found no corrosion." },
+          { "key": "Protection", "value": "IP 68" },
+          { "key": "Vehicle Load", "value": "50 Ton" },
+          { "key": "Certification", "value": "CE & Physical Crash Report" }
         ],
         "images": [
           "/assets/images/products/tyer-killer.png"
         ],
         "fastFacts": [
-          {
-            "label": "Spike Height",
-            "value": "150 - 200 mm"
-          },
-          {
-            "label": "Blocking Width",
-            "value": "2,000 - 6,000 mm"
-          },
-          {
-            "label": "Mechanism",
-            "value": "Electro-Hydraulic"
-          },
-          {
-            "label": "Spike Material",
-            "value": "AISI-304 (25mm)"
-          },
-          {
-            "label": "Response Time",
-            "value": "2 - 3 Seconds"
-          }
+          { "label": "Deployment Speed", "value": "1 to 2 Seconds" },
+          { "label": "Vehicle Load", "value": "50 Ton" },
+          { "label": "Spike Height / Dia", "value": "120–200 mm / 25 mm" },
+          { "label": "Blocking Length", "value": "2000 to 7000 mm" },
+          { "label": "MTBF Endurance", "value": "10 Million Operations" },
+          { "label": "Protection Rating", "value": "IP 68" },
+          { "label": "Anti-Corrosion", "value": "300 Hrs Salt Spray Tested" },
+          { "label": "Certification", "value": "CE & Physical Crash Report" }
         ],
-        "brochureUrl": ""
+        "brochureUrl": "/assets/datasheets/automatic-tyre-killer.pdf",
+        "downloads": [
+          {
+            "label": "Tyre Killer Technical Datasheet",
+            "type": "PDF",
+            "url": "/assets/datasheets/automatic-tyre-killer.pdf"
+          }
+        ]
       },
       {
         "slug": "axle-breaker",
@@ -11323,1789 +8257,6 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     ]
   },
   {
-    "categorySlug": "vehicular-access-control-solution",
-    "categoryName": "Vehicular Access Control Solution",
-    "division": "Parking",
-    "divisionSlug": "parking",
-    "title": "Vehicular Access Control Solutions - Neptune Automatic | Parking",
-    "h1": "Vehicular Access Control Solutions",
-    "tagline": "Cloud-managed vehicular access control tailored for residential high-rises and corporate tech parks with whitelist ANPR, visitor pre-booking, and mobile app gate pass.",
-    "description": "Cloud-managed vehicular access control tailored for residential high-rises and corporate tech parks with whitelist ANPR, visitor pre-booking, and mobile app gate pass.",
-    "heroImage": "/assets/images/product-vehicular-access-solution.jpg",
-    "highlights": [
-      "Resident and corporate employee automated vehicle whitelist",
-      "Visitor pre-registration with digital QR gate entry pass",
-      "Anti-passback lane enforcement preventing card sharing",
-      "Detailed vehicle audit logs, time-in-lot, and security alerts",
-      "Full integration with FASTag, RFID UHF, and AI ANPR Cameras",
-      "Manual key override mechanism for zero-downtime during power outage"
-    ],
-    "overviewSpecs": [
-      {
-        "key": "Model Classification",
-        "value": "Neptune Industrial Enterprise Series"
-      },
-      {
-        "key": "Operational Duty Cycle",
-        "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-      },
-      {
-        "key": "Response &amp; Operating Speed",
-        "value": "Microprocessor-Regulated Rapid Actuation"
-      },
-      {
-        "key": "Housing &amp; Chassis Material",
-        "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-      },
-      {
-        "key": "Weather Ingress Protection",
-        "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-      },
-      {
-        "key": "Power Input &amp; Motor Drive",
-        "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-      },
-      {
-        "key": "Control &amp; Telemetry Interfaces",
-        "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-      },
-      {
-        "key": "Safety Sensor Interlocks",
-        "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-      },
-      {
-        "key": "Warranty &amp; Service SLA",
-        "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-      }
-    ],
-    "products": [
-      {
-        "slug": "automatic-boom-barrier",
-        "name": "Automatic Boom Barriers ( Access Automation )",
-        "modelCode": "NAPL-AUTOMATIC-",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Automatic boom barriers from Neptune Automatic for secure and reliable vehicle access control across commercial, industrial, residential and parking areas....",
-        "description": "Automatic boom barriers from Neptune Automatic for secure and reliable vehicle access control across commercial, industrial, residential and parking areas.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/2-1.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "automatic-bollards",
-        "name": "Automatic Bollards: Advanced High-Security Access Solutions",
-        "modelCode": "NAPL-AUTOMATIC-",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Leading Automatic Bollards Manufacturer & Supplier offering Traffic, K4 & K12 bollards for secure vehicle access and perimeter protection....",
-        "description": "Leading Automatic Bollards Manufacturer & Supplier offering Traffic, K4 & K12 bollards for secure vehicle access and perimeter protection.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/bollard-234.png.webp"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "crash-rated-barrier",
-        "name": "Crash Rated Drop Arm Barrier",
-        "modelCode": "NAPL-CRASH-RATE",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "NEPTUNE Crash Rated Boom Barriers are designed to protect sensitive areas that require high level of security. Cutting edge internal hydraulic power pack of NCR...",
-        "description": "NEPTUNE Crash Rated Boom Barriers are designed to protect sensitive areas that require high level of security. Cutting edge internal hydraulic power pack of NCRB Series provides silent and smooth operation with ease of installation and maintenance. The product is engineered to withstand high impact forces by destroying the front suspension system of the hostile vehicle. In cooperation with an accredited crash test laboratory, the product is certified from ARAI for Crash Rating ASTM 2656-18 M30-P1.\n\nNCRB K4-3 Crash Rated Boom Barrier for upto 3 Meter NCRB K4-4 Crash Rated Boom Barrier for upto 4 Meter NCRB K4-5 Crash Rated Boom Barrier for upto 5 Meter NCRB K4-6 Crash Rated Boom Barrier for upto 6 Meter",
-        "features": [
-          "Reliable Hydraulic Power Drive Unit",
-          "Certified: ASTM 2656-18 M30- P1 equivalent to K4 Crash Certification Standards to stop 7.2 Ton vehicle traveling at 50 km/h (30 MPH).",
-          "100% Duty Cycle",
-          "Wide Range of Accessories and Safety Features",
-          "Best in Class Operation Speed",
-          "15 Year Corrosion Protection"
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "SPECIFICATIONS"
-          },
-          {
-            "key": "Arm width",
-            "value": "3000 – 6000 mm"
-          },
-          {
-            "key": "Weight (approximately)",
-            "value": "1100-1600 kg"
-          },
-          {
-            "key": "Drive Unit",
-            "value": "Electro -Hydraulic"
-          },
-          {
-            "key": "Environmental durability",
-            "value": "Shot blast, hot zinc sprayed (galvanised), primed and finished with a final coat of polyurethane paint. This process also provides a 15-year corrosion protection system for exterior, industrial polluted inland sites to BS5493, 1977 (Revised 1984). Alternative finishes also available on request."
-          },
-          {
-            "key": "Structure",
-            "value": "Heavy Duty"
-          },
-          {
-            "key": "Type of Steel",
-            "value": "S235/RAEX250-Quality 37 minimum or FE 360 ( Galvanised)"
-          },
-          {
-            "key": "Red/Green LED traffic light (Optional)",
-            "value": "Available with steel post 2 meter height and electrostatically powder coated"
-          },
-          {
-            "key": "Hinges",
-            "value": "Heavy duty hardened and or stainless steel AISI 303 Quality for hydraulic cylinder connections and moving part of barrier"
-          },
-          {
-            "key": "Bearing",
-            "value": "Bronze"
-          },
-          {
-            "key": "Power",
-            "value": "380V-420V. 3 Phase"
-          },
-          {
-            "key": "Current Composition",
-            "value": "6~8 Amp ere"
-          },
-          {
-            "key": "Power Failure Option",
-            "value": "Manual Hand Pump"
-          },
-          {
-            "key": "Raise lower time",
-            "value": "4~6 Seconds, Depending upon length & Configuration"
-          },
-          {
-            "key": "Electronic Motion Adjustment",
-            "value": "1 ~ 20 Levels"
-          },
-          {
-            "key": "Duty Cycle",
-            "value": "100% (for intensive use frequency)"
-          },
-          {
-            "key": "Desktop Button",
-            "value": "Raise, lower, emergency stop, key operated"
-          },
-          {
-            "key": "Extra I/O at the PCB",
-            "value": "Enough I/O’s to connect any card reader, extra override keyboard etc. later on"
-          },
-          {
-            "key": "Limit Switch",
-            "value": "Available to sense the position of the barrier"
-          },
-          {
-            "key": "Loop detector (optional)",
-            "value": "For Vehicle Safety"
-          },
-          {
-            "key": "Power back-up system options",
-            "value": "DC motor and batteries, UPS"
-          },
-          {
-            "key": "Cabinet",
-            "value": "IP 66 with continuous ventilation"
-          },
-          {
-            "key": "Motor Power",
-            "value": "1500 Watt (4 mtr) & 2000 W (5 mtr& 6 mtr), 1500 rpm"
-          },
-          {
-            "key": "Certification",
-            "value": "CE Approved, ISO"
-          },
-          {
-            "key": "Environmental conditions",
-            "value": "-20 to +65°C, 95% Humidity"
-          }
-        ],
-        "images": [
-          "/assets/images/products/crash-barrier.png.webp"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "3000 – 6000 mm"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "4~6 Seconds, Depending upon length & Configuration"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% (for intensive use frequency)"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "strong-arm-barrier",
-        "name": "Strong Arm Barrier",
-        "modelCode": "NAPL-STRONG-ARM",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Strong Arm Barrier designed to withstand minor impact of vehicle. Mechanical structure and its boom arm made strong enough to withstand adverse environment cond...",
-        "description": "Strong Arm Barrier designed to withstand minor impact of vehicle. Mechanical structure and its boom arm made strong enough to withstand adverse environment condition and impact of low intensity. This is suitable to use in all weather condition and areas for security vehicle traffic control. The Strong Arm Barrier of up to 5m is suitable for heavy continuous traffic. The barrier is designed with strong heavy arm an intermediate solution of normal traffic barrier and crash rated barrier.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "SPECIFICATIONS"
-          },
-          {
-            "key": "Model",
-            "value": "Strong Arm Barrier"
-          },
-          {
-            "key": "Drive",
-            "value": "Hydraulic"
-          },
-          {
-            "key": "Use Frequency",
-            "value": "Intensive"
-          },
-          {
-            "key": "Max. Boom Length",
-            "value": "5 Mtr."
-          },
-          {
-            "key": "Power Supply",
-            "value": "380-440 VAC 3 Phase"
-          },
-          {
-            "key": "Absorbed Power",
-            "value": "750 Wa tt"
-          },
-          {
-            "key": "Boom Material",
-            "value": "Composite Material"
-          },
-          {
-            "key": "Working Temperature",
-            "value": "-10 ° C to +60 ° C"
-          },
-          {
-            "key": "Protection",
-            "value": "IP-55"
-          },
-          {
-            "key": "Open/Close Time",
-            "value": "3-6 Sec."
-          },
-          {
-            "key": "Work Time",
-            "value": "Programmable (0-4 min.)"
-          },
-          {
-            "key": "Pause Time",
-            "value": "Programmable (0-4 min.)"
-          },
-          {
-            "key": "Rapid Connector",
-            "value": "5 Pin for Remote Receiver"
-          },
-          {
-            "key": "Operating Logic",
-            "value": "Automatic Parking, Semi- Automatic Parking, condo etc."
-          },
-          {
-            "key": "Optional Accessories",
-            "value": "Photocell, traffic light, Flashing light, Buzzer, Induction loop etc."
-          },
-          {
-            "key": "Certification",
-            "value": "CE"
-          }
-        ],
-        "images": [
-          "/assets/images/products/strong-arm-barrier.png.webp"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "5 Mtr."
-          },
-          {
-            "label": "Opening Speed",
-            "value": "3-6 Sec."
-          },
-          {
-            "label": "Duty Rating",
-            "value": "Intensive"
-          },
-          {
-            "label": "Protection",
-            "value": "IP-55"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "swing-gate-operators",
-        "name": "Swing Gate Automation",
-        "modelCode": "NAPL-SWING-GATE",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Automatic gate opening system, Automatic gate system is a style choice for you and your property. An automatic gate opener makes your life more comfortable, eas...",
-        "description": "Automatic gate opening system, Automatic gate system is a style choice for you and your property. An automatic gate opener makes your life more comfortable, easy and beautiful.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/390.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "sliding-gate-operators",
-        "name": "Sliding Gate Automation",
-        "modelCode": "NAPL-SLIDING-GA",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Sliding Gate Motors and Gate Operators are one of the salient products of Neptune automatic. This is a key manufacturing product from the house of Neptune....",
-        "description": "Sliding Gate Motors and Gate Operators are one of the salient products of Neptune automatic. This is a key manufacturing product from the house of Neptune.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/c720.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "automatic-rolling-shutters",
-        "name": "Automatic Rolling Shutters",
-        "modelCode": "NAPL-AUTOMATIC-",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "We are the Manufacturer and supplier of the Automatic Rolling Shutters, Automatic Shutters, Rolling Shutters, sound proof doors residential, industrial and comm...",
-        "description": "We are the Manufacturer and supplier of the Automatic Rolling Shutters, Automatic Shutters, Rolling Shutters, sound proof doors residential, industrial and commercial use.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/tm45-1.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "uhf-reader-rfid-long-range",
-        "name": "UHF Reader - RFID Long Range",
-        "modelCode": "NAPL-UHF-READER",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "UHF readers and tags offer long range vehicle identification using the latest UHF RFID technology and it reads vehicle information from long distance....",
-        "description": "UHF readers and tags offer long range vehicle identification using the latest UHF RFID technology and it reads vehicle information from long distance.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/aaaa-1.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "proximity-readers",
-        "name": "Smart Card Readers",
-        "modelCode": "NAPL-PROXIMITY-",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Smart Card Readers engineered by Neptune Automatic for high reliability, enterprise security, and 24/7 continuous operation across industrial and commercial fac...",
-        "description": "Smart Card Readers engineered by Neptune Automatic for high reliability, enterprise security, and 24/7 continuous operation across industrial and commercial facilities.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/smart-card-reader-rfid-and-nfc.jpg.webp"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "safety-devices",
-        "name": "Safety Devices",
-        "modelCode": "NAPL-SAFETY-DEV",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Safety Devices engineered by Neptune Automatic for high reliability, enterprise security, and 24/7 continuous operation across industrial and commercial facilit...",
-        "description": "Safety Devices engineered by Neptune Automatic for high reliability, enterprise security, and 24/7 continuous operation across industrial and commercial facilities.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/photocell.jpg.webp"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "simple-pulse-generators",
-        "name": "Simple Pulse Generator",
-        "modelCode": "NAPL-SIMPLE-PUL",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Neptune Automatic is the leading manufacturers of automatic K4 Bollard, retractable bollards and security bollards in India....",
-        "description": "Neptune Automatic is the leading manufacturers of automatic K4 Bollard, retractable bollards and security bollards in India.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/untitled-design-7.png.webp"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "electronic-pulse-generators",
-        "name": "Electronic Pulse Generator",
-        "modelCode": "NAPL-ELECTRONIC",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Neptune Automatic is the leading manufacturers of automatic K4 Bollard, retractable bollards and security bollards in India....",
-        "description": "Neptune Automatic is the leading manufacturers of automatic K4 Bollard, retractable bollards and security bollards in India.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/untitled-design-9.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "electric-gate-locks",
-        "name": "Gate Locks",
-        "modelCode": "NAPL-ELECTRIC-G",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Neptune Automatic is the leading manufacturers of automatic K4 Bollard, retractable bollards and security bollards in India....",
-        "description": "Neptune Automatic is the leading manufacturers of automatic K4 Bollard, retractable bollards and security bollards in India.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/electric-locks.png.webp"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "traffic-signal-lights-flashing-lights",
-        "name": "Traffic Lights",
-        "modelCode": "NAPL-TRAFFIC-SI",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Neptune Automatic is the leading manufacturers of automatic K4 Bollard, retractable bollards and security bollards in India....",
-        "description": "Neptune Automatic is the leading manufacturers of automatic K4 Bollard, retractable bollards and security bollards in India.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/untitled-design-10.png.webp"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "push-button",
-        "name": "Miscellaneous",
-        "modelCode": "NAPL-PUSH-BUTTO",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Miscellaneous engineered by Neptune Automatic for high reliability, enterprise security, and 24/7 continuous operation across industrial and commercial faciliti...",
-        "description": "Miscellaneous engineered by Neptune Automatic for high reliability, enterprise security, and 24/7 continuous operation across industrial and commercial facilities.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/product-simple-pulse-gen.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "crash-rated-barrier-1",
-        "name": "Crash Rated Drop Arm Barrier",
-        "modelCode": "NAPL-CRASH-RATE",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "NEPTUNE Crash Rated Boom Barriers are designed to protect sensitive areas that require high level of security. Cutting edge internal hydraulic power pack of NCR...",
-        "description": "NEPTUNE Crash Rated Boom Barriers are designed to protect sensitive areas that require high level of security. Cutting edge internal hydraulic power pack of NCRB Series provides silent and smooth operation with ease of installation and maintenance. The product is engineered to withstand high impact forces by destroying the front suspension system of the hostile vehicle. In cooperation with an accredited crash test laboratory, the product is certified from ARAI for Crash Rating ASTM 2656-18 M30-P1.\n\nNCRB K4-3 Crash Rated Boom Barrier for upto 3 Meter NCRB K4-4 Crash Rated Boom Barrier for upto 4 Meter NCRB K4-5 Crash Rated Boom Barrier for upto 5 Meter NCRB K4-6 Crash Rated Boom Barrier for upto 6 Meter",
-        "features": [
-          "Reliable Hydraulic Power Drive Unit",
-          "Certified: ASTM 2656-18 M30- P1 equivalent to K4 Crash Certification Standards to stop 7.2 Ton vehicle traveling at 50 km/h (30 MPH).",
-          "100% Duty Cycle",
-          "Wide Range of Accessories and Safety Features",
-          "Best in Class Operation Speed",
-          "15 Year Corrosion Protection"
-        ],
-        "specs": [
-          {
-            "key": "Make",
-            "value": "SPECIFICATIONS"
-          },
-          {
-            "key": "Arm width",
-            "value": "3000 – 6000 mm"
-          },
-          {
-            "key": "Weight (approximately)",
-            "value": "1100-1600 kg"
-          },
-          {
-            "key": "Drive Unit",
-            "value": "Electro -Hydraulic"
-          },
-          {
-            "key": "Environmental durability",
-            "value": "Shot blast, hot zinc sprayed (galvanised), primed and finished with a final coat of polyurethane paint. This process also provides a 15-year corrosion protection system for exterior, industrial polluted inland sites to BS5493, 1977 (Revised 1984). Alternative finishes also available on request."
-          },
-          {
-            "key": "Structure",
-            "value": "Heavy Duty"
-          },
-          {
-            "key": "Type of Steel",
-            "value": "S235/RAEX250-Quality 37 minimum or FE 360 ( Galvanised)"
-          },
-          {
-            "key": "Red/Green LED traffic light (Optional)",
-            "value": "Available with steel post 2 meter height and electrostatically powder coated"
-          },
-          {
-            "key": "Hinges",
-            "value": "Heavy duty hardened and or stainless steel AISI 303 Quality for hydraulic cylinder connections and moving part of barrier"
-          },
-          {
-            "key": "Bearing",
-            "value": "Bronze"
-          },
-          {
-            "key": "Power",
-            "value": "380V-420V. 3 Phase"
-          },
-          {
-            "key": "Current Composition",
-            "value": "6~8 Amp ere"
-          },
-          {
-            "key": "Power Failure Option",
-            "value": "Manual Hand Pump"
-          },
-          {
-            "key": "Raise lower time",
-            "value": "4~6 Seconds, Depending upon length & Configuration"
-          },
-          {
-            "key": "Electronic Motion Adjustment",
-            "value": "1 ~ 20 Levels"
-          },
-          {
-            "key": "Duty Cycle",
-            "value": "100% (for intensive use frequency)"
-          },
-          {
-            "key": "Desktop Button",
-            "value": "Raise, lower, emergency stop, key operated"
-          },
-          {
-            "key": "Extra I/O at the PCB",
-            "value": "Enough I/O’s to connect any card reader, extra override keyboard etc. later on"
-          },
-          {
-            "key": "Limit Switch",
-            "value": "Available to sense the position of the barrier"
-          },
-          {
-            "key": "Loop detector (optional)",
-            "value": "For Vehicle Safety"
-          },
-          {
-            "key": "Power back-up system options",
-            "value": "DC motor and batteries, UPS"
-          },
-          {
-            "key": "Cabinet",
-            "value": "IP 66 with continuous ventilation"
-          },
-          {
-            "key": "Motor Power",
-            "value": "1500 Watt (4 mtr) & 2000 W (5 mtr& 6 mtr), 1500 rpm"
-          },
-          {
-            "key": "Certification",
-            "value": "CE Approved, ISO"
-          },
-          {
-            "key": "Environmental conditions",
-            "value": "-20 to +65°C, 95% Humidity"
-          }
-        ],
-        "images": [
-          "/assets/images/products/crash-barrier.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "3000 – 6000 mm"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "4~6 Seconds, Depending upon length & Configuration"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% (for intensive use frequency)"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "tyre-killer",
-        "name": "Automatic Tyre Killer | Spike Barrier",
-        "modelCode": "NEPTUNE-TK",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "A Tyre Killer is a high-security vehicle access control device designed to stop unauthorized or hostile vehicles by puncturing their tyres instantly.",
-        "shortDesc": "A Tyre Killer is a high-security vehicle access control device designed to stop unauthorized or hostile vehicles by puncturing their tyres instantly. Deploys sharp AISI-304 stainless steel spikes in 2-3 seconds to deliver effective Hostile Vehicle Mitigation (HVM).",
-        "description": "A Tyre Killer is a high-security vehicle access control device designed to stop unauthorized or hostile vehicles by puncturing their tyres instantly. Typically installed at high-security premises such as airports, defense facilities, railways, and sensitive government buildings, it acts as an effective Hostile Vehicle Mitigation (HVM) tool. When deployed, the sharp steel spikes rise quickly from the ground, making it impossible for any vehicle to proceed without severe tyre damage. Tyre killers are also known as Spike Barriers.\n\nNeptune make Tyre Killer: It is a robust and adaptable security solution built for high-performance and reliability, even under extreme environmental conditions. Engineered with a Built-in Hydraulic Drive Unit, it provides rapid deployment and seamless integration with modern access control systems. Neptune is a trusted manufacturer of Tire Killers and comprehensive security solutions, providing advanced perimeter control for large and sensitive premises. With a focus on performance, integration, and customization, Neptune Make Tyre Killers are the ideal choice for securing critical infrastructures against unauthorized vehicle intrusion.",
-        "features": [
-          "Blocking Width: Adjustable from 2 to 6 meters to suit different entry points.",
-          "Rapid Response Time: Deploys in just 2–3 seconds for quick action.",
-          "Drive Mechanism: Powered by a robust Built-in Hydraulic Drive Unit.",
-          "Operation Options: Available in Manual or Spring-Loaded configurations.",
-          "Integration Ready: Easily integrates with loop detectors, signal lights, and third-party security systems.",
-          "Customizable Directionality: Supports both Unidirectional and Bidirectional vehicular control.",
-          "Mounting Flexibility: Offered in Flat, Hump, or Shallow mount installations.",
-          "Heavy-Duty Spikes: AISI-304 stainless steel sharp spikes (25 mm diameter, 150-200 mm height at 60°) delivering instant hostile vehicle mitigation (HVM).",
-          "Emergency Operation: Optional manual hand pump and hydraulic accumulator for prolonged power-off operation.",
-          "Rugged Enclosure: Heavy-gauge galvanized steel housing with IP-67 weatherproof rating and 100% continuous duty cycle."
-        ],
-        "specs": [
-          {
-            "key": "MAKE",
-            "value": "NEPTUNE"
-          },
-          {
-            "key": "Model",
-            "value": "NEPTUNE-TK"
-          },
-          {
-            "key": "Blocking Spike Diameter",
-            "value": "25 mm"
-          },
-          {
-            "key": "Mechanism",
-            "value": "Electro-Hydraulic"
-          },
-          {
-            "key": "Housing",
-            "value": "Galvanized Steel"
-          },
-          {
-            "key": "Material of spike",
-            "value": "AISI - 304"
-          },
-          {
-            "key": "Power Supply",
-            "value": "415-440V AC, 50-60Hz"
-          },
-          {
-            "key": "Power consumption",
-            "value": "1500 Watt"
-          },
-          {
-            "key": "Height of spike at 60°",
-            "value": "150-200mm"
-          },
-          {
-            "key": "Width",
-            "value": "500mm"
-          },
-          {
-            "key": "Length",
-            "value": "2000-6000 mm"
-          },
-          {
-            "key": "Environment temperature",
-            "value": "-20° C to +70° C"
-          },
-          {
-            "key": "Accessories power supply",
-            "value": "24V DC Max. Current 500 MA"
-          },
-          {
-            "key": "Power off operation",
-            "value": "with accumulator (3 cycle) optional"
-          },
-          {
-            "key": "Prolong power off operation",
-            "value": "Manual hand pump"
-          },
-          {
-            "key": "Opening/Closing Time",
-            "value": "2-3 Sec."
-          },
-          {
-            "key": "Distance Between Spikes",
-            "value": "100-120 mm"
-          },
-          {
-            "key": "Installation Depth",
-            "value": "450mm"
-          },
-          {
-            "key": "MCBF",
-            "value": "10 million operations"
-          },
-          {
-            "key": "Protection",
-            "value": "IP-67"
-          },
-          {
-            "key": "Duty Cycle",
-            "value": "100%"
-          },
-          {
-            "key": "Certification",
-            "value": "CE"
-          }
-        ],
-        "images": [
-          "/assets/images/products/tyer-killer.png"
-        ],
-        "fastFacts": [
-          {
-            "label": "Spike Height",
-            "value": "150 - 200 mm"
-          },
-          {
-            "label": "Blocking Width",
-            "value": "2,000 - 6,000 mm"
-          },
-          {
-            "label": "Mechanism",
-            "value": "Electro-Hydraulic"
-          },
-          {
-            "label": "Spike Material",
-            "value": "AISI-304 (25mm)"
-          },
-          {
-            "label": "Response Time",
-            "value": "2 - 3 Seconds"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "door-sliding-swing-operators",
-        "name": "Swing/Slide Door Operators",
-        "modelCode": "NAPL-DOOR-SLIDI",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "Swing/Slide Door Operators engineered by Neptune Automatic for high reliability, enterprise security, and 24/7 continuous operation across industrial and commer...",
-        "description": "Swing/Slide Door Operators engineered by Neptune Automatic for high reliability, enterprise security, and 24/7 continuous operation across industrial and commercial facilities.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/product-sliding-gate-operator.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      },
-      {
-        "slug": "uhf-reader-rfid-long-range-1",
-        "name": "UHF Reader – RFID Long Range",
-        "modelCode": "NAPL-UHF-READER",
-        "categorySlug": "vehicular-access-control-solution",
-        "categoryName": "Vehicular Access Control Solution",
-        "division": "Parking",
-        "divisionSlug": "parking",
-        "tagline": "Vehicular Access Control Solution • Industrial Heavy-Duty Series",
-        "shortDesc": "UHF readers and tags offer long range vehicle identification using the latest UHF RFID technology and it reads vehicle information from long distance....",
-        "description": "UHF readers and tags offer long range vehicle identification using the latest UHF RFID technology and it reads vehicle information from long distance.",
-        "features": [
-          "Industrial-grade motor and kinematics engineered for high cycle life",
-          "Anti-crush safety logic with instant reverse on obstacle detection",
-          "Heavy-gauge galvanized steel cabinet treated with corrosion-resistant primer",
-          "Native compatibility with FASTag, RFID, UHF, barcode, and license plate recognition",
-          "Lockable cabinet door with internal manual mechanical release handle"
-        ],
-        "specs": [
-          {
-            "key": "Model Classification",
-            "value": "Neptune Industrial Enterprise Series"
-          },
-          {
-            "key": "Operational Duty Cycle",
-            "value": "100% Continuous 24/7 Heavy Commercial / Industrial"
-          },
-          {
-            "key": "Response &amp; Operating Speed",
-            "value": "Microprocessor-Regulated Rapid Actuation"
-          },
-          {
-            "key": "Housing &amp; Chassis Material",
-            "value": "High-Tensile Cold Rolled Steel with Epoxy Powder Coating / Optional SS304"
-          },
-          {
-            "key": "Weather Ingress Protection",
-            "value": "IP54 / IP65 / IP67 Weatherproof Rated"
-          },
-          {
-            "key": "Power Input &amp; Motor Drive",
-            "value": "220V AC &plusmn; 10%, 50Hz / 24V Brushless High-Torque DC"
-          },
-          {
-            "key": "Control &amp; Telemetry Interfaces",
-            "value": "Dry Contact Relay, RS485, Wiegand 26/34, Ethernet TCP/IP"
-          },
-          {
-            "key": "Safety Sensor Interlocks",
-            "value": "Vehicle Loop Detectors, Anti-Crush Photocell Beams, Optical Edges"
-          },
-          {
-            "key": "Warranty &amp; Service SLA",
-            "value": "2-Year Comprehensive Warranty &amp; Pan-India On-Site Support"
-          }
-        ],
-        "images": [
-          "/assets/images/products/aaaa-1.jpg"
-        ],
-        "fastFacts": [
-          {
-            "label": "Span / Size",
-            "value": "Up to 5 Meters"
-          },
-          {
-            "label": "Opening Speed",
-            "value": "Fast Actuation"
-          },
-          {
-            "label": "Duty Rating",
-            "value": "100% Continuous"
-          },
-          {
-            "label": "Protection",
-            "value": "IP55 / IP65"
-          }
-        ],
-        "brochureUrl": ""
-      }
-    ]
-  },
-  {
     "categorySlug": "safety-devices",
     "categoryName": "Safety Devices",
     "division": "Accessories",
@@ -14360,41 +9511,11 @@ const CATEGORY_ALIASES: Record<
     h1: 'Sliding Motor',
     title: 'Sliding Motor — Heavy-Duty Sliding & Cantilever Motors | Neptune Automatic',
   },
-  'gate-motor': {
-    targetSlug: 'sliding-gate-operators',
-    categoryName: 'Sliding Motor',
-    h1: 'Sliding Motor',
-    title: 'Sliding Motor — Heavy-Duty Sliding & Cantilever Motors | Neptune Automatic',
-  },
-  'swing-motor': {
-    targetSlug: 'swing-gate-operators',
-    categoryName: 'Swing Motor',
-    h1: 'Swing Motor',
-    title: 'Swing Motor — Electromechanical & Hydraulic Swing Gate Motors | Neptune Automatic',
-  },
-  'SwingBarriers': {
-    targetSlug: 'swing-barriers',
-    categoryName: 'Swing Barriers',
-    h1: 'Swing Barriers',
-    title: 'Swing Barriers — Architectural Optical Speed Gates | Neptune Automatic',
-  },
   'vehicular-access-control': {
     targetSlug: 'hostile-vehicle-mitigation',
     categoryName: 'Hostile Vehicle Mitigation',
     h1: 'Hostile Vehicle Mitigation',
     title: 'Hostile Vehicle Mitigation - Neptune Automatic | Access Control',
-  },
-  'parking-management-system': {
-    targetSlug: 'parking-management-solutions',
-    categoryName: 'Parking Management Solutions',
-    h1: 'Parking Management Solutions',
-    title: 'Parking Management Solutions | Neptune Automatic',
-  },
-  'traffic-signal-lights-flashing-lights': {
-    targetSlug: 'signal-and-flashing-lights',
-    categoryName: 'Traffic Signal Lights',
-    h1: 'Traffic Lights',
-    title: 'Traffic Lights - Neptune Automatic | Accessories',
   },
 };
 
@@ -14422,8 +9543,11 @@ export function getProductBySlugs(categorySlug: string, productSlug: string): { 
   const category = getCategoryBySlug(categorySlug);
   if (!category) return undefined;
   let normalizedProductSlug = productSlug;
-  if (productSlug === 'tyre-killer') normalizedProductSlug = 'automatic-tyre-killer';
-  if (productSlug === 'bollard') normalizedProductSlug = 'automatic-bollard';
+  if (productSlug === 'tyre-killer' || productSlug === 'automatic-tyre-killer') normalizedProductSlug = 'hydraulic-electro-mechanical-tyre-killer';
+  if (categorySlug === 'flap-barrier' && productSlug === 'flap-barrier') normalizedProductSlug = 'automatic-speed-blade-asb-202';
+  if (categorySlug === 'flap-barrier' && productSlug === 'flap-barriers-manufacturer') normalizedProductSlug = 'compact-automatic-speed-blade-sb-202';
+  if (categorySlug === 'swing-barriers' && productSlug === 'automatic-speed-gate') normalizedProductSlug = 'automatic-speed-gate-st-303';
+  if (categorySlug === 'swing-barriers' && productSlug === 'speed-gates-st-600') normalizedProductSlug = 'automatic-speed-gates-st-600';
   let product = category.products.find(p => p.slug === normalizedProductSlug || p.slug === productSlug);
   if (!product && categorySlug === 'crash-rated-barrier' && (productSlug === 'crash-rated-drop-arm-barrier' || productSlug === 'crash-rated-barrier' || productSlug.startsWith('ncrb-k4-'))) {
     product = category.products[0];
@@ -14456,8 +9580,8 @@ export interface ParentCategory {
 
 export const PARENT_CATEGORIES: ParentCategory[] = [
   {
-    slug: 'pedestrian-gates',
-    name: 'Pedestrian Gates',
+    slug: 'pedestrian-entrance-control',
+    name: 'Pedestrian Entrance Control',
     title: 'Pedestrian Access Gates & Entrance Control Systems | Neptune Automatic',
     h1: 'Pedestrian Entrance Control & Security Gates',
     tagline: 'High-throughput optical speed gates, motorized flap barriers, rugged tripod turnstiles, and anti-climb full-height security turnstiles engineered for prestigious lobbies and critical perimeters.',
@@ -14554,27 +9678,26 @@ export const PARENT_CATEGORIES: ParentCategory[] = [
   {
     slug: 'access-automation',
     name: 'Access Automation',
-    title: 'Access Automation Systems — Boom Barriers, Bollards & Motors | Neptune Automatic',
+    title: 'Access Automation Systems — Boom Barriers, Gate Motors & RFID | Neptune Automatic',
     h1: 'Access Automation Systems',
-    tagline: 'Sensor-controlled vehicular access systems, high-speed boom barriers, crash-rated automatic bollards, drop-arm barriers, and heavy-duty gate motors engineered for 100% continuous duty.',
-    description: 'Neptune Automatic is India’s premier pioneer in access automation hardware. Combining FAAC European engineering excellence with heavy-duty indigenous durability, our automation division delivers high-reliability boom barriers, hostile vehicle mitigation bollards, and high-torque gate & swing motors for critical infrastructure, toll highways, airports, corporate headquarters, and industrial facilities.',
+    tagline: 'Sensor-controlled vehicular access systems, high-speed boom barriers, strong arm barriers, heavy-duty gate motors, and UHF RFID readers engineered for 100% continuous duty.',
+    description: 'Neptune Automatic is India’s premier pioneer in access automation hardware. Combining FAAC European engineering excellence with heavy-duty indigenous durability, our automation division delivers high-reliability boom barriers, strong arm barriers, high-torque gate & swing motors, and long-range UHF RFID readers for critical infrastructure, toll highways, airports, corporate headquarters, and industrial facilities.',
     heroImage: '/assets/images/slide2-boom-barrier.webp',
     stats: [
       { label: 'Product Categories', value: '4 Divisions' },
       { label: 'Engineered Models', value: '25+ Systems' },
       { label: 'Operational Duty', value: '100% Continuous' },
-      { label: 'Impact Security', value: 'ASTM / PAS Certified' },
+      { label: 'Ingress Protection', value: 'IP54 / IP67 Rated' },
     ],
     highlights: [
-      'High-speed brushless DC & electro-hydraulic drives with opening times down to 0.9 seconds',
-      'Crash-rated security bollards and drop-arm barriers certified to halt 7.5-ton trucks at 80 km/h',
+      'High-speed brushless DC & electro-hydraulic boom barriers with opening times down to 0.9 seconds',
       'Heavy-duty commercial & industrial Sliding Motors and Swing Motors capable of moving gates up to 4,000 kg',
       'Seamless multi-protocol integration with FASTag, RFID UHF, ANPR cameras, and building management systems',
       'Engineered with IP55 to IP67 weatherproof enclosures with thermal protection and manual key release overrides'
     ],
     applications: [
       { title: 'Toll Plazas & Expressways', desc: 'Ultra-fast, million-cycle barriers synchronized with NHAI FASTag electronic toll collection.' },
-      { title: 'Defense & Government Facilities', desc: 'Hostile Vehicle Mitigation (HVM) crash-rated bollards and anti-ram barriers protecting critical perimeters.' },
+      { title: 'Defense & Government Facilities', desc: 'High-duty perimeter barriers and long-range UHF vehicle access readers protecting critical perimeters.' },
       { title: 'Logistics Parks & Seaports', desc: 'Industrial cantilever Sliding Motors and sliding operators built for continuous multi-shift freight operations.' },
       { title: 'Commercial Campuses & IT Parks', desc: 'Aesthetic, quiet-operating barrier systems and Swing Motors for architectural campuses.' }
     ],
@@ -14583,40 +9706,6 @@ export const PARENT_CATEGORIES: ParentCategory[] = [
       'strong-arm-barrier',
       'gate-motors',
       'uhf-reader-rfid-long-range'
-    ]
-  },
-  {
-    slug: 'access-control',
-    name: 'Access Control',
-    title: 'Access Control Systems — Long-Range UHF, Smart Card Readers & Speed Gates | Neptune Automatic',
-    h1: 'Access Control Solutions',
-    tagline: 'Comprehensive identity verification infrastructure: long-range UHF RFID readers, multi-credential contactless proximity readers, optical pedestrian speed gates, and automated vehicular gate controllers.',
-    description: 'Neptune Automatic’s Access Control division delivers seamless, frictionless credential verification for both pedestrians and vehicles. From high-throughput optical turnstiles in corporate lobbies to hands-free 12-meter UHF readers for executive fleets, our networked controllers guarantee impenetrable perimeter security with enterprise software integration.',
-    heroImage: '/assets/images/slide3-bollards.webp',
-    stats: [
-      { label: 'Product Categories', value: '4 Divisions' },
-      { label: 'Engineered Models', value: '14+ Systems' },
-      { label: 'UHF Read Range', value: 'Up to 12 Meters' },
-      { label: 'Card Protocols', value: 'Mifare, DESFire, OSDP' },
-    ],
-    highlights: [
-      'Hands-free Long-Range UHF vehicle identification readers with up to 12-meter detection distance and encrypted frequency hopping',
-      'Next-generation optical speed gates and tripod turnstiles offering 35+ persons/min throughput with anti-tailgating sensors',
-      'Universal contactless smart card and mobile NFC/BLE readers supporting Wiegand, RS-485, and OSDP v2 secure channel communication',
-      'Modular multi-lane vehicular access controllers supporting integrated loop logic, traffic light sequencing, and ANPR whitelisting',
-      'Fail-safe emergency breakaway releases and fire alarm system interconnectivity for life safety compliance'
-    ],
-    applications: [
-      { title: 'Corporate Headquarters & Tech Parks', desc: 'Architectural brushed stainless steel speed gates with frictionless touchless employee access.' },
-      { title: 'Gated Residential Communities', desc: 'Long-range RFID windshield tags for seamless, queue-free resident vehicle entry.' },
-      { title: 'Data Centers & Critical Infrastructure', desc: 'Multi-factor authentication turnstiles with anti-passback and biometric verification.' },
-      { title: 'Transit Terminals & Airports', desc: 'Heavy-throughput automated pedestrian gates handling continuous passenger volumes.' }
-    ],
-    categorySlugs: [
-      'uhf-reader-rfid-long-range',
-      'proximity-readers',
-      'pedestrian-gates',
-      'hostile-vehicle-mitigation'
     ]
   },
   {
@@ -14697,3 +9786,4 @@ export function getParentCategoryBySlug(slug: string): ParentCategory | undefine
 export function getAllParentCategories(): ParentCategory[] {
   return PARENT_CATEGORIES;
 }
+

@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { BlogPost, getRelatedBlogPosts } from '@/data/blogsData';
 import { useModal } from '@/context/ModalContext';
+import BlogCommentsSection from './BlogCommentsSection';
 
 interface Props {
   post: BlogPost;
@@ -227,7 +228,7 @@ export default function BlogDetailView({ post }: Props) {
             {/* Article Main Title (Left Aligned) */}
             <h1
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h1-size)',
                 fontWeight: 800,
                 lineHeight: 1.25,
@@ -419,7 +420,8 @@ export default function BlogDetailView({ post }: Props) {
                 padding: '1.25rem 1.5rem',
                 marginBottom: '2.5rem',
                 fontSize: '1.1rem',
-                lineHeight: 1.7,
+                letterSpacing: 'var(--cds-body-02-letter-spacing, 0)',
+                lineHeight: 'var(--cds-body-02-line-height, 1.5)',
                 color: '#1E293B',
                 fontWeight: 500,
                 textAlign: 'left',
@@ -462,7 +464,7 @@ export default function BlogDetailView({ post }: Props) {
                 </span>
                 <h3
                   style={{
-                    fontFamily: "'Lexend', sans-serif",
+                    fontFamily: "'IBM Plex Sans', sans-serif",
                     fontSize: '1.15rem',
                     fontWeight: 800,
                     color: 'var(--color-logo-blue, #01358b)',
@@ -473,7 +475,7 @@ export default function BlogDetailView({ post }: Props) {
                 </h3>
               </div>
 
-              <ul style={{ margin: 0, paddingLeft: '1.5rem', color: '#475569', fontSize: '0.92rem', lineHeight: 1.75 }}>
+              <ul style={{ margin: 0, paddingLeft: '1.5rem', color: '#475569', fontSize: '0.92rem', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)' }}>
                 {(post.keyTakeaways && post.keyTakeaways.length > 0 ? post.keyTakeaways : DEFAULT_KEY_TAKEAWAYS).map((item, idx) => (
                   <li key={idx} style={{ marginBottom: '0.35rem' }}>{item}</li>
                 ))}
@@ -494,40 +496,65 @@ export default function BlogDetailView({ post }: Props) {
                 textAlign: 'left',
               }}
             >
-              <div
-                style={{
-                  width: '56px',
-                  height: '56px',
-                  borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #01358B 0%, #D32628 100%)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#FFFFFF',
-                  fontWeight: 800,
-                  fontSize: '1.25rem',
-                  flexShrink: 0,
-                }}
-              >
-                NA
-              </div>
-              <div>
-                <h4 style={{ fontFamily: "'Lexend', sans-serif", fontSize: '1rem', fontWeight: 800, color: '#1E293B', margin: '0 0 0.35rem 0' }}>
-                  Written by {post.author || 'Neptune Editorial'}
+              {post.authorProfile?.photoUrl ? (
+                <img
+                  src={post.authorProfile.photoUrl}
+                  alt={post.authorProfile.displayName}
+                  style={{ width: '64px', height: '64px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '2px solid #E2E8F0' }}
+                />
+              ) : (
+                <div
+                  style={{
+                    width: '56px',
+                    height: '56px',
+                    borderRadius: '50%',
+                    background: 'linear-gradient(135deg, #01358B 0%, #D32628 100%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#FFFFFF',
+                    fontWeight: 800,
+                    fontSize: '1.25rem',
+                    flexShrink: 0,
+                  }}
+                >
+                  {(post.authorProfile?.displayName || post.author || 'NA')
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((w) => w[0]?.toUpperCase() || '')
+                    .join('') || 'NA'}
+                </div>
+              )}
+              <div style={{ flex: 1 }}>
+                <h4 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '1rem', fontWeight: 800, color: '#1E293B', margin: '0 0 0.2rem 0' }}>
+                  Written by{' '}
+                  {post.authorProfile?.slug ? (
+                    <Link href={`/author/${post.authorProfile.slug}/`} style={{ color: '#01358b', textDecoration: 'none' }}>
+                      {post.authorProfile.displayName}
+                    </Link>
+                  ) : (
+                    post.author || 'Neptune Editorial'
+                  )}
                 </h4>
-                <p style={{ fontSize: '0.875rem', color: '#64748B', lineHeight: 1.6, margin: 0 }}>
-                  Authored by Neptune Automatic&apos;s senior access control engineers and systems architects. NAPL has designed and deployed automated security perimeters and FASTag smart parking lanes for international airports, military installations, and top enterprise campuses across India.
+                {post.authorProfile?.designation && (
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#01358b', marginBottom: '0.35rem' }}>
+                    {post.authorProfile.designation}
+                  </div>
+                )}
+                <p style={{ fontSize: '0.875rem', color: '#000000', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', margin: 0 }}>
+                  {post.authorProfile?.shortBio ||
+                    'Authored by Neptune Automatic’s senior access control engineers and systems architects. NAPL has designed and deployed automated security perimeters and FASTag smart parking lanes for international airports, military installations, and top enterprise campuses across India.'}
                 </p>
               </div>
             </div>
-          </div>
 
             {/* Related Articles Section */}
             {relatedPosts.length > 0 && (
               <section style={{ marginBottom: '3.5rem', textAlign: 'left' }}>
                 <h3
                   style={{
-                    fontFamily: "'Lexend', sans-serif",
+                    fontFamily: "'IBM Plex Sans', sans-serif",
                     fontSize: '1.35rem',
                     fontWeight: 800,
                     color: 'var(--color-logo-blue, #01358b)',
@@ -585,7 +612,7 @@ export default function BlogDetailView({ post }: Props) {
                             </div>
                             <h4
                               style={{
-                                fontFamily: "'Lexend', sans-serif",
+                                fontFamily: "'IBM Plex Sans', sans-serif",
                                 fontSize: '0.92rem',
                                 fontWeight: 800,
                                 color: 'var(--color-logo-blue, #01358b)',
@@ -614,6 +641,11 @@ export default function BlogDetailView({ post }: Props) {
                 </div>
               </section>
             )}
+
+            </div>
+
+            {/* Dynamic Visitor Comments & Moderation Section */}
+            <BlogCommentsSection postSlug={post.slug} />
           </main>
 
           {/* =====================================================================
@@ -694,7 +726,7 @@ export default function BlogDetailView({ post }: Props) {
                   <h5 style={{ margin: '0 0 0.25rem 0', color: '#166534', fontWeight: 800, fontSize: '0.9rem' }}>
                     Subscription Confirmed!
                   </h5>
-                  <p style={{ margin: 0, fontSize: '0.78rem', color: '#166534', lineHeight: 1.4 }}>
+                  <p style={{ margin: 0, fontSize: '0.78rem', color: '#166534', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)' }}>
                     Thank you for subscribing to Neptune Automatic Insights.
                   </p>
                 </div>
@@ -757,7 +789,7 @@ export default function BlogDetailView({ post }: Props) {
             <h2
               className="force-white-heading"
               style={{
-                fontFamily: "'Lexend', sans-serif",
+                fontFamily: "'IBM Plex Sans', sans-serif",
                 fontSize: 'var(--site-h2-size)',
                 fontWeight: 800,
                 lineHeight: 1.25,
@@ -769,7 +801,7 @@ export default function BlogDetailView({ post }: Props) {
             >
               Discuss Your Facility Architecture with Neptune Engineers
             </h2>
-            <p style={{ fontSize: '0.95rem', color: '#CBD5E1', lineHeight: 1.6, margin: 0, textAlign: 'left' }}>
+            <p style={{ fontSize: '0.95rem', color: '#CBD5E1', letterSpacing: 'var(--cds-body-02-letter-spacing, 0)', lineHeight: 'var(--cds-body-02-line-height, 1.5)', margin: 0, textAlign: 'left' }}>
               Speak with certified systems specialists regarding lane geometry, hostile vehicle mitigation bollards, automated boom barrier cycles, or custom FASTag parking integrations.
             </p>
           </div>

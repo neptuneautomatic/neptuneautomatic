@@ -9,7 +9,6 @@ export default function WhyChooseUs() {
       <div className="layout-container">
         <div className="section-header scroll-reveal">
           <div className="section-header-left">
-            <span className="section-eyebrow">Why Neptune Automatic?</span>
             <h2 className="section-title">
               Why Choose<br />Neptune Automatic
             </h2>
@@ -20,21 +19,19 @@ export default function WhyChooseUs() {
         </div>
 
         <div className="why-neptune-grid reveal-stagger">
-          {/* 1. Exceptional Market Expertise */}
+          {/* 1. Market Experience */}
           <div className="why-feature-card">
             <div className="feature-icon-box">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
               </svg>
             </div>
-            <h4 className="feature-title">Exceptional Market Expertise</h4>
-            <span className="feature-subtitle-tag">Market Experts in Security &amp; Access Automation</span>
             <p className="feature-text">
               For over 20 years, Neptune Automatic has been a trusted name in Boom Barriers, entrance automation, and Parking Management Systems across India.
             </p>
           </div>
 
-          {/* 2. Unified Work Approach */}
+          {/* 2. Connected Culture */}
           <div className="why-feature-card">
             <div className="feature-icon-box">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -44,14 +41,12 @@ export default function WhyChooseUs() {
                 <path d="M16 3.13a4 4 0 0 1 0 7.75" />
               </svg>
             </div>
-            <h4 className="feature-title">Unified Work Approach</h4>
-            <span className="feature-subtitle-tag">We Understand That Every Need is Unique</span>
             <p className="feature-text">
               Staying connected and communicative is a large part of our work culture. Our representatives will be in touch with you at every stage of the project, keeping account holders informed and up to date of latest developments.
             </p>
           </div>
 
-          {/* 3. Quality Assurance Guaranteed */}
+          {/* 3. Custom-Built Standards */}
           <div className="why-feature-card">
             <div className="feature-icon-box">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -59,14 +54,12 @@ export default function WhyChooseUs() {
                 <polyline points="9 12 11 14 15 10" />
               </svg>
             </div>
-            <h4 className="feature-title">Quality Assurance Guaranteed</h4>
-            <span className="feature-subtitle-tag">Experience Premium Quality with Precision &amp; Perfection</span>
             <p className="feature-text">
               We guarantee that our products meet your expectations for quality, reliability, and affordability. Our extensive range of Security, Access Automation, and Parking management solutions are custom-built to adhere to the highest standards.
             </p>
           </div>
 
-          {/* 4. 20 Years of Expertise */}
+          {/* 4. Engineering Reliability */}
           <div className="why-feature-card">
             <div className="feature-icon-box">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -74,8 +67,6 @@ export default function WhyChooseUs() {
                 <polyline points="12 6 12 12 16 14" />
               </svg>
             </div>
-            <h4 className="feature-title">20 Years of Expertise</h4>
-            <span className="feature-subtitle-tag">Our Partnerships are Made to Endure</span>
             <p className="feature-text">
               We are committed to nurturing lasting relationships with our clients. Our products are engineered for safety and reliability, backed by exceptional after-sales service and technical support with dedicated service agents always just a call away.
             </p>
@@ -86,9 +77,8 @@ export default function WhyChooseUs() {
         <div className="defining-future-container" id="defining-future">
           <div className="defining-future-header-row scroll-reveal">
             <div>
-              <span className="section-eyebrow">Strategic Purpose &amp; Growth Blueprint</span>
               <h3 className="section-title" style={{ margin: '0.25rem 0 0 0' }}>
-                DEFINING OUR FUTURE
+                Defining Our Future
               </h3>
             </div>
             <p className="section-subtitle" style={{ maxWidth: '620px', margin: 0 }}>

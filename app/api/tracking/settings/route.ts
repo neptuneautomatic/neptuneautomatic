@@ -17,14 +17,26 @@ export async function GET(request: NextRequest) {
       settingsMap[s.key] = s.value;
     });
 
-    // Compute Tracking Coverage Monitor based on actual inventory
+    // Compute honest Tracking Coverage Monitor based on real DB activity & published pages
     const past7Days = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-    const activeEventsList = await prisma.trackingEvent.findMany({
-      where: { timestamp: { gte: past7Days } },
-      select: { eventName: true, metadataJson: true },
-      distinct: ['eventName'],
-    });
+    const [activeEventsList, lastEvent, publishedPagesCount, trackedPageUrls] = await Promise.all([
+      prisma.trackingEvent.findMany({
+        where: { timestamp: { gte: past7Days } },
+        select: { eventName: true, metadataJson: true },
+        distinct: ['eventName'],
+      }),
+      prisma.trackingEvent.findFirst({
+        orderBy: { timestamp: 'desc' },
+        select: { timestamp: true, eventName: true },
+      }),
+      prisma.page.count({ where: { status: 'published', deletedAt: null } }),
+      prisma.trackingEvent.findMany({
+        where: { eventName: 'page_view', timestamp: { gte: past7Days } },
+        select: { pageUrl: true },
+        distinct: ['pageUrl'],
+      }),
+    ]);
 
     const activeEventNames = new Set(activeEventsList.map((e) => e.eventName));
 
@@ -32,14 +44,15 @@ export async function GET(request: NextRequest) {
       const isEventActive = activeEventNames.has(feature.expectedEvent);
       return {
         ...feature,
-        trackedStatus: isEventActive ? 'Instrumented & Active' : 'Instrumented / Waiting for Visitor Action',
-        healthScore: isEventActive ? 100 : 75,
+        trackedStatus: isEventActive ? 'Active (Events Recorded)' : 'Waiting for Visitor Events',
+        healthScore: isEventActive ? 100 : 0,
       };
     });
 
-    const overallCoveragePercent = Math.round(
-      (coverageReport.filter((c) => c.healthScore >= 75).length / coverageReport.length) * 100
-    );
+    const overallCoveragePercent =
+      coverageReport.length > 0
+        ? Math.round((coverageReport.filter((c) => c.healthScore === 100).length / coverageReport.length) * 100)
+        : 0;
 
     return NextResponse.json({
       settings: {
@@ -49,6 +62,13 @@ export async function GET(request: NextRequest) {
         anonymize_ip: settingsMap['anonymize_ip'] ?? 'true',
         excluded_paths: settingsMap['excluded_paths'] ?? '/admin*, /api/admin*',
         dead_click_threshold: settingsMap['dead_click_threshold'] ?? '2',
+      },
+      health: {
+        trackingEnabled: (settingsMap['tracking_enabled'] ?? 'true') === 'true',
+        lastEventReceivedAt: lastEvent?.timestamp || null,
+        lastEventName: lastEvent?.eventName || null,
+        publishedCmsPages: publishedPagesCount,
+        observedTrackedUrls7d: trackedPageUrls.length,
       },
       eventsRegistry: Object.values(EVENT_REGISTRY),
       coverageReport,

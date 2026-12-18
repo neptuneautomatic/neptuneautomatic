@@ -9,6 +9,10 @@ import {
 export async function POST(request: NextRequest) {
   try {
     const rawBody = await request.json();
+    // Honeypot bot rejection
+    if (rawBody.website_hp && String(rawBody.website_hp).trim().length > 0) {
+      return NextResponse.json({ error: 'Spam check triggered.' }, { status: 400 });
+    }
     const payload = rawBody.data || rawBody;
     const incomingSlug = rawBody.formSlug || rawBody.formCode || payload.formSlug || payload.formCode || '';
     const name = payload.name || payload.fullName || 'Anonymous';
@@ -133,6 +137,7 @@ export async function POST(request: NextRequest) {
     let submissionId = generateReferenceId(refPrefix);
     let createdAt = new Date();
     let successMessage = defaultSuccessMessage;
+    let redirectUrl: string | null = null;
 
     try {
       // Lookup or upsert form definition
@@ -140,28 +145,75 @@ export async function POST(request: NextRequest) {
         where: { slug: targetSlug },
         update: {},
         create: {
-          title: isDatasheet
+          title: isNewsletter
+            ? 'Newsletter & Engineering Insights Subscription'
+            : isDatasheet
             ? 'Technical Datasheet Downloads'
             : targetSlug === 'product-enquiry'
             ? 'Product Quotation & RFQ'
             : 'General Contact & Technical Enquiry',
           slug: targetSlug,
-          description: isDatasheet
+          description: isNewsletter
+            ? 'Website & blog newsletter subscriber signups.'
+            : isDatasheet
             ? 'Technical datasheets, CAD schematics, and engineering specification downloads.'
             : targetSlug === 'product-enquiry'
             ? 'Commercial price quotations, CAD layouts, and technical data sheets requests.'
             : 'General technical and commercial inquiries.',
-          submitButtonText: isDatasheet
+          submitButtonText: isNewsletter
+            ? 'Subscribe Now'
+            : isDatasheet
             ? 'Download Datasheet (PDF)'
             : targetSlug === 'product-enquiry'
             ? 'Raise Price Quotation Request'
             : 'Send Message',
           successMessage: defaultSuccessMessage,
-          emailNotificationsJson: JSON.stringify(['sales@neptuneindia.com', 'connect@neptuneautomatic.com']),
+          emailNotificationsJson: JSON.stringify(
+            isNewsletter
+              ? ['digital@neptuneindia.com', 'connect@neptuneautomatic.com']
+              : ['sales@neptuneindia.com', 'connect@neptuneautomatic.com']
+          ),
           isSpamProtected: true,
           status: 'active',
         },
       });
+
+      const clientIp = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || request.headers.get('x-real-ip') || '127.0.0.1';
+
+      // Per-form rate limit check (submissions per IP in past 1 hour)
+      if (form.rateLimitPerHour && form.rateLimitPerHour > 0) {
+        const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+        const recentCount = await prisma.formSubmission.count({
+          where: {
+            formSlug: targetSlug,
+            ipAddress: clientIp,
+            createdAt: { gte: oneHourAgo },
+          },
+        });
+        if (recentCount >= form.rateLimitPerHour) {
+          return NextResponse.json(
+            { error: 'Submission rate limit reached for this form. Please try again later.' },
+            { status: 429 }
+          );
+        }
+      }
+
+      // Duplicate submission guard within 30 seconds for same email + form + message
+      const thirtySecondsAgo = new Date(Date.now() - 30_000);
+      const duplicate = await prisma.formSubmission.findFirst({
+        where: {
+          formSlug: targetSlug,
+          email,
+          createdAt: { gte: thirtySecondsAgo },
+        },
+        select: { id: true },
+      });
+      if (duplicate) {
+        return NextResponse.json(
+          { error: 'This enquiry was just submitted a moment ago. Please wait before resending.' },
+          { status: 409 }
+        );
+      }
 
       const submission = await prisma.formSubmission.create({
         data: {
@@ -175,7 +227,7 @@ export async function POST(request: NextRequest) {
           subject,
           message,
           sourcePage,
-          ipAddress: request.headers.get('x-forwarded-for') || '127.0.0.1',
+          ipAddress: clientIp,
           userAgent: request.headers.get('user-agent') || 'Browser',
           status: 'pending',
         },
@@ -187,16 +239,23 @@ export async function POST(request: NextRequest) {
       if (form?.successMessage) {
         successMessage = form.successMessage;
       }
+      if (form?.redirectUrl) {
+        redirectUrl = form.redirectUrl;
+      }
 
       // Create an in-app administrative notification
       await prisma.notification.create({
         data: {
-          title: isDatasheet
+          title: isNewsletter
+            ? `New Newsletter Subscriber: ${email || name}`
+            : isDatasheet
             ? `Datasheet Download by ${name}`
             : isProductEnquiry
             ? `New Product RFQ from ${name}`
             : `New Enquiry from ${name}`,
-          message: isDatasheet
+          message: isNewsletter
+            ? `${email || name} subscribed to Engineering Insights via ${sourcePage}`
+            : isDatasheet
             ? `Datasheet for ${payload.product || 'Product'} requested by ${company || email}`
             : `${subject || 'Product Quotation'} received from ${company || email}`,
           type: 'info',
@@ -232,6 +291,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: successMessage,
+      redirectUrl,
       submissionId,
       formSlug: targetSlug,
     });

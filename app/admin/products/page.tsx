@@ -6,18 +6,23 @@ import { adminFetch } from '@/lib/adminApi';
 import SeoOptimizationPanel, { SeoFormData } from '@/components/seo/SeoOptimizationPanel';
 import FullScreenStudioModal from '@/components/admin/studio/FullScreenStudioModal';
 import ProductLivePreview from '@/components/admin/studio/ProductLivePreview';
+import CustomFieldsRenderer from '@/components/admin/CustomFieldsRenderer';
 import { PageSection } from '@/components/admin/visual-builder/builderTypes';
 
 interface ProductItem {
   id: string;
   name: string;
   slug: string;
+  modelCode?: string | null;
   modelNumber?: string | null;
   shortDesc?: string | null;
   description?: string | null;
   image?: string | null;
+  images?: string[];
   status: string;
-  isFeatured: boolean;
+  featured?: boolean;
+  isFeatured?: boolean;
+  specs?: { key: string; value: string }[];
   specifications?: any;
   features?: any;
   category?: { id: string; name: string; slug: string } | null;
@@ -27,15 +32,18 @@ interface ProductItem {
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<ProductItem[]>([]);
+  const [stats, setStats] = useState<any>({});
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [missingFilter, setMissingFilter] = useState<'' | 'images' | 'seo'>('');
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
-  const [modalTab, setModalTab] = useState<'details' | 'seo'>('details');
+  const [modalTab, setModalTab] = useState<'details' | 'extended' | 'seo'>('details');
   const [currentId, setCurrentId] = useState<string | null>(null);
 
   // Form Fields
@@ -44,12 +52,25 @@ export default function AdminProductsPage() {
   const [modelNumber, setModelNumber] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [image, setImage] = useState('');
+  const [galleryText, setGalleryText] = useState('');
   const [status, setStatus] = useState('published');
+  const [scheduledAt, setScheduledAt] = useState('');
   const [isFeatured, setIsFeatured] = useState(false);
   const [shortDesc, setShortDesc] = useState('');
   const [description, setDescription] = useState('');
   const [specsText, setSpecsText] = useState('');
   const [featuresText, setFeaturesText] = useState('');
+  const [benefitsText, setBenefitsText] = useState('');
+  const [applicationsText, setApplicationsText] = useState('');
+  const [operatingInfo, setOperatingInfo] = useState('');
+  const [datasheetUrl, setDatasheetUrl] = useState('');
+  const [brochureUrl, setBrochureUrl] = useState('');
+  const [manualUrl, setManualUrl] = useState('');
+  const [installGuideUrl, setInstallGuideUrl] = useState('');
+  const [enquiryButtonText, setEnquiryButtonText] = useState('Enquire Now');
+  const [enquiryButtonUrl, setEnquiryButtonUrl] = useState('');
+  const [customFields, setCustomFields] = useState<Record<string, any>>({});
+  const [bulkReassignCategoryId, setBulkReassignCategoryId] = useState('');
   const [visualSections, setVisualSections] = useState<PageSection[]>([]);
 
   // SEO State
@@ -68,10 +89,14 @@ export default function AdminProductsPage() {
 
   const fetchProducts = async () => {
     try {
-      const res = await adminFetch('/api/products/?limit=200');
+      const params = new URLSearchParams({ limit: '250' });
+      if (missingFilter) params.set('missing', missingFilter);
+      if (statusFilter !== 'all') params.set('status', statusFilter);
+      const res = await adminFetch(`/api/products/?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
         setProducts(data.products || []);
+        if (data.stats) setStats(data.stats);
       }
     } catch (e) {
       console.error(e);
@@ -94,6 +119,9 @@ export default function AdminProductsPage() {
 
   useEffect(() => {
     fetchProducts();
+  }, [statusFilter, missingFilter]);
+
+  useEffect(() => {
     fetchCategories();
   }, []);
 
@@ -106,12 +134,24 @@ export default function AdminProductsPage() {
     setModelNumber('');
     setCategoryId(categories.length > 0 ? categories[0].id : '');
     setImage('/assets/images/products/product-1.jpg');
+    setGalleryText('');
     setStatus('published');
+    setScheduledAt('');
     setIsFeatured(false);
     setShortDesc('');
     setDescription('');
     setSpecsText('Wash Cycle Time: 30-45 sec\nRecirculation Rate: 95%\nPower: 415V 50Hz\nOperating Pressure: 4-6 Bar');
     setFeaturesText('Heavy-duty hot-dip galvanized steel chassis\nFully automated optical sensor activation\nIntegrated sediment sludge removal conveyor');
+    setBenefitsText('');
+    setApplicationsText('');
+    setOperatingInfo('');
+    setDatasheetUrl('');
+    setBrochureUrl('');
+    setManualUrl('');
+    setInstallGuideUrl('');
+    setEnquiryButtonText('Enquire Now');
+    setEnquiryButtonUrl('');
+    setCustomFields({});
     setVisualSections([]);
     setSeoData({
       title: '',
@@ -136,17 +176,35 @@ export default function AdminProductsPage() {
     setCurrentId(prod.id);
     setName(prod.name);
     setSlug(prod.slug);
-    setModelNumber(prod.modelNumber || '');
+    setModelNumber(prod.modelCode || prod.modelNumber || '');
     setCategoryId(prod.category?.id || '');
-    setImage(prod.image || '');
+    const firstImg = (Array.isArray(prod.images) && prod.images[0]) || prod.image || '';
+    setImage(firstImg);
+    setGalleryText(Array.isArray(prod.images) ? prod.images.join('\n') : firstImg);
     setStatus(prod.status);
-    setIsFeatured(prod.isFeatured);
+    setScheduledAt('');
+    setIsFeatured(Boolean(prod.featured ?? prod.isFeatured));
     setShortDesc(prod.shortDesc || '');
     setDescription(prod.description || '');
+    setBenefitsText(Array.isArray((prod as any).benefits) ? (prod as any).benefits.join('\n') : '');
+    setApplicationsText(Array.isArray((prod as any).applications) ? (prod as any).applications.join('\n') : '');
+    setOperatingInfo((prod as any).operatingInfo || '');
+    const dls: any[] = Array.isArray((prod as any).downloads) ? (prod as any).downloads : [];
+    setDatasheetUrl((prod as any).datasheetUrl || dls.find((d) => d.type === 'datasheet')?.url || '');
+    setBrochureUrl((prod as any).brochureUrl || dls.find((d) => d.type === 'brochure')?.url || '');
+    setManualUrl(dls.find((d) => d.type === 'manual')?.url || '');
+    setInstallGuideUrl(dls.find((d) => d.type === 'installation')?.url || '');
+    setEnquiryButtonText((prod as any).enquiryConfig?.buttonText || 'Enquire Now');
+    setEnquiryButtonUrl((prod as any).enquiryConfig?.buttonUrl || '');
+    setCustomFields((prod as any).customFields || {});
 
-    // Format specifications
+    // Format specifications (supports both API `specs` array and `specifications` map)
     let formattedSpecs = '';
-    if (prod.specifications) {
+    if (Array.isArray(prod.specs) && prod.specs.length > 0) {
+      formattedSpecs = prod.specs
+        .map((s) => `${s.key}: ${s.value}`)
+        .join('\n');
+    } else if (prod.specifications) {
       if (typeof prod.specifications === 'object') {
         formattedSpecs = Object.entries(prod.specifications)
           .map(([k, v]) => `${k}: ${v}`)
@@ -245,25 +303,50 @@ export default function AdminProductsPage() {
         }
       });
 
-      // Parse features
+      // Parse features & gallery
       const featuresArr = featuresText
         .split('\n')
         .map(f => f.trim())
         .filter(Boolean);
+
+      const galleryArr = galleryText
+        .split('\n')
+        .map((u) => u.trim())
+        .filter(Boolean);
+      const mergedImages = galleryArr.length > 0 ? galleryArr : image ? [image] : [];
+
+      const downloadsArr = [
+        datasheetUrl.trim() ? { label: 'Technical Datasheet', type: 'datasheet', url: datasheetUrl.trim() } : null,
+        brochureUrl.trim() ? { label: 'Product Brochure', type: 'brochure', url: brochureUrl.trim() } : null,
+        manualUrl.trim() ? { label: 'Product User Manual', type: 'manual', url: manualUrl.trim() } : null,
+        installGuideUrl.trim() ? { label: 'Installation Guide', type: 'installation', url: installGuideUrl.trim() } : null,
+      ].filter(Boolean);
 
       const payload = {
         name,
         slug,
         modelNumber,
         categoryId: categoryId || null,
-        image,
-        images: image ? [image] : [],
+        image: mergedImages[0] || image,
+        images: mergedImages,
         status,
+        scheduledAt: status === 'scheduled' ? scheduledAt : null,
         isFeatured,
         shortDesc,
         description,
         specifications: specsObj,
         features: featuresArr,
+        benefits: benefitsText.split('\n').map((s) => s.trim()).filter(Boolean),
+        applications: applicationsText.split('\n').map((s) => s.trim()).filter(Boolean),
+        operatingInfo,
+        datasheetUrl: datasheetUrl.trim() || null,
+        brochureUrl: brochureUrl.trim() || null,
+        downloads: downloadsArr,
+        enquiryConfig: {
+          buttonText: enquiryButtonText || 'Enquire Now',
+          buttonUrl: enquiryButtonUrl.trim() || undefined,
+        },
+        customFields,
         seo: seoData,
       };
 
@@ -370,7 +453,7 @@ export default function AdminProductsPage() {
       return (
         p.name.toLowerCase().includes(q) ||
         p.slug.toLowerCase().includes(q) ||
-        (p.modelNumber && p.modelNumber.toLowerCase().includes(q))
+        ((p.modelCode || p.modelNumber) && (p.modelCode || p.modelNumber)!.toLowerCase().includes(q))
       );
     }
     return true;
@@ -393,6 +476,34 @@ export default function AdminProductsPage() {
         </button>
       </div>
 
+      {/* Product Health Dashboard Cards (Module 3.1) */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem', marginBottom: '1.25rem' }}>
+        {[
+          { label: 'Total Products', val: stats.total ?? products.length, filter: () => { setStatusFilter('all'); setMissingFilter(''); }, active: statusFilter === 'all' && !missingFilter, color: '#01358b' },
+          { label: 'Published', val: stats.published ?? 0, filter: () => { setStatusFilter('published'); setMissingFilter(''); }, active: statusFilter === 'published', color: '#15803D' },
+          { label: 'Drafts', val: stats.draft ?? 0, filter: () => { setStatusFilter('draft'); setMissingFilter(''); }, active: statusFilter === 'draft', color: '#D97706' },
+          { label: 'Missing Images', val: stats.missingImages ?? 0, filter: () => setMissingFilter((m) => m === 'images' ? '' : 'images'), active: missingFilter === 'images', color: '#DC2626' },
+          { label: 'Missing SEO', val: stats.missingSeo ?? 0, filter: () => setMissingFilter((m) => m === 'seo' ? '' : 'seo'), active: missingFilter === 'seo', color: '#EA580C' },
+        ].map((c) => (
+          <button
+            key={c.label}
+            type="button"
+            onClick={c.filter}
+            className="admin-card"
+            style={{
+              padding: '0.85rem 1rem',
+              textAlign: 'left',
+              cursor: 'pointer',
+              borderColor: c.active ? c.color : undefined,
+              boxShadow: c.active ? `0 0 0 2px ${c.color}` : undefined,
+            }}
+          >
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>{c.label}</div>
+            <div style={{ fontSize: '1.35rem', fontWeight: 800, color: c.color, marginTop: 2 }}>{c.val}</div>
+          </button>
+        ))}
+      </div>
+
       {/* Filter / Search Bar */}
       <div className="admin-card" style={{ marginBottom: '1.5rem', padding: '1rem 1.25rem' }}>
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -405,7 +516,7 @@ export default function AdminProductsPage() {
               className="admin-input"
             />
           </div>
-          <div style={{ minWidth: '200px' }}>
+          <div style={{ minWidth: '180px' }}>
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
@@ -419,6 +530,24 @@ export default function AdminProductsPage() {
               ))}
             </select>
           </div>
+          <div style={{ minWidth: '150px' }}>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="admin-select"
+            >
+              <option value="all">All Statuses</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+              <option value="pending_review">Pending Review</option>
+              <option value="scheduled">Scheduled</option>
+              <option value="archived">Archived</option>
+              <option value="trash">Trash</option>
+            </select>
+          </div>
+          <button type="button" onClick={fetchProducts} className="admin-btn admin-btn-secondary admin-btn-sm">
+            Refresh
+          </button>
         </div>
       </div>
 
@@ -469,6 +598,34 @@ export default function AdminProductsPage() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+            <select
+              value={bulkReassignCategoryId}
+              onChange={(e) => setBulkReassignCategoryId(e.target.value)}
+              className="admin-select"
+              style={{ width: 'auto', fontSize: '0.76rem', backgroundColor: '#1E293B', color: '#F8FAFC', borderColor: '#334155' }}
+            >
+              <option value="">Reassign Category...</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+            {bulkReassignCategoryId && (
+              <button
+                type="button"
+                onClick={async () => {
+                  await adminFetch('/api/products/', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ bulkIds: selectedIds, bulkAction: 'reassign_category', targetCategoryId: bulkReassignCategoryId }),
+                  });
+                  setSelectedIds([]);
+                  fetchProducts();
+                }}
+                style={{ backgroundColor: '#0284C7', color: '#fff', border: 'none', padding: '0.35rem 0.65rem', borderRadius: 6, fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
+              >
+                Move
+              </button>
+            )}
             <button
               type="button"
               onClick={() => handleBulkStatus('published')}
@@ -578,10 +735,10 @@ export default function AdminProductsPage() {
                     </td>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                        {prod.image ? (
+                        {(prod.images?.[0] || prod.image) ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={prod.image}
+                            src={prod.images?.[0] || prod.image || ''}
                             alt={prod.name}
                             style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }}
                           />
@@ -595,7 +752,7 @@ export default function AdminProductsPage() {
                             {prod.name}
                           </div>
                           <div style={{ fontSize: '0.75rem', color: '#6B7280' }}>
-                            /products/{prod.category?.slug || 'solutions'}/{prod.slug}
+                            /products/{prod.category?.slug || prod.categorySlug || 'solutions'}/{prod.slug}
                           </div>
                         </div>
                       </div>
@@ -610,7 +767,7 @@ export default function AdminProductsPage() {
                     )}
                   </td>
                   <td style={{ fontSize: '0.82rem', fontFamily: 'monospace', color: '#374151' }}>
-                    {prod.modelNumber || '—'}
+                    {prod.modelCode || prod.modelNumber || '—'}
                   </td>
                   <td>
                     <span
@@ -706,6 +863,25 @@ export default function AdminProductsPage() {
                 }}
               >
                 🛠️ Hardware Specifications &amp; Overview
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalTab('extended')}
+                style={{
+                  padding: '0.85rem 1.25rem',
+                  fontSize: '0.88rem',
+                  fontWeight: modalTab === 'extended' ? 800 : 500,
+                  color: modalTab === 'extended' ? '#01358b' : '#64748B',
+                  border: 'none',
+                  borderBottom: modalTab === 'extended' ? '2px solid #01358b' : '2px solid transparent',
+                  backgroundColor: 'transparent',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                }}
+              >
+                📄 Benefits, Downloads &amp; Enquiry CTA
               </button>
               <button
                 type="button"
@@ -871,7 +1047,58 @@ export default function AdminProductsPage() {
               </div>
             )}
 
-            {/* TAB 2: SEO OPTIMIZATION & PRODUCT SCHEMA */}
+            {/* TAB 2: BENEFITS, APPLICATIONS, DOWNLOADS, ENQUIRY CTA & CUSTOM FIELDS */}
+            {modalTab === 'extended' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <div>
+                  <label className="admin-label">Gallery Image URLs (One per line)</label>
+                  <textarea rows={3} value={galleryText} onChange={(e) => setGalleryText(e.target.value)} className="admin-textarea" placeholder="/assets/images/products/view-1.jpg&#10;/assets/images/products/view-2.jpg" />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div>
+                    <label className="admin-label">Product Benefits (One per line)</label>
+                    <textarea rows={4} value={benefitsText} onChange={(e) => setBenefitsText(e.target.value)} className="admin-textarea" placeholder="Reduces vehicle entry bottlenecks&#10;Lowers gate power consumption by 40%" />
+                  </div>
+                  <div>
+                    <label className="admin-label">Applications / Industries (One per line)</label>
+                    <textarea rows={4} value={applicationsText} onChange={(e) => setApplicationsText(e.target.value)} className="admin-textarea" placeholder="IT Parks &amp; Corporate Towers&#10;NHAI Toll Plazas&#10;Defense Perimeters" />
+                  </div>
+                </div>
+                <div>
+                  <label className="admin-label">Operating &amp; Environmental Information</label>
+                  <textarea rows={3} value={operatingInfo} onChange={(e) => setOperatingInfo(e.target.value)} className="admin-textarea" placeholder="Operating Temp: -20C to +55C, IP65 Protection..." />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+                  <div>
+                    <label className="admin-label">Datasheet PDF URL</label>
+                    <input type="text" value={datasheetUrl} onChange={(e) => setDatasheetUrl(e.target.value)} className="admin-input" placeholder="/assets/uploads/datasheet.pdf" />
+                  </div>
+                  <div>
+                    <label className="admin-label">Product Brochure URL</label>
+                    <input type="text" value={brochureUrl} onChange={(e) => setBrochureUrl(e.target.value)} className="admin-input" placeholder="/assets/uploads/brochure.pdf" />
+                  </div>
+                  <div>
+                    <label className="admin-label">User Manual PDF URL</label>
+                    <input type="text" value={manualUrl} onChange={(e) => setManualUrl(e.target.value)} className="admin-input" />
+                  </div>
+                  <div>
+                    <label className="admin-label">Installation Guide URL</label>
+                    <input type="text" value={installGuideUrl} onChange={(e) => setInstallGuideUrl(e.target.value)} className="admin-input" />
+                  </div>
+                  <div>
+                    <label className="admin-label">Enquiry CTA Button Text</label>
+                    <input type="text" value={enquiryButtonText} onChange={(e) => setEnquiryButtonText(e.target.value)} className="admin-input" />
+                  </div>
+                  <div>
+                    <label className="admin-label">Custom Enquiry Target URL (optional)</label>
+                    <input type="text" value={enquiryButtonUrl} onChange={(e) => setEnquiryButtonUrl(e.target.value)} className="admin-input" placeholder="/contact/" />
+                  </div>
+                </div>
+                <CustomFieldsRenderer entityType="product" values={customFields} onChange={setCustomFields} contextData={{ categoryId, status }} />
+              </div>
+            )}
+
+            {/* TAB 3: SEO OPTIMIZATION & PRODUCT SCHEMA */}
             {modalTab === 'seo' && (
               <div>
                 <SeoOptimizationPanel

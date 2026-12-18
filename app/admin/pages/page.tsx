@@ -559,6 +559,13 @@ export default function AdminPagesPage() {
                   </td>
                   <td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
+                      <Link
+                        href={`/admin/builder/page/${page.id}`}
+                        className="admin-btn admin-btn-primary admin-btn-sm"
+                        title="Open Elementor Pro Visual Drag-and-Drop Builder"
+                      >
+                        Visual Builder
+                      </Link>
                       <button
                         onClick={() => openEditModal(page)}
                         className="admin-btn admin-btn-secondary admin-btn-sm"
